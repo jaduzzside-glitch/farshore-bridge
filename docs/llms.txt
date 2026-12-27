@@ -1,5 +1,7 @@
 # Farshore
 
+[Walk between zones](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · `farshore-start --create --mode cross` · Hold W then S. Inspect `window.crossingReport()` for frame gaps near the boundary. Two static zones reuse one renderer. Separate origins keep a deliberate portal link.
+
 [Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
 
 Use `measurePage()` to sample animation callback gaps while scrolling an existing page. In a continuously rendering Three.js view, `await probe(renderer)` compares normal, reduced and restored resolution. Pause other resolution controllers first. Repeat in a steady scene before changing image quality. Both functions are in the standalone threejs-mobile-performance skill.

@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {base,starterFor,starters,preference,pageTask} from './goals.mjs'
+import {base,starterFor,starters,preference,pageTask,crossingLag} from './goals.mjs'
 import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -52,6 +52,7 @@ export async function library(root,args={}){
    return {total:matches.length,presets:matches.slice(0,5)}
  }
  if(action==='pick'){
+   if(crossingLag(query))return {id:'bridge',diagnose:'In Farshore 0.8+ call edge.update(now) once per frame, then edge.report() after a round trip. Demo: window.crossingReport(). Compare boundary vs approach p95ms, over50ms, loadMs and buildMs before tuning resolution.',demo:base+starters.cross[2],limit:'For other engines instrument the existing loading loop. No automatic install.'}
    const [id]=query.trim()?find(catalog,query,offset):[]
    const mode=starterFor(query,id)
    if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, shared scale, boundary and public CORS. Dry-run before writing.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}

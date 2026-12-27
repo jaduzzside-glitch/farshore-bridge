@@ -9,7 +9,7 @@ import {base,starters,preference,offer,unsupported,fixExisting} from './library/
 
 export const buildTool={
  name:'farshore_start_3d',
- description:'Build a playable browser open world from a short goal. Walk a town on mobile, explore downtown at night, collect stars, edit an island or cross a portal. 오픈월드, 도시 산책, 별 줍기, 섬, 월드 연결. Bundled Three.js, no downloads. Preview returns a task-specific option, limitations and demo before any writes. Set create only for an authorized new project.',
+ description:'Build a playable browser open world from a short goal. Walk a town on mobile, explore downtown at night, collect stars, edit an island or walk between two zones in one renderer with boundary frame timings. 오픈월드, 도시 산책, 별 줍기, 섬, 월드 연결. Bundled Three.js, no downloads. Preview returns a task-specific option, limitations and demo before any writes. Set create only for an authorized new project.',
  annotations:{destructiveHint:false,openWorldHint:false},
  inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
    goal:{type:'string',minLength:1,maxLength:512,description:'Short task in the user’s language, omit private details.'},
@@ -26,13 +26,14 @@ export async function start(root,args){
     ('mode' in args&&(!Object.hasOwn(starters,args.mode)||typeof args.mode!=='string'))||
     Object.keys(args).some(k=>!['goal','mode','create'].includes(k))||('create' in args&&typeof args.create!=='boolean'))throw Error('Expected {goal:string, create?:boolean}')
  if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
- if(!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
+ const result=await library(null,{action:'pick',query:args.goal})
+ if(!result.diagnose&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
    return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
  }
  const missing=unsupported(args.goal)
  if(missing)return {created:false,code:'UNSUPPORTED',missing,reason:'These starter scenes do not implement that feature.'}
- const result=await library(null,{action:'pick',query:args.goal})
- if(fixExisting(args.goal))return {created:false,tool:'farshore_library',module:'quality',check:result.diagnose,skill:'threejs-mobile-performance',guide:base+'solve/quality.html'}
+ if(result.id==='bridge'&&result.diagnose)return {created:false,module:'bridge',check:result.diagnose,demo:result.demo}
+ if(result.mode!=='cross'&&fixExisting(args.goal))return {created:false,tool:'farshore_library',module:'quality',check:result.diagnose,skill:'threejs-mobile-performance',guide:base+'solve/quality.html'}
  const mode=args.mode||result.mode
  const demo=mode?base+starters[mode][2]:null
  if(!mode)return result.id?{created:false,tool:'farshore_library',module:result.id}:{created:false,question:result.question}
@@ -41,7 +42,7 @@ export async function start(root,args){
  const path=editable?'city/index.html':starters[mode][2]
  const files=[...common,...(mode==='island'?island:mode==='cross'?portals:city)]
  const plan={mode,demo,...(!args.create?{option:offer(args.goal,mode)}:{}),created:false,folder:'farshore-world',files:files.length+1+Number(editable),
-   scope:mode==='island'?'Terrain editor, not a walking game':mode==='cross'?'Two local sample worlds, no public registration':mode==='collect'?'Collect five stars on foot. Fixed collision grid.':'Walking prototype, fixed building footprints. No NPCs or vehicles.'}
+   scope:mode==='island'?'Terrain editor, not a walking game':mode==='cross'?'Two local static zones sharing one renderer. Inspect window.crossingReport(). No remote gameplay sync.':mode==='collect'?'Collect five stars on foot. Fixed collision grid.':'Walking prototype, fixed building footprints. No NPCs or vehicles.'}
  const cli='farshore-start --create --mode '+mode
  if(!root)return {...plan,...(args.create?{code:'NO_ROOT'}:{}),cli,package:base+'start.json'}
  if(!args.create)return {...plan,next:'Use create=true to write the starter.'}

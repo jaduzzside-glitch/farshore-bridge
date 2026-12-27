@@ -5,6 +5,11 @@ import {spawnSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {tune} from '../library/tune.mjs'
 import {start} from '../start.mjs'
+for(const goal of ['기존 맵 넘어갈 때 프레임이 뚝 떨어져','FPS drops when crossing zones','월드 전환시 끊김']){
+ const result=await start(null,{goal,create:true})
+ assert(!result.created&&result.module==='bridge'&&result.check.includes('edge.report'))
+}
+assert.equal((await start(null,{goal:'두 월드를 끊김 없이 연결해줘'})).mode,'cross')
 const cases=[['도심을 돌아다니는 게임','metro'],['neon streets at night','night'],['코인 줍는 게임','collect'],['오픈월드 만들어줘','walk'],['섬 하나 만들어줘','island'],['두 월드 연결','cross']]
 for(const [goal,mode] of cases){
  const root=await mkdtemp(join(tmpdir(),'farshore-'))

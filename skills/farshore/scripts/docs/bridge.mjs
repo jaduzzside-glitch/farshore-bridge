@@ -99,17 +99,19 @@ export function inspectBoundary(bytes){
   return {ok:true,bytes:bytes.length,count:data.rows.length,rows:data.rows}
 }
 
-export function seam(T, scene, {url, path='/farshore.json', range=18}) {
+export function seam(T, scene, {url, path='/farshore.json', range=18, preload=range}) {
+  if(!Number.isFinite(range)||range<=0||!Number.isFinite(preload)||preload<range)throw RangeError('Expected preload >= range > 0')
   const dest = new URL(url)
   const loopback = u => u.protocol==='http:' && u.hostname==='127.0.0.1'
   if (dest.username || dest.password || (dest.protocol!=='https:' &&
       !(loopback(location) && loopback(dest)))) throw Error('Expected HTTPS')
   const source = new URL(path, dest)
   if (source.origin!==dest.origin || source.protocol!==dest.protocol) throw Error('Unexpected origin')
-  let state='idle', model, issue=null
+  let state='idle', model, issue=null, visible=false, loadMs=null, buildMs=null
   const controller = new AbortController()
   async function load() {
     state='loading'
+    const started=performance.now()
     try {
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])
       const res=await fetch(source,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal})
@@ -124,11 +126,15 @@ export function seam(T, scene, {url, path='/farshore.json', range=18}) {
         size+=value.length
       }
       if (state==='disposed') return
+      const building=performance.now()
       const data=inspectBoundary(bytes.subarray(0,size))
       if (!data.ok) throw data
       issue={code:'RENDER',fix:fixes.RENDER}
       model=relief(T,data.rows)
+      model.visible=visible
       scene.add(model)
+      buildMs=performance.now()-building
+      loadMs=performance.now()-started
       issue=null
       state='ready'
     } catch(error) {
@@ -141,9 +147,11 @@ export function seam(T, scene, {url, path='/farshore.json', range=18}) {
   return {
     get state(){return state},
     get issue(){return issue},
+    get timings(){return {loadMs,buildMs}},
     update(distance){
-      if (distance<range && state==='idle') void load()
-      if (model) model.visible=distance<range
+      visible=distance<range
+      if (distance<preload && state==='idle') void load()
+      if (model) model.visible=visible
     },
     // Return a link for a deliberate player action. Never navigate from update().
     link(x,yaw){
@@ -179,8 +187,9 @@ export function exportEdge(T, objects) {
 }
 
 // Standard corridor preset. The caller owns input, scene, rendering and link activation.
-export function connect3D(T,scene,camera,anchor,{side,...options}) {
+export function connect3D(T,scene,camera,anchor,{side,continuous=false,...options}) {
   if (![1,-1].includes(side)) throw Error('Expected side +1 or -1')
+  if(continuous&&new URL(options.url).origin!==location.origin)throw Error('Continuous corridors require the same origin')
   const door=seam(T,scene,options)
   const pose=arrival()
   if(pose){
@@ -190,15 +199,53 @@ export function connect3D(T,scene,camera,anchor,{side,...options}) {
   }
   anchor.hidden=true
   anchor.rel='noreferrer'
-  function update(){
+  // Frame intervals from the caller's loop. Retain bounded samples locally.
+  const phases={}
+  let previous,phase,previousZ,crossings=0,href
+  function record(now,z){
+    const dt=now-previous
+    if(phase&&dt>0&&Number.isFinite(dt)&&!document.hidden){
+      const bin=phases[phase]??={samples:[],count:0,over50ms:0,worstMs:0}
+      bin.samples[bin.count++%180]=dt
+      if(dt>50)bin.over50ms++
+      bin.worstMs=Math.max(bin.worstMs,dt)
+    }
+    previous=document.hidden?undefined:now
+    phase=Math.abs(z)<=2?'boundary':door.state==='loading'?'loading':z<0?'neighbor':'approach'
+  }
+  function report(){
+    const frames={}
+    for(const [name,bin] of Object.entries(phases)){
+      const sorted=bin.samples.slice().sort((a,b)=>a-b)
+      frames[name]={count:bin.count,p95ms:+sorted[Math.ceil(sorted.length*.95)-1].toFixed(1),
+        worstMs:+bin.worstMs.toFixed(1),over50ms:bin.over50ms}
+    }
+    return {state:door.state,crossings,...door.timings,frames}
+  }
+  const joined=()=>continuous&&door.state==='ready'
+  function constrainZ(z){
+    return joined()?z:side*Math.max(.05,side*z)
+  }
+  function resetClock(){previous=undefined}
+  document.addEventListener('visibilitychange',resetClock)
+  function update(now=performance.now()){
+    if(door.state==='disposed')return 'disposed'
     const {x,z}=camera.position, yaw=camera.rotation.y
-    door.update(Math.abs(z))
-    anchor.hidden=Math.abs(z)>.6 || Math.abs(x)>4 || side*Math.cos(yaw)<.3
-    if(!anchor.hidden) anchor.href=door.link(x,yaw)
-    else if(anchor.hasAttribute('href')) anchor.removeAttribute('href')
+    const local=side*z
+    door.update(continuous?Math.max(0,local):Math.abs(z))
+    if(joined()&&previousZ!==undefined&&(previousZ<0)!==(local<0))crossings++
+    previousZ=local
+    record(now,local)
+    const hidden=joined()||Math.abs(z)>.6||Math.abs(x)>4||side*Math.cos(yaw)<.3
+    if(anchor.hidden!==hidden)anchor.hidden=hidden
+    if(!hidden){
+      const next=door.link(x,yaw)
+      if(href!==next)anchor.href=href=next
+    }else if(anchor.hasAttribute('href')){anchor.removeAttribute('href');href=undefined}
     return door.state
   }
-  return {update,get issue(){return door.issue},publish:meshes=>exportEdge(T,meshes),dispose(){
+  return {update,constrainZ,report,get joined(){return joined()},get issue(){return door.issue},publish:meshes=>exportEdge(T,meshes),dispose(){
+    document.removeEventListener('visibilitychange',resetClock)
     anchor.hidden=true
     anchor.removeAttribute('href')
     door.dispose()

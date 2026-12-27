@@ -9,7 +9,7 @@ export const starters={
  island:['Shape an island','섬 만들기','library/']
 }
 const unrelated=/도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
-const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|scenes?)/i
+const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:통합|합쳐|포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|merge|stitch|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|maps?|scenes?)/i
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
 const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
@@ -21,11 +21,16 @@ export function unsupported(q){
 export function pageTask(q){
  return /스크롤|웹페이지|웹사이트|브라우저 페이지|\b(?:scroll\w*|website|webpage|page animations?|DOM)\b/i.test(q)&&!/three\.?js|webgl|3d|렌더러/i.test(q)
 }
+export function crossingLag(q){
+ const boundary=/(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
+ return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈추|멈춤|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
+}
 export function fixExisting(q){
  return !!preference(q)&&(/기존|지금|자꾸|고쳐|버벅|끊겨|렉\s*걸|랙\s*걸|\b(?:existing|fix|lags?|laggy|stutters?|blurry|my)\b/i.test(q)||!/(만들|생성|구축|build|make|create)/i.test(q))
 }
 export function intent(q){
  if(unrelated.test(q)||unsupported(q))return 'unrelated'
+ if(crossing.test(q)&&/끊김\s*없|로딩\s*없|seamless/i.test(q)&&!/기존|existing/i.test(q))return 'cross'
  if(fixExisting(q))return 'repair'
  if(crossing.test(q))return 'cross'
  if(gathering.test(q)&&!/암호화폐|crypto|wallet|거래소|주식|결제|reviews?|별점/i.test(q))return 'collect'
@@ -56,7 +61,7 @@ const benefits={
  night:['네온 조명과 야간 보행 장면을','a neon street scene with walking controls'],
  collect:['수집 목표, 방향 안내, 재시작을','pickups, navigation hints and restart'],
  island:['지형 생성과 높이 조절을','terrain generation and height controls'],
- cross:['두 장면 사이 이동과 복귀 처리를','travel between two scenes and the return trip']
+ cross:['한 렌더러에서 두 구역 왕복과 경계 프레임 측정을','travel between two scenes and the return trip']
 }
 const caveats={
  walk:'건물 안이나 NPC는 추가 작업이 필요합니다.',

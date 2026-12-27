@@ -32,7 +32,15 @@ const p=camera.position
 p.set(0,1.7,side*28)
 camera.rotation.y=side>0?0:Math.PI
 const exit=document.querySelector('a'),status=document.querySelector('#status'),keys=new Set()
-const edge=connect3D(T,scene,camera,exit,{side,url:new URL(neighbor,location.href),path:'./farshore.json',range:24})
+const target=new URL(neighbor,location.href)
+const continuous=target.origin===location.origin&&!new URLSearchParams(location.search).has('portal')
+const edge=connect3D(T,scene,camera,exit,{side,url:target,continuous,path:'./farshore.json',range:24,preload:27})
+window.crossingReport=()=>edge.report()
+if(continuous)document.querySelector('footer small').textContent='↑ 길게 눌러 경계 통과 · ↓ 돌아오기 · ↶ ↷ 회전'
+const heading=document.querySelector('b')
+let nextReport=0,metrics=''
+const stats=document.createElement('small')
+document.querySelector('header').append(stats)
 exit.textContent=name(-side)+' 건너기 →'
 onkeydown=e=>{
  if(e.code==='Enter'&&!exit.hidden&&!e.repeat)exit.click()
@@ -53,12 +61,23 @@ renderer.setAnimationLoop(now=>{
  camera.translateZ(axis('S','W')*dt*10)
  camera.translateX(axis('D','A')*dt*6)
  p.x=T.MathUtils.clamp(p.x,-3.6,3.6)
- p.z=side*T.MathUtils.clamp(side*p.z,.05,40)
+ p.z=edge.constrainZ(T.MathUtils.clamp(p.z,-40,40))
  const d=Math.abs(p.z)
- const state=edge.update()
- const info=state==='failed'?'미리보기 없음 · 이동 가능':name(-side)+' · '+d.toFixed(1)+' m'
+ const state=edge.update(now)
+ const here=p.z*side<0?-side:side
+ const title=name(here)+'   /   FARSHORE'
+ if(heading.textContent!==title)heading.textContent=title
+ if(now>=nextReport){
+   nextReport=now+500
+   const {crossings,frames}=edge.report()
+   const b=frames.boundary
+   metrics=(edge.joined?'통과 '+crossings+'회 · ':'')+(b?'경계 최장 '+b.worstMs+' ms · 50ms 초과 '+b.over50ms+'회':'')
+   if(stats.textContent!==metrics)stats.textContent=metrics
+ }
+ const info=state==='failed'?'미리보기 없음 · 이동 가능':(edge.joined?'경계':name(-side))+' · '+d.toFixed(1)+' m'
  if(status.textContent!==info)status.textContent=info
- document.body.dataset.state=state
+ if(document.body.dataset.state!==state)document.body.dataset.state=state
+ if(document.body.dataset.zone!==String(here))document.body.dataset.zone=String(here)
  if(edge.issue) document.body.dataset.issue=edge.issue.code
  renderer.render(scene,camera)
 })

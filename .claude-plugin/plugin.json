@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Diagnose web scroll jank and Three.js lag, inspect Blender models or create an offline 3D game.",
   "author": {
     "name": "Farshore contributors",

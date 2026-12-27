@@ -1,0 +1,47 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:600,height:400}})
+ const errors=[],requests=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('request',r=>requests.push(r))
+ const base=process.env.LIVE_CROSS||'https://sample.invalid/'
+ if(!process.env.LIVE_CROSS)await page.route('https://sample.invalid/**',r=>r.fulfill({path:'docs'+new URL(r.request().url()).pathname}))
+ const home=base+'pine/index.html'
+ let release
+ const gate=new Promise(resolve=>release=resolve)
+ await page.route('**/mesa/farshore.json',async r=>{await gate;await r.fallback()})
+ await page.goto(home)
+ await page.waitForSelector('body[data-state=idle]')
+ await page.evaluate(()=>window.originalCanvas=document.querySelector('canvas'))
+ const state=zone=>page.waitForSelector('body[data-zone="'+zone+'"]')
+ await page.keyboard.down('w')
+ await page.waitForSelector('body[data-state=loading]')
+ await page.locator('a').waitFor()
+ await page.waitForTimeout(250)
+ await state(1)
+ release()
+ await state(-1)
+ await page.waitForTimeout(500)
+ await page.keyboard.up('w')
+ await page.keyboard.down('s')
+ await state(1)
+ await page.waitForTimeout(400)
+ await page.keyboard.up('s')
+ const report=await page.evaluate(()=>window.crossingReport())
+ assert.equal(report.crossings,2)
+ assert(report.frames.boundary.count>0&&report.loadMs>=report.buildMs&&report.buildMs>=0)
+ assert.equal(requests.filter(r=>r.resourceType()==='document').length,1)
+ assert.equal(requests.filter(r=>r.url().endsWith('farshore.json')).length,1)
+ assert.equal(page.url(),home)
+ assert(await page.evaluate(()=>document.querySelectorAll('canvas').length===1&&window.originalCanvas===document.querySelector('canvas')))
+ console.log('PASS delayed boundary, 2 crossings, 1 document, 1 canvas, 1 manifest',report)
+ await page.route('**/mesa/farshore.json',r=>r.fulfill({status:404,body:''}))
+ await page.goto(home+'#fs=0,0')
+ await page.reload()
+ await page.waitForSelector('body[data-state=failed]')
+ await page.locator('a').waitFor()
+ assert.equal(await page.locator('a').getAttribute('href'),base+'mesa/index.html#fs=0.00,0.0000')
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

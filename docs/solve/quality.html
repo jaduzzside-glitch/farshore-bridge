@@ -2,7 +2,7 @@
 <title>Diagnose scroll jank, low FPS or blurry 3D · 스크롤 끊김과 3D 렉 진단·화질 조절 | JavaScript · Farshore</title><meta name="description" content="스크롤 끊김과 3D 렉 진단·화질 조절 · Use probe(renderer) with a steady direct WebGL loop before adjusting pixel ratio. Pause other adaptive controls. Recreate quality() on resize. Resolution cannot fix CPU or network stalls.">
 <link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html"><link rel="alternate" type="application/json" href="../solve/quality.json">
 <link rel="stylesheet" href="../discover.css">
-<header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">월드 연결 · Walk across</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="label">quality.mjs · MIT · 6070 B</p><h1>Diagnose scroll jank, low FPS or blurry 3D</h1><p lang="ko">스크롤 끊김과 3D 렉 진단·화질 조절</p>
  <nav><a class="primary" download href="quality.zip">↓ ZIP · 다운로드</a><a href="./#quality">Run example · 실행 →</a><button data-copy="quality.json">Copy for AI</button></nav>
 <h2>Is resolution causing lag? · 해상도가 원인일까요?</h2><p>Keep the camera still. Compare full, reduced and restored resolution. The test restores your previous setting.</p><p><a href="../city/?mode=night">Open demo → Test FPS · 성능 검사</a></p><pre>import {probe} from &quot;./farshore-quality/quality.mjs&quot;

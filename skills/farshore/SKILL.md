@@ -1,7 +1,9 @@
 ---
 name: farshore
-description: Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds. Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
+description: Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
 ---
+
+For zone transition hitches, keep the existing scene. In the cross starter walk both directions and inspect window.crossingReport(). Compare boundary gaps against approach and loading. Report loadMs separately from buildMs. Same-origin static corridors reuse one canvas. Independent sites use explicit links. Never promise gameplay state transfer.
 
 Use the bundled Node 22+ script. No MCP configuration, account, package install or network is needed after this skill is installed. Resolve START to the absolute path of scripts/start.mjs beside this file. Run in the user's intended project directory. Do not copy the whole skill into the game or read the asset files into model context.
 

@@ -1,5 +1,7 @@
 # Farshore · Blender to Three.js open world starter + offline MCP
 
+[Walk between zones](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · `farshore-start --create --mode cross` · Hold W then S. Inspect `window.crossingReport()` for frame gaps near the boundary. Two static zones reuse one renderer. Separate origins keep a deliberate portal link.
+
 [Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
 
 [Download the standalone performance skill](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip) for a repeatable Playwright scroll check without app changes. Import `scrollCheck` and `compareScroll` from its `scripts/scroll.mjs`. Save `await page.evaluate(scrollCheck)` before and after an edit, then call `compareScroll(before, after)`. Use a disposable test page. Scrolling can trigger page actions.
@@ -59,7 +61,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.7.0/farshore-web-bridge-0.7.0.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.8.0/farshore-web-bridge-0.8.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -75,7 +77,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.7.0/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.8.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
@@ -107,6 +109,14 @@ portal.update(5) // replace with distance to exit each frame
 The destination loads only after a click. Previews are flat images. See LICENSE.txt for the MIT terms.
 
 ## Connect two Three.js scenes
+### Continuous same-origin corridors
+
+When both static zones share a known walkable strip, use `{side:1,url,path:'./farshore.json',range:24,preload:27,continuous:true}` with connect3D. The host supplies a compatible ground plane, collision limits and controller. Clamp x within the strip and z within both authored ends. Apply `player.z=edge.constrainZ(player.z)` before synchronizing the camera. Call `edge.update(now)` once per animation frame. Check `edge.joined` before walking through. The preview is public geometry only. NPCs, physics and saved state remain host responsibilities. Use `?portal=1` in the demo for traditional navigation.
+
+Inspect `edge.report()` after a round trip. loadMs includes fetch, validation and assembly. buildMs includes validation and mesh creation. Neither measures GPU compilation. Frames are loop intervals assigned to the preceding phase, with boundary taking priority within two world units. p95ms uses up to 180 recent samples per phase. Worst interval and counts over 50 ms span the session. Repeat on the same path and device. A slow response alone cannot establish a rendering stall.
+
+### Portal links between independent sites
+
 For a Y-up corridor with matching world units, seam z=0, x within ±4, unparented cameras and a dedicated exit anchor. Each host supplies its own game. Use side 1 on positive Z and -1 on negative Z. Clamp player motion to its side. If a controller owns the camera, sync it to the restored pose. Reserve #fs for x and yaw. Navigation loads another document. Speed, physics and identity do not cross.
 
 ```js
