@@ -52,7 +52,7 @@ for name in starter.copy():
     emit(target,data)
 emit(Path('skills/blender-threejs-glb/scripts/LICENSE.txt'), Path('LICENSE.txt').read_bytes())
 skills = {'farshore': starter, 'blender-threejs-glb': ['check.mjs','read.mjs','LICENSE.txt'],
-          'threejs-mobile-performance':['quality.mjs','quality.test.mjs','LICENSE.txt']}
+          'threejs-mobile-performance':['quality.mjs','quality.test.mjs','scroll.mjs','LICENSE.txt']}
 index = {'$schema':'https://schemas.agentskills.io/discovery/0.2.0/schema.json','skills':[]}
 for name, files in skills.items():
     folder = Path('skills') / name

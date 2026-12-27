@@ -1,7 +1,19 @@
 ---
 name: threejs-mobile-performance
-description: Measure scroll jank in an existing web page or diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.
+description: Compare scroll jank before and after edits with Playwright (스크롤 끊김, 버벅임) or diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.
 ---
+
+For scroll stutter with an existing Playwright page, run the bundled helper on an authorized disposable test page. No app edits or extra dependencies. Import from this skill's scripts directory. Wait for layout and fonts to settle, then use the same browser, content, viewport and starting position for both builds.
+
+```js
+import {scrollCheck, compareScroll} from './scripts/scroll.mjs'
+const before = await page.evaluate(scrollCheck) // or pass {selector:'.feed'} as second argument
+// Load the changed build, settle and repeat with identical options.
+const after = await page.evaluate(scrollCheck)
+console.log(compareScroll(before, after))
+```
+
+Each call scrolls down and back three times and attempts to restore position. Scrolling can trigger app handlers or lazy loads. Avoid live side effects. Check status before comparison. Use a single scrollable target with at least 100px below it. Skip snapping, virtualized or changing content. Options include distance (900 CSS px) and duration (1200 ms per pass). Compare only matching routes. The heuristic requires stable p95 within each run (max/min ≤1.2), separated ranges (faster maximum ≤85% of slower minimum), and no extra gaps over 50ms on the faster run. Report inconclusive results honestly. This samples scripted animation callback gaps. It cannot establish touch latency, GPU cost or what caused a stall.
 
 For scroll or UI stutter on a regular web page, use `import {measurePage} from './quality.mjs'` in a temporary browser test. Run `await measurePage()` while repeating the same interaction for three seconds. Compare p95ms, largestGapMs and over50ms. The active tab must stay visible. These are animation callback intervals. Do not infer GPU frame rate or change resolution based on them.
 

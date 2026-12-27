@@ -17,10 +17,10 @@
     },
     {
       "name": "threejs-mobile-performance",
-      "description": "Measure scroll jank in an existing web page or diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.",
+      "description": "Compare scroll jank before and after edits with Playwright (스크롤 끊김, 버벅임) or diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.",
       "type": "archive",
       "url": "./threejs-mobile-performance.zip",
-      "digest": "sha256:613e8753e7e37a7ed508abf8e0fabe02d5d5bbf09bde9b7149e9f7c1ead6879a"
+      "digest": "sha256:40a77e289de6356a74288758831f96ce731c0de078751a7e0aa78d6f404b4abb"
     }
   ]
 }
