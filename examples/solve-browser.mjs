@@ -10,6 +10,21 @@ try{
  await page.goto(new URL('../index.html',start).href)
  await page.waitForFunction(()=>!!document.querySelector('#search')?.oninput)
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await page.waitForFunction(()=>!!document.querySelector('#pair-check').onsubmit)
+ const panel=page.locator('#pair-check')
+ const files=panel.locator('input')
+ const sent=[]
+ const track=r=>sent.push(r.url())
+ page.on('request',track)
+ await files.nth(0).setInputFiles('docs/pine/farshore.json')
+ for(const [zone,expect] of [['mesa','"ok": true'],['pine','"SIDE"']]){
+   await files.nth(1).setInputFiles('docs/'+zone+'/farshore.json')
+   await panel.locator('button').click()
+   await page.waitForFunction(t=>document.querySelector('#pair-check output').textContent.includes(t),expect,{timeout:3000})
+   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ }
+ page.off('request',track)
+ assert.deepEqual(sent,[])
  await page.fill('#search','길찾기')
  await page.press('#search','Enter')
  await page.waitForURL('**/solve/path.html')
