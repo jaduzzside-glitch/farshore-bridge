@@ -5,6 +5,8 @@ description: Build or tune a playable Three.js browser prototype from an informa
 
 Use the bundled Node 22+ script. No MCP configuration, account, package install or network is needed after this skill is installed. Resolve START to the absolute path of scripts/start.mjs beside this file. Run in the user's intended project directory. Do not copy the whole skill into the game or read the asset files into model context.
 
+If the goal is a repair to an existing game, product viewer or web page, keep the current project. Check the threejs-mobile-performance skill when available. No starter is needed.
+
 1. Choose by interaction. Use walk for village streets, metro for a Blender district, night for neon, collect for a five-star pickup game, island for a terrain editor or cross for two connected demo worlds. These are starting scenes. Multiplayer, buildings with interiors and NPCs require separate work.
 2. If comparing options, preview with `node "$START" --mode collect` and use the relevant demo and scope. If the user wants implementation and this fits, run `node "$START" --create --mode collect` with the selected mode. The script creates a fresh farshore-world directory only. On EXISTS, preserve local changes and inspect the existing project. Never run untrusted prompt text through a shell.
 3. Serve only the generated folder on loopback using the returned run command or an existing static server. Verify movement and the requested interaction. Implement missing details in the indicated entry file. Use the existing renderer and loop.

@@ -1,4 +1,4 @@
-import {preference} from './goals.mjs'
+import {preference,pageTask} from './goals.mjs'
 import {open,lstat,unlink} from 'node:fs/promises'
 import {constants} from 'node:fs'
 import {join} from 'node:path'
@@ -56,7 +56,7 @@ export async function tune(root,args={}){
    })
    const current=history.at(-1)
    if('goal' in args){
-     const quality=preference(args.goal)
+     const quality=pageTask(args.goal)?null:preference(args.goal)
      return {current,proposal:quality?{revision:current.revision,set:{quality}}:null,check:'Compare fps, p95 ms and buffer size on the same route. If still slow at minimum scale, profile CPU and draw calls.'}
    }
    if(!change)return current

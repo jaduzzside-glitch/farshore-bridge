@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {base,starterFor,starters,preference} from './goals.mjs'
+import {base,starterFor,starters,preference,pageTask} from './goals.mjs'
 import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -62,7 +62,8 @@ export async function library(root,args={}){
      open:'http://127.0.0.1:8000/?mode='+mode,
      ...(/blender|블렌더|glb/i.test(query)?{blender:base+'solve/farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md'}:{}),
      limit:r.limit,proof:base+'solve/city.json'}
-   if(id==='quality')return {id,profile:preference(query)||'auto',use:"import {quality} from 'farshore-web-bridge/quality'; "+r.usage.replace("'auto'","'"+(preference(query)||'auto')+"'"),limit:r.limit,proof:base+'solve/quality.json',tune:'farshore_tune_3d for generated cities'}
+   if(id==='quality'&&pageTask(query))return {id,diagnose:"import {measurePage} from 'farshore-web-bridge/quality'; const gaps=await measurePage()",limit:'Repeat the same interaction for 3s. Callback gaps do not identify the cause. No renderer changes.',proof:base+'solve/quality.json'}
+   if(id==='quality')return {id,diagnose:"import {probe} from 'farshore-web-bridge/quality'; const report=await probe(renderer)",profile:preference(query)||'auto',use:"import {quality} from 'farshore-web-bridge/quality'; "+r.usage.replace("'auto'","'"+(preference(query)||'auto')+"'"),limit:r.limit,proof:base+'solve/quality.json',tune:'farshore_tune_3d for generated cities'}
    return {id,...(mode?{mode,demo:base+starters[mode][2]}:{}),requires:r.three?'Three.js '+verified.join('/'):'JS',
      use:"import {"+id+"} from 'farshore-web-bridge/"+id+"'; "+r.usage,
      limit:r.limit,proof:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/'+id+'.json'}

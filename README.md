@@ -1,5 +1,9 @@
 # Farshore · Blender to Three.js open world starter + offline MCP
 
+[Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
+
+Use `measurePage()` to sample animation callback gaps while scrolling an existing page. In a continuously rendering Three.js view, `await probe(renderer)` compares normal, reduced and restored resolution. Pause other resolution controllers first. Repeat in a steady scene before changing image quality. Both functions are in the standalone threejs-mobile-performance skill.
+
 [Inspect a Blender GLB for Three.js](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [GLB Inspector MCP](https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb) · [Diagnose mobile FPS and blurry rendering](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html)
 
 [Agent Skills discovery index](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/index.json) · [Standalone game skill ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip)
@@ -53,7 +57,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.6.0/farshore-web-bridge-0.6.0.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.7.0/farshore-web-bridge-0.7.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -69,7 +73,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.6.0/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.7.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.

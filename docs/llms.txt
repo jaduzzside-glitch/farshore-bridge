@@ -1,5 +1,9 @@
 # Farshore
 
+[Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
+
+Use `measurePage()` to sample animation callback gaps while scrolling an existing page. In a continuously rendering Three.js view, `await probe(renderer)` compares normal, reduced and restored resolution. Pause other resolution controllers first. Repeat in a steady scene before changing image quality. Both functions are in the standalone threejs-mobile-performance skill.
+
 [Inspect a Blender GLB for Three.js](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [GLB Inspector MCP](https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb) · [Diagnose mobile FPS and blurry rendering](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html)
 
 Discover three standalone skills at https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/index.json. Select farshore for a new browser world, threejs-mobile-performance for an existing renderer, blender-threejs-glb for an asset. Verify the selected archive digest. After installation use Node 22+ and the skill's local scripts. No MCP required.

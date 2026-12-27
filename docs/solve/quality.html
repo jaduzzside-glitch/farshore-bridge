@@ -1,12 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reduce rendering lag or sharpen a blurry canvas · 렉 줄이기와 고화질 자동 조절 | JavaScript · Farshore</title><meta name="description" content="렉 줄이기와 고화질 자동 조절 · Visible frame times in ms. Recreate on resize. Reduces pixel work only. Cannot fix network latency, CPU stalls or source artwork.">
+<title>Diagnose scroll jank, low FPS or blurry 3D · 스크롤 끊김과 3D 렉 진단·화질 조절 | JavaScript · Farshore</title><meta name="description" content="스크롤 끊김과 3D 렉 진단·화질 조절 · Use probe(renderer) with a steady direct WebGL loop before adjusting pixel ratio. Pause other adaptive controls. Recreate quality() on resize. Resolution cannot fix CPU or network stalls.">
 <link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html"><link rel="alternate" type="application/json" href="../solve/quality.json">
 <link rel="stylesheet" href="../discover.css">
 <header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
-<main><p class="label">quality.mjs · MIT · 1645 B</p><h1>Reduce rendering lag or sharpen a blurry canvas</h1><p lang="ko">렉 줄이기와 고화질 자동 조절</p>
+<main><p class="label">quality.mjs · MIT · 6070 B</p><h1>Diagnose scroll jank, low FPS or blurry 3D</h1><p lang="ko">스크롤 끊김과 3D 렉 진단·화질 조절</p>
  <nav><a class="primary" download href="quality.zip">↓ ZIP · 다운로드</a><a href="./#quality">Run example · 실행 →</a><button data-copy="quality.json">Copy for AI</button></nav>
+<h2>Is resolution causing lag? · 해상도가 원인일까요?</h2><p>Keep the camera still. Compare full, reduced and restored resolution. The test restores your previous setting.</p><p><a href="../city/?mode=night">Open demo → Test FPS · 성능 검사</a></p><pre>import {probe} from &quot;./farshore-quality/quality.mjs&quot;
+// Call once outside your running animation loop
+console.log(await probe(renderer))</pre><p>Direct Three.js WebGLRenderer only. Pause other resolution controllers. Avoid XR and post-processing targets. If baseline FPS drifts by more than 15%, repeat the test. A flat result cannot identify CPU or network problems.</p>
+<h2>Scroll jank · 스크롤 끊김</h2><p>Run in a visible page and repeat the same interaction for three seconds. Compare p95ms, largestGapMs and over50ms before and after an edit. This measures animation callback gaps without changing display settings.</p><pre>import {measurePage} from &quot;./farshore-quality/quality.mjs&quot;
+console.log(await measurePage())</pre>
  <h2>After extracting · 압축 해제 후</h2><pre>import {quality} from './farshore-quality/quality.mjs'
-const frame=quality({profile:'auto',width,height,dpr:devicePixelRatio}); /* per frame */ const {ratio}=frame(deltaMs); if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)</pre><p>JavaScript ES modules</p><p>Visible frame times in ms. Recreate on resize. Reduces pixel work only. Cannot fix network latency, CPU stalls or source artwork.</p>
+const frame=quality({profile:'auto',width,height,dpr:devicePixelRatio}); /* per frame */ const {ratio}=frame(deltaMs); if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)</pre><p>JavaScript ES modules</p><p>Use probe(renderer) with a steady direct WebGL loop before adjusting pixel ratio. Pause other adaptive controls. Recreate quality() on resize. Resolution cannot fix CPU or network stalls.</p>
  <pre>node --test farshore-quality/quality.test.mjs</pre>
  <nav><a href="quality.mjs">Source</a><a href="quality.LICENSE">License</a><a href="quality.json">JSON + proof</a><a href="../">All modules →</a></nav></main><footer><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="../solve/index.json">AI index</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
 <script type="module" src="../discover.mjs"></script></html>

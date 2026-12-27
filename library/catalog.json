@@ -89,10 +89,10 @@
     "three": true
   },
   "quality": {
-    "en": "Reduce rendering lag or sharpen a blurry canvas",
-    "ko": "렉 줄이기와 고화질 자동 조절",
-    "tags": "fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질",
+    "en": "Diagnose scroll jank, low FPS or blurry 3D",
+    "ko": "스크롤 끊김과 3D 렉 진단·화질 조절",
+    "tags": "scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질",
     "usage": "const frame=quality({profile:'auto',width,height,dpr:devicePixelRatio}); /* per frame */ const {ratio}=frame(deltaMs); if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)",
-    "limit": "Visible frame times in ms. Recreate on resize. Reduces pixel work only. Cannot fix network latency, CPU stalls or source artwork."
+    "limit": "Use probe(renderer) with a steady direct WebGL loop before adjusting pixel ratio. Pause other adaptive controls. Recreate quality() on resize. Resolution cannot fix CPU or network stalls."
   }
 }

@@ -7,8 +7,8 @@
     {
       "name": "farshore",
       "source": "./",
-      "description": "Build a playable 3D browser game from a short prompt. Six offline Three.js starters, Blender districts and reusable JS.",
-      "version": "0.6.0"
+      "description": "Diagnose web scroll jank and Three.js lag, inspect Blender models or create an offline 3D game.",
+      "version": "0.7.0"
     }
   ],
   "metadata": {

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
-  "description": "Build playable 3D web games from short goals. Six offline Three.js starters and Blender tools.",
-  "version": "0.6.0",
+  "description": "Diagnose web and Three.js lag or build a playable browser game with offline starter tools.",
+  "version": "0.7.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.6.0/farshore.mcpb",
-      "fileSha256": "df5b7420eb335eb7bea5d792ea657c14f4bb35a0aa96384c3502cb351b1b32dd",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.7.0/farshore.mcpb",
+      "fileSha256": "ba7ebe14dae3b368fe000b5e9936953d041bf595d8ce8573f7275b63eb0307e3",
       "transport": {
         "type": "stdio"
       }

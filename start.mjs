@@ -5,7 +5,7 @@ import {join,dirname} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {initial,tune} from './library/tune.mjs'
 import {library} from './library/index.mjs'
-import {base,starters,preference,offer} from './library/goals.mjs'
+import {base,starters,preference,offer,unsupported,fixExisting} from './library/goals.mjs'
 
 export const buildTool={
  name:'farshore_start_3d',
@@ -25,8 +25,14 @@ export async function start(root,args){
  if(!args||typeof args.goal!=='string'||!args.goal.trim()||args.goal.length>512||
     ('mode' in args&&(!Object.hasOwn(starters,args.mode)||typeof args.mode!=='string'))||
     Object.keys(args).some(k=>!['goal','mode','create'].includes(k))||('create' in args&&typeof args.create!=='boolean'))throw Error('Expected {goal:string, create?:boolean}')
- if(!args.mode&&/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
+ if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
+ if(!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
+   return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
+ }
+ const missing=unsupported(args.goal)
+ if(missing)return {created:false,code:'UNSUPPORTED',missing,reason:'These starter scenes do not implement that feature.'}
  const result=await library(null,{action:'pick',query:args.goal})
+ if(fixExisting(args.goal))return {created:false,tool:'farshore_library',module:'quality',check:result.diagnose,skill:'threejs-mobile-performance',guide:base+'solve/quality.html'}
  const mode=args.mode||result.mode
  const demo=mode?base+starters[mode][2]:null
  if(!mode)return result.id?{created:false,tool:'farshore_library',module:result.id}:{created:false,question:result.question}

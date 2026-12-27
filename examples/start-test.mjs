@@ -15,6 +15,19 @@ for(const [goal,mode] of cases){
   assert.equal((await start(root,{goal})).mode,mode)
   assert.match((await start(root,{goal})).option,/Farshore/)
   assert.equal((await start(root,{goal:'Unity open world city',create:true})).created,false)
+  if(mode==='walk'){
+    const page=await start(root,{goal:'내 웹사이트 스크롤이 끊겨',create:true})
+    assert(!page.created&&page.check.includes('measurePage')&&!page.check.includes('renderer'))
+    const viewer=await start(root,{goal:'모바일 쇼핑몰 3D 제품 모델이 흐려요',create:true})
+    assert(!viewer.created&&viewer.check.includes('probe(renderer)'))
+    for(const [goal,code] of [['기존 프로젝트에 도시 추가','EXISTING'],['multiplayer open world','UNSUPPORTED'],['마을에서 건물 안에 들어가게 해줘','UNSUPPORTED']]){
+      assert.equal((await start(root,{goal,create:true})).code,code)
+    }
+    for(const goal of ['기존 도시 게임이 자꾸 버벅이는데 고쳐줘','My 3D product viewer is blurry','fix lag in my city scene']){
+      const pick=await start(root,{goal,create:true})
+      assert(!pick.created&&pick.module==='quality')
+    }
+  }
   assert.deepEqual(await readdir(root),[])
   assert.equal((await start(root,{goal:'도시락 사진',create:true})).created,false)
   const result=spawnSync(process.execPath,['mcp.mjs',root],{input:JSON.stringify({jsonrpc:'2.0',method:'tools/call',id:1,params:{name:'farshore_start_3d',arguments:{goal,create:true}}})+'\n',encoding:'utf8'})

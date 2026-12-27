@@ -4,14 +4,14 @@
 body{margin:0;background:#223239;font:15px system-ui;color:#fff;touch-action:none;user-select:none}
 header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#11252be6;padding:14px;border-radius:16px;text-align:center;white-space:nowrap}
 header{top:14px}footer{bottom:24px}small{display:block;margin:6px;color:#eeddb7}a{color:#8bf5d0}button{background:#ffe6b4;color:#123;width:54px;height:50px;border:0;border-radius:12px;font-size:23px}
-#metro,label,#share,#again,#remix{border-radius:6px;cursor:pointer;padding:6px;font:14px system-ui;width:auto;height:auto;background:#8bf5d0;color:#123}header{padding:8px}#state{margin:2px}select{color:#fff;background:#173a45;border:0;border-radius:6px;padding:6px}#goal{color:#ffe688;font-weight:bold}#again[hidden]{display:none}body{overflow:hidden}header{max-width:94vw}canvas{display:block}@media(max-height:530px){header{top:5px;left:5px;transform:none}footer{bottom:5px;right:5px;left:auto;transform:none}}</style>
+#measure,#metro,label,#share,#again,#remix{border-radius:6px;cursor:pointer;padding:6px;font:14px system-ui;width:auto;height:auto;background:#8bf5d0;color:#123}header{padding:8px}#state{margin:2px}select{color:#fff;background:#173a45;border:0;border-radius:6px;padding:6px}#goal{color:#ffe688;font-weight:bold}#again[hidden]{display:none}body{overflow:hidden}header{max-width:94vw}canvas{display:block}@media(max-height:530px){header{top:5px;left:5px;transform:none}footer{bottom:5px;right:5px;left:auto;transform:none}}</style>
 <header><select aria-label="Choose world" id="mode"><option value="walk">Old town · 골목</option><option value="metro">Metro · 도심</option><option value="night">Neon · 밤거리</option><option value="collect">Stars · 별 모으기</option></select> <button id="share">링크 복사</button> <button id="remix">AI 편집</button><small id="goal"></small><button hidden id="again">다시 시작 ↻</button><br><a href="../solve/city.zip" download>Starter ZIP ↓</a> <a href="../solve/farshore-blender.zip" download>Blender ↓</a>
 <small><button id="metro">Metro</button> <label>GLB 열기 / Open<input type="file" accept=".glb" hidden></label></small><small id="state">Old town</small></header>
-<footer><small>↑ ↓ 이동 · ← → 회전 · WASD</small><button data-key="a">↶</button> <button data-key="w">↑</button> <button data-key="s">↓</button> <button data-key="d">↷</button><small id="pos"></small><select aria-label="Rendering quality" id="quality"><option value="auto">Auto · 자동</option><option value="smooth">Smooth · 렉 완화</option><option value="sharp">Sharp · 선명</option></select><small id="stats"></small></footer>
+<footer><small>↑ ↓ 이동 · ← → 회전 · WASD</small><button data-key="a">↶</button> <button data-key="w">↑</button> <button data-key="s">↓</button> <button data-key="d">↷</button><small id="pos"></small><select aria-label="Rendering quality" id="quality"><option value="auto">Auto · 자동</option><option value="smooth">Smooth · 렉 완화</option><option value="sharp">Sharp · 선명</option></select> <button id="measure">FPS 검사</button><small id="stats"></small><small id="result" aria-live="polite"></small></footer>
 <script type="module">
 import * as T from '../three.module.js'
 import {city} from '../solve/city.mjs'
-import {quality} from '../solve/quality.mjs'
+import {quality,probe} from '../solve/quality.mjs'
 import {play} from './play.mjs'
 const settings=null // STARTER_SETTINGS
 const chooser=document.querySelector('#mode')
@@ -29,19 +29,37 @@ async function copyPreset(button){
  const text=button===share?url:(ko?'이 3D 장면을 바탕으로 수정해 줘. ':'Remix this 3D scene. ')+url+
    ' — https://jaduzzside-glitch.github.io/farshore-bridge/start.json · '+mode+
    (ko?' 모드로 시작하고 기존 파일을 덮어쓰지 마. 변경할 내용을 먼저 확인해 줘.':' mode. Check what to change first. Keep existing files intact.')
- try{await navigator.clipboard.writeText(button===remix?text+' Render '+JSON.stringify(report):text);button.textContent=ko?'복사 완료':'Copied'}
- catch{prompt('Copy',text)}
+ const payload=button===remix?text+' Render '+JSON.stringify(benchmark||report):text
+ try{await navigator.clipboard.writeText(payload);button.textContent=ko?'복사 완료':'Copied'}
+ catch{prompt('Copy',payload)}
 }
 share.onclick=()=>copyPreset(share)
 remix.onclick=()=>copyPreset(remix)
 const profile=document.querySelector('#quality'),stats=document.querySelector('#stats')
 profile.value=settings?.quality||'auto'
-let sample,report
+let sample,report,benchmark,testing=false
+const measure=document.querySelector('#measure'),result=document.querySelector('#result')
+measure.textContent=ko?'성능 검사':'Test FPS'
+measure.onclick=async()=>{
+ if(testing||state.textContent==='Loading…')return
+ testing=measure.disabled=profile.disabled=chooser.disabled=document.querySelector('#metro').disabled=document.querySelector('input').disabled=true
+ benchmark=null
+ result.textContent=ko?'잠시 멈춰 주세요…':'Hold still…'
+ keys.clear()
+ try{
+   benchmark=await probe(renderer)
+   const {before,reduced,after,verdict}=benchmark
+   const label=ko?{'inconclusive':'다시 측정','pixel-sensitive':'렉 완화 권장','no-clear-gain':'해상도 유지'}:{'inconclusive':'Retry','pixel-sensitive':'Try Smooth','no-clear-gain':'Keep resolution'}
+   result.textContent=[before.fps,reduced.fps,after.fps].join(' → ')+' FPS · '+label[verdict]
+ }catch{result.textContent=ko?'측정 중단 · 다시 시도':'Interrupted · retry'}
+ finally{sample(0);testing=measure.disabled=profile.disabled=chooser.disabled=document.querySelector('#metro').disabled=document.querySelector('input').disabled=false}
+}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(settings?.fov??68,1,.1,155)
 const renderer=new T.WebGLRenderer({antialias:true})
 
 document.body.append(renderer.domElement)
 function resize(){
+ benchmark=null;result.textContent=''
  const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight)
  camera.aspect=width/height;camera.updateProjectionMatrix()
  sample=quality({width,height,dpr:devicePixelRatio,profile:profile.value})
@@ -63,6 +81,7 @@ let loaded,version=0
 const state=document.querySelector('#state')
 async function openDistrict(read,name){
  const request=++version
+ benchmark=null;result.textContent=''
  state.textContent='Loading…'
  try{
    const {district}=await import('./view.mjs')
@@ -103,13 +122,13 @@ for(const b of document.querySelectorAll('[data-key]')){
 let last=0
 const pos=document.querySelector('#pos')
 function frame(time){
- const measured=sample(time-last)
+ const measured=testing?report:sample(time-last)
  if(report!==measured){
    report=measured
    if(renderer.getPixelRatio()!==report.ratio)renderer.setPixelRatio(report.ratio)
    if(report.fps!==null)stats.textContent=report.fps+' fps · p95 '+report.p95+' ms · '+renderer.domElement.width+'×'+renderer.domElement.height
  }
- const dt=Math.min(.05,(time-last)/1000);last=time
+ const dt=testing?0:Math.min(.05,(time-last)/1000);last=time
  const p=camera.position
  camera.rotation.y+=dt*1.65*(keys.has('a')-keys.has('d'))
  const step=dt*(settings?.speed??6)*(keys.has('w')-keys.has('s'))

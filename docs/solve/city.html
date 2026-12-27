@@ -5,6 +5,8 @@
 <header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="label">city.mjs · MIT · 2137 B</p><h1>Blender to Three.js walkable open world city starter</h1><p lang="ko">블렌더 도시 생성과 3D 오픈월드 걷기</p>
  <nav><a class="primary" download href="city.zip">↓ ZIP · 다운로드</a><a href="../city/">Run example · 실행 →</a><button data-copy="city.json">Copy for AI</button></nav>
+
+
  <h2>After extracting · 압축 해제 후</h2><p><a href="farshore-blender.zip" download>Blender extension ↓ · GPL-3.0-or-later</a> · <a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md">Blender guide · 사용법</a></p><p>Inside farshore-city · 폴더 안에서 실행 후 http://127.0.0.1:8000/ 열기</p><pre>python3 -m http.server 8000 --bind 127.0.0.1</pre><h2>Existing Three.js scene</h2><pre>import {city} from './farshore-city/city.mjs'
 const district=city(THREE); scene.add(district.group)</pre><p>Three.js 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0</p><p>144 m starter, fixed building collisions. Viewer accepts only Farshore grid GLB up to 16 MB. No interiors or NPCs.</p>
  <a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/examples/library-test.mjs">Three.js integration tests ↗</a>

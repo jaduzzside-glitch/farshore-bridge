@@ -5,6 +5,8 @@
 <header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="label">terrain.mjs · MIT · 3609 B</p><h1>Seeded island with height queries</h1><p lang="ko">재현 가능한 섬과 지형 높이</p>
  <nav><a class="primary" download href="terrain.zip">↓ ZIP · 다운로드</a><a href="./#terrain">Run example · 실행 →</a><button data-copy="terrain.json">Copy for AI</button></nav>
+
+
  <h2>After extracting · 압축 해제 후</h2><pre>import {terrain} from './farshore-terrain/terrain.mjs'
 const land=terrain(THREE); scene.add(land.mesh)</pre><p>Three.js 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0</p><p>Y up. heightAt takes local XZ and returns null outside the grid.</p>
  <a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/examples/library-test.mjs">Three.js integration tests ↗</a>

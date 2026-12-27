@@ -13,8 +13,20 @@ const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:포탈|포털|�
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
 const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
+export function unsupported(q){
+ if(/멀티플레이|멀티\s*(넣|추가|지원)|동시\s*접속|친구.{0,8}(?:같이|접속)|\b(?:multiplayer|co-op|pvp|mmo)\b/i.test(q))return 'multiplayer'
+ if(/건물\s*(?:안|내부).*(?:들어|이동|걷)|enter(?:able)? (?:the )?(?:buildings|shops|houses)|shops I can enter/i.test(q))return 'interiors'
+ return null
+}
+export function pageTask(q){
+ return /스크롤|웹페이지|웹사이트|브라우저 페이지|\b(?:scroll\w*|website|webpage|page animations?|DOM)\b/i.test(q)&&!/three\.?js|webgl|3d|렌더러/i.test(q)
+}
+export function fixExisting(q){
+ return !!preference(q)&&(/기존|지금|자꾸|고쳐|버벅|끊겨|렉\s*걸|랙\s*걸|\b(?:existing|fix|lags?|laggy|stutters?|blurry|my)\b/i.test(q)||!/(만들|생성|구축|build|make|create)/i.test(q))
+}
 export function intent(q){
- if(unrelated.test(q))return 'unrelated'
+ if(unrelated.test(q)||unsupported(q))return 'unrelated'
+ if(fixExisting(q))return 'repair'
  if(crossing.test(q))return 'cross'
  if(gathering.test(q)&&!/암호화폐|crypto|wallet|거래소|주식|결제|reviews?|별점/i.test(q))return 'collect'
  if(dusk.test(q)&&/거리|골목|서울|도심|마을|동네|산책|야경|밤길|도시|월드|walk|city|streets?|town|district|world|alley/i.test(q))return 'night'
@@ -31,8 +43,8 @@ export function starterFor(q,id){
 }
 
 export function preference(q){
- const lag=/렉|랙|버벅|끊기|끊겨|프레임|최적화|부드럽|뚝뚝|(?:저사양|폰|기기|렌더링|화면|게임).{0,15}(?:느려|느리|굼떠)|\b(lag(gy|ging)?|stutter\w*|choppy|fps|smoother|frame drops?)\b/i.test(q)
- const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
+ const lag=/렉|랙|버벅|끊기|끊겨|끊김|프레임|최적화|부드럽|뚝뚝|(?:저사양|폰|기기|렌더링|화면|게임).{0,15}(?:느려|느리|굼떠)|\b(lag(gy|ging)?|stutter\w*|choppy|jank\w*|fps|smoother|frame drops?)\b/i.test(q)
+ const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|흐려|흐릿|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
  if(/네트워크|서버|CPU|인공지능|AI 응답|다운로드|핑이|영상|사진|업스케일|network|ping|server|video|photograph|image upscal/i.test(q))return null
  return lag&&sharp?'auto':lag?'smooth':sharp?'sharp':null
 }

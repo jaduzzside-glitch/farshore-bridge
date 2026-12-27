@@ -5,6 +5,8 @@
 <header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="label">ttl.mjs · MIT · 769 B</p><h1>Expire cached values after a timeout</h1><p lang="ko">유효 시간이 지난 캐시 만료</p>
  <nav><a class="primary" download href="ttl.zip">↓ ZIP · 다운로드</a><a href="./#ttl">Run example · 실행 →</a><button data-copy="ttl.json">Copy for AI</button></nav>
+
+
  <h2>After extracting · 압축 해제 후</h2><pre>import {ttl} from './farshore-ttl/ttl.mjs'
 const c=ttl(); c.set('x',1,500); c.get('x')</pre><p>JavaScript ES modules</p><p>Milliseconds. Expired entries remain until read or prune(). No capacity bound.</p>
  <pre>node --test farshore-ttl/ttl.test.mjs</pre>

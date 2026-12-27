@@ -5,6 +5,8 @@
 <header><a class="brand" href="../">◢ Farshore</a><nav><a href="../pine/index.html">3D demo</a><a href="../library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="label">pool.mjs · MIT · 868 B</p><h1>Limit concurrent jobs in input order</h1><p lang="ko">동시 작업 수 제한</p>
  <nav><a class="primary" download href="pool.zip">↓ ZIP · 다운로드</a><a href="./#pool">Run example · 실행 →</a><button data-copy="pool.json">Copy for AI</button></nav>
+
+
  <h2>After extracting · 압축 해제 후</h2><pre>import {pool} from './farshore-pool/pool.mjs'
 const results=await pool(items,4,worker)</pre><p>JavaScript ES modules</p><p>Stops scheduling on error. Running tasks finish unless they honor the signal.</p>
  <pre>node --test farshore-pool/pool.test.mjs</pre>

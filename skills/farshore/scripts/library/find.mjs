@@ -25,6 +25,7 @@ export function find(catalog,query='',offset=0){
  const clean=query.trim().replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().normalize('NFC')
  const goal=intent(clean)
  if(goal==='unrelated'||goal==='cross')return []
+ if(goal==='repair'&&catalog.quality)return offset?[]:['quality']
  const words=new Set(clean.match(/[\p{L}\p{N}]+/gu)||[])
  const terms=[...words].filter(w=>!generic.has(w))
  const world=/오픈[ -]?월드|\bopen[ -]?world\b|mundo abierto|monde ouvert/i.test(clean)
