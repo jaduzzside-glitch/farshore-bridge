@@ -36,3 +36,12 @@ try{
  for(const {id} of tasks)execFileSync(process.execPath,['--check','docs/solve/tasks/'+id+'.test.mjs'])
  console.log('Standalone records and contribution test syntax passed')
 }finally{rmSync(folder,{recursive:true,force:true})}
+const goals=JSON.parse(readFileSync('examples/goals.json'))
+for(const [query,mode] of goals){
+ const result=await library(null,{action:'pick',query})
+ if(mode){
+   assert.equal(result.mode,mode,query)
+   assert.equal(result.demo,'https://jaduzzside-glitch.github.io/farshore-bridge/'+JSON.parse(readFileSync('docs/start.json')).modes[mode][2])
+ }else assert.equal(result.id,null,query)
+}
+console.log('Goal routing and abstention:',goals.length)

@@ -21,7 +21,7 @@ for(const [id,item] of Object.entries(catalog)){
  emit('docs/solve/'+id+'.mjs',src)
  emit('docs/solve/'+id+'.LICENSE',license)
 }
-emit('docs/solve/find.mjs',read('library/find.mjs'))
+for(const file of ['find.mjs','goals.mjs'])emit('docs/solve/'+file,read('library/'+file))
 emit('docs/solve/LICENSE.txt',read('LICENSE.txt'))
 emit('docs/solve/catalog.json',JSON.stringify(data,null,2)+'\n')
 console.log('Catalog verified:',Object.keys(data).length)

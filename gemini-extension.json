@@ -1,7 +1,7 @@
 {
   "name": "farshore",
-  "version": "0.5.1",
-  "description": "Generate a Blender city, walk an open world in Three.js, connect 3D scenes and reuse JavaScript offline.",
+  "version": "0.6.0",
+  "description": "Build a playable 3D browser game from a short prompt. Six offline Three.js starters, Blender districts and reusable JS.",
   "mcpServers": {
     "farshore": {
       "command": "node",

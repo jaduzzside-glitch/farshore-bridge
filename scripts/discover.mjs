@@ -1,3 +1,4 @@
+import {starters} from '../library/goals.mjs'
 import {readFileSync as read,writeFileSync as write} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
@@ -19,14 +20,16 @@ function page(path,title,description,body){
 <main>${body}</main><footer><a href="${repo}/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="${root}solve/index.json">AI index</a><a href="${repo}/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
 <script type="module" src="${root}discover.mjs"></script></html>\n`
 }
+emit('start.json',JSON.stringify({base,tool:'farshore_start_3d',followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:'https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.6.0/farshore-web-bridge-0.6.0.tgz',cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
 const cards=rows.map(([id,r])=>`<a class="card" id="${id}" href="solve/${id}.html"><small>${id}.mjs ↗</small><strong>${escape(r.en)}</strong><span lang="ko">${escape(r.ko)}</span><small>${r.three?'Three.js':'JavaScript'} · ${r.bytes} B</small></a>`).join('\n')
 emit('index.html',page('','Blender to Three.js open world starter & JavaScript modules','Search runnable JavaScript examples, download one MIT module or use the offline MCP toolkit. 중복 요청부터 3D 월드까지.',
 `<p class="label">OPEN SOURCE / WEB · MIT · ${rows.length} MODULES</p>
 <h1>Build a world. <em>Start here.</em></h1>
 <p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
 <form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
-<nav><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="solve/index.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
-<p id="results" aria-live="polite"></p><section>${cards}</section>
+<nav><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
+<nav class="starts">${Object.entries(starters).map(([key,[en,ko,path]])=>`<a data-start="${key}" href="${path}">${ko} · ${en} ↗</a>`).join('')}</nav>
+<p id="results"  aria-live="polite"></p><section>${cards}</section>
 <p>Missing a solution? <a href="${repo}/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p>`))
 const urls=[base,base+"city/"]
 for(const [id,r] of rows){
@@ -39,11 +42,12 @@ for(const [id,r] of rows){
  'README.txt':[r.en,r.ko,record.requires,r.limit,'From the parent directory:',code,run,base+file].join('\n')}
  if(record.test)files[id+'.test.mjs']=record.test
  if(id==='city'){
-   files['index.html']=read('docs/city/index.html','utf8').replace('../three.module.js','./three.module.js').replace('../solve/city.mjs','./city.mjs').replace(/<a href=.*?<\/a>/g,'')
+   files['index.html']=read('docs/city/index.html','utf8').replace('../three.module.js','./three.module.js').replace('../solve/city.mjs','./city.mjs').replace('../solve/quality.mjs','./quality.mjs').replace(/<a href=.*?<\/a>/g,'')
    for(const f of ['three.core.js','three.module.js','THREE-LICENSE.txt'])files[f]=read('docs/'+f,'utf8')
-   for(const f of ['GLTFLoader.js','BufferGeometryUtils.js','view.mjs'])files[f]=read('docs/city/'+f,'utf8').replaceAll('../three.module.js','./three.module.js')
+   for(const f of ['GLTFLoader.js','BufferGeometryUtils.js','view.mjs','play.mjs'])files[f]=read('docs/city/'+f,'utf8').replaceAll('../three.module.js','./three.module.js')
+   for(const f of ['quality.mjs','quality.LICENSE'])files[f]=read('library/'+f,'utf8')
    files['metro.glb']=read('docs/city/metro.glb').toString('base64')
-   files['README.txt']='Inside farshore-city run python3 -m http.server 8000 --bind 127.0.0.1 then open http://127.0.0.1:8000/\n'+files['README.txt']
+   files['README.txt']='Modes: /?mode=walk, /?mode=metro, /?mode=night, /?mode=collect. Share copies a public preset link only.\nInside farshore-city run python3 -m http.server 8000 --bind 127.0.0.1 then open http://127.0.0.1:8000/\n'+files['README.txt']
  }
  const zip=execFileSync('python3',['-c',`import io,json,sys,zipfile,base64
 out=io.BytesIO()

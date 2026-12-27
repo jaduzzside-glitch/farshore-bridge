@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Node stdio MCP server. No network. Writes only with a fixed startup root and explicit install.
+import {tune,tuneTool} from './library/tune.mjs'
+import {start,buildTool} from './start.mjs'
 import {library,tool as kit} from './library/index.mjs'
 import {createInterface} from 'node:readline'
 import {inspectBoundary} from './bridge.mjs'
@@ -62,13 +64,13 @@ for await(const line of createInterface({input:process.stdin})){
  if(req?.jsonrpc!=='2.0'||typeof req.method!=='string'){send({id:null,error:{code:-32600,message:'Invalid request'}});continue}
  const {id,method,params}=req
  if(id===undefined) continue
- if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.5.1'}}})
+ if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.6.0'}}})
  else if(method==='ping')send({id,result:{}})
- else if(method==='tools/list')send({id,result:{tools:[tool,check,kit]}})
- else if(method==='tools/call'&&params?.name===kit.name){
+ else if(method==='tools/list')send({id,result:{tools:[buildTool,tuneTool,tool,check,kit]}})
+ else if(method==='tools/call'&&[kit.name,buildTool.name,tuneTool.name].includes(params?.name)){
    try{
-     const report=await library(root,params.arguments)
-     send({id,result:{content:[{type:'text',text:JSON.stringify(report)}]}})
+     const report=await (params.name===kit.name?library:params.name===tuneTool.name?tune:start)(root,params.arguments)
+     send({id,result:{content:[{type:'text',text:JSON.stringify(report)}],structuredContent:report}})
    }catch(e){send({id,result:{isError:true,content:[{type:'text',text:e.message}]}})}
  }
  else if(method==='tools/call'&&params?.name===check.name){

@@ -1,3 +1,4 @@
+import {intent,preference} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -22,14 +23,17 @@ function weight(q,id,tokens){
 }
 export function find(catalog,query='',offset=0){
  const clean=query.trim().replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().normalize('NFC')
+ const goal=intent(clean)
+ if(goal==='unrelated'||goal==='cross')return []
  const words=new Set(clean.match(/[\p{L}\p{N}]+/gu)||[])
  const terms=[...words].filter(w=>!generic.has(w))
  const world=/오픈[ -]?월드|\bopen[ -]?world\b|mundo abierto|monde ouvert/i.test(clean)
  const specific=specificTerms.test(clean)
- const city=world||cityTerms.test(clean)||/^(blender|블렌더|glb)$/.test(clean)
+ const city=goal||world||cityTerms.test(clean)||/^(blender|블렌더|glb)$/.test(clean)
  return Object.entries(catalog).map(([id,r])=>{
    const tokens=new Set((id+' '+r.tags+' '+r.en+' '+r.ko).toLowerCase().split(/[^\p{L}\p{N}]+/u))
    let score=terms.reduce((sum,q)=>sum+weight(q,id,tokens),0)
+   if(id==='quality'&&preference(clean))score+=city?1:15
    if(id==='city'){
      if(!city)score=0
      else if(!specific)score+=12

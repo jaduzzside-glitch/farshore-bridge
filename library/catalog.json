@@ -87,5 +87,12 @@
     "usage": "const district=city(THREE); scene.add(district.group)",
     "limit": "144 m starter, fixed building collisions. Viewer accepts only Farshore grid GLB up to 16 MB. No interiors or NPCs.",
     "three": true
+  },
+  "quality": {
+    "en": "Reduce rendering lag or sharpen a blurry canvas",
+    "ko": "렉 줄이기와 고화질 자동 조절",
+    "tags": "fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질",
+    "usage": "const frame=quality({profile:'auto',width,height,dpr:devicePixelRatio}); /* per frame */ const {ratio}=frame(deltaMs); if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)",
+    "limit": "Visible frame times in ms. Recreate on resize. Reduces pixel work only. Cannot fix network latency, CPU stalls or source artwork."
   }
 }

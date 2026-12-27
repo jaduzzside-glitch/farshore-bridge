@@ -4,11 +4,12 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
+import {base,starterFor,starters,preference} from './goals.mjs'
 import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 const ids=Object.keys(catalog)
-export const tool={name:'farshore_library',description:'Generate a Blender district or build a walkable 3D open world city (블렌더, 오픈월드), island or village. Pass the original goal to pick. Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use pick for one example and limits, search for alternatives. Includes debounce, TTL and pathfinding. Use tasks for contribution ideas. Offline. Install or undo only on request.',
+export const tool={name:'farshore_library',description:'Reuse a JS module in an existing project. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
  action:{type:'string',enum:['pick','tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
@@ -52,14 +53,23 @@ export async function library(root,args={}){
  }
  if(action==='pick'){
    const [id]=query.trim()?find(catalog,query,offset):[]
-   if(!id)return {id:null,nextAction:query.trim()?'tasks':'search'}
+   const mode=starterFor(query,id)
+   if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, shared scale, boundary and public CORS. Dry-run before writing.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}
+   if(!id)return {id:null,nextAction:query.trim()?'clarify':'search',question:/[가-힣]/.test(query)?'어떤 화면에서 무엇을 할 수 있으면 될까요?':'What should the player or user be able to do?'}
    const r=catalog[id]
-   return {id,...(id==='city'?{blender:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md',demo:'https://jaduzzside-glitch.github.io/farshore-bridge/city/',starter:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.zip',run:'Inside farshore-city: python3 -m http.server 8000 --bind 127.0.0.1'}:{}),requires:r.three?'Three.js '+verified.join('/'):'JS',
+   if(id==='city')return {id,mode,demo:base+starters[mode][2],starter:base+'solve/city.zip',
+     run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',
+     open:'http://127.0.0.1:8000/?mode='+mode,
+     ...(/blender|블렌더|glb/i.test(query)?{blender:base+'solve/farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md'}:{}),
+     limit:r.limit,proof:base+'solve/city.json'}
+   if(id==='quality')return {id,profile:preference(query)||'auto',use:"import {quality} from 'farshore-web-bridge/quality'; "+r.usage.replace("'auto'","'"+(preference(query)||'auto')+"'"),limit:r.limit,proof:base+'solve/quality.json',tune:'farshore_tune_3d for generated cities'}
+   return {id,...(mode?{mode,demo:base+starters[mode][2]}:{}),requires:r.three?'Three.js '+verified.join('/'):'JS',
      use:"import {"+id+"} from 'farshore-web-bridge/"+id+"'; "+r.usage,
      limit:r.limit,proof:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/'+id+'.json'}
  }
  if(action==='search'){
    const hits=find(catalog,query,offset)
+   if(starterFor(query,hits[0])==='cross')return {matches:[],nextAction:'pick',tool:'farshore_connect_3d',demo:base+starters.cross[2]}
    return {...(!hits.length?{nextAction:'tasks',suggest:'https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml'}:{}),matches:hits.slice(0,4).map(id=>({id,task:/[가-힣]/.test(query)?catalog[id].ko:catalog[id].en,requires:catalog[id].three?'three':'JS'})),...(hits.length>4?{next:offset+4}:{})}
  }
  if(!Array.isArray(modules)||!modules.length||modules.some(id=>!ids.includes(id)))throw Error('Choose module IDs from search')

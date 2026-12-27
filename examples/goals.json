@@ -1,0 +1,22 @@
+[
+ ["도심 한복판 걸어다니게 해줘","metro"],
+ ["폰으로 고층 빌딩 사이 돌아다니고 싶다","metro"],
+ ["neon streets at midnight on mobile","night"],
+ ["퇴근길 밤거리 산책하게 만들어","night"],
+ ["야경 보면서 동네 돌아다니기","night"],
+ ["동네에서 별 주워먹는 게임 만들어","collect"],
+ ["give me a little 3d scavenger hunt","collect"],
+ ["코인 줍는 3D 게임 하나 뚝딱","collect"],
+ ["도시에서 동전 모으는 게임","collect"],
+ ["시골풍 마을 둘러볼래","walk"],
+ ["let me explore a tiny village","walk"],
+ ["두 월드 사이를 포탈로 오가게 해줘","cross"],
+ ["connect two 3D worlds","cross"],
+ ["나만의 섬 하나 만들어줘","island"],
+ ["도시 날씨 앱 만들자",null],
+ ["city population SQL query",null],
+ ["city logo design",null],
+ ["게임 만들어줘",null],
+ ["도시락 배달 앱",null],
+ ["캐릭터 얼굴 모델링",null]
+]

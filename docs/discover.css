@@ -24,3 +24,6 @@ section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px
 strong{font-size:1.25rem;color:white;line-height:1.25}
 small:last-child{color:#96b9b6;margin-top:16px}
 @media(max-width:550px){nav,footer{gap:14px;font-size:.88rem}input{padding:8px}button{font-size:.82rem}}
+.starts{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+.starts a{background:#183b42;color:#fff;padding:14px;border-radius:10px;font-size:15px}
+.starts a:hover,.starts a:focus{background:#29565f}

@@ -5,6 +5,7 @@ const tasks=await (await fetch('tasks.json')).json()
 let ko=navigator.language.startsWith('ko'),selected='',generation=0
 const l=(a,b)=>ko?a:b
 const limits={
+ quality:'화면 픽셀 부하만 줄입니다. 네트워크나 CPU 지연은 별도로 점검하세요. 화면 크기가 바뀌면 다시 생성하세요.',
  city:'144m 구역, 건물 충돌 위치 고정. Farshore 전용 GLB 16MB까지 지원합니다.',
  path:'상하좌우 같은 비용으로 최대 400만 칸을 탐색합니다. #은 벽이고 길이 없으면 빈 배열을 반환합니다.',
  ttl:'밀리초 단위입니다. 만료 항목은 조회하거나 prune()을 호출할 때 제거됩니다.',
@@ -19,6 +20,10 @@ const limits={
  camera:'부모 객체가 없는 카메라를 사용하세요. 시간은 초, 회전은 도 단위입니다.'
 }
 const examples={
+ quality:`const frame=quality({dpr:2})
+// Simulate slow frames (50 ms each)
+for(let i=0;i<40;i++)frame(50)
+console.log(frame(50))`,
  path:"console.log(path(['...','.#.','...'],[0,0],[2,2]))",
  ttl:"let now=0\nconst c=ttl(()=>now)\nc.set('x',1,500)\nnow=500\nconsole.log(c.has('x')) // false",
  debounce:"const run=debounce(console.log,150)\nrun('A'); run('B'); run.flush() // B",
@@ -47,6 +52,7 @@ console.log(enter.length, leave.length) // 5 5`
 }
 async function demo(id){
  const m=await import('./'+id+'.mjs')
+ if(id==='quality'){const frame=m.quality({dpr:2});for(let i=0;i<40;i++)frame(50);return 'Simulation · '+JSON.stringify(frame(50))}
  if(id==='path')return JSON.stringify(m.path(['...','.#.','...'],[0,0],[2,2]))
  if(id==='ttl'){let now=0;const c=m.ttl(()=>now);c.set('x',1,500);now=500;return '500ms → '+c.has('x')}
  if(id==='debounce'){const run=m.debounce(x=>x,150);run('A');run('B');return 'A + B → '+run.flush()}

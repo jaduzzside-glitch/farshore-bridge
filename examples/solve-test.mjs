@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {library} from '../library/index.mjs'
 const root=mkdtempSync(join(tmpdir(),'farshore-js-'))
 try {
- const js=['coalesce','pool','latest','lru','chunks','path','stream','ttl','debounce']
+ const js=['coalesce','pool','latest','lru','chunks','path','stream','ttl','debounce','quality']
  for(const [query,expected] of [['중복 요청','coalesce'],['캐시','lru'],['concurrent jobs','pool'],['청크','chunks'],['최신 검색','latest']]){
   assert.equal((await library(null,{query})).matches[0].id,expected)
  }
