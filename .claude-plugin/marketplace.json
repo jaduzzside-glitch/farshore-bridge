@@ -8,7 +8,7 @@
       "name": "farshore",
       "source": "./",
       "description": "Generate a Blender city, walk an open world in Three.js, connect 3D scenes and reuse JavaScript offline.",
-      "version": "0.5.0"
+      "version": "0.5.1"
     }
   ],
   "metadata": {

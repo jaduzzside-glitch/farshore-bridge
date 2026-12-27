@@ -5,16 +5,37 @@ function similar(a,b){
  if(a.length!==b.length)return a.slice(i+(a.length>b.length))===b.slice(i+(b.length>a.length))
  return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
 }
+const generic=new Set('an the build make create please how can with for from and to of in game 3d open world a around after my user be me 게임 만들어 만들어줘 하나 같은 실행 해줘'.split(' '))
+const cityTerms=/도시|골목|마을|빌딩|고층|시가지|동네|경성|한양|거리[를에]?\s*(?:걷|산책)|\b(?:city|cities|cityscape|town|downtown|streets?|district|village|neighbou?rhood|buildings|skyscrapers|gyeongseong|seoul|ciudad|ville|stadt|cidade)\b/i
+const specificTerms=/\b(?:grid|chunks?|streaming|terrain|camera|island|pathfinding|path|cache|debounce)\b|청크|지형|카메라|섬|로딩|길찾기|캐시/i
+function weight(q,id,tokens){
+ if(q.length===1&&q!=='섬')return 0
+ if(q===id)return 9
+ if(similar(q,id))return 7
+ if(tokens.has(q))return 5
+ for(const token of tokens){
+   if(token.length<2)continue
+   if(/[가-힣]/.test(q)&&q.startsWith(token))return 2
+   if(q===token+'s'||q===token+'es')return 2
+ }
+ return 0
+}
 export function find(catalog,query='',offset=0){
- const words=[...new Set(query.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu)||[])]
- const generic=new Set(['an','the','build','make','create','please','how','can','with','for','from','and','to','of','in','game','3d','open','world','게임','만들어','만들어줘','하나'])
- const terms=words.filter(w=>!generic.has(w))
- const world=/오픈[ -]?월드|open[ -]?world/i.test(query)
- const specific=/grid|chunk|stream|terrain|camera|island|청크|지형|카메라|섬|로딩|길찾기|pathfind/i.test(query)
+ const clean=query.trim().replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().normalize('NFC')
+ const words=new Set(clean.match(/[\p{L}\p{N}]+/gu)||[])
+ const terms=[...words].filter(w=>!generic.has(w))
+ const world=/오픈[ -]?월드|\bopen[ -]?world\b|mundo abierto|monde ouvert/i.test(clean)
+ const specific=specificTerms.test(clean)
+ const city=world||cityTerms.test(clean)||/^(blender|블렌더|glb)$/.test(clean)
  return Object.entries(catalog).map(([id,r])=>{
-   const hay=(id+' '+r.tags+' '+r.en+' '+r.ko).toLowerCase()
-   const tokens=hay.split(/[^\p{L}\p{N}]+/u)
-   const score=(world&&!specific&&id==="city"?10:world&&id==="chunks"&&/grid|chunk|청크/i.test(query)?8:0)+terms.reduce((n,q)=>n+((q.length===1&&q!=='섬')?0:q===id?(words.length===1?20:8):similar(q,id)?7:tokens.includes(q)?5:q.length>1&&/[가-힣]/.test(q)&&hay.includes(q)?2:tokens.some(t=>t.length>=2&&q.startsWith(t))?1:0),0)
+   const tokens=new Set((id+' '+r.tags+' '+r.en+' '+r.ko).toLowerCase().split(/[^\p{L}\p{N}]+/u))
+   let score=terms.reduce((sum,q)=>sum+weight(q,id,tokens),0)
+   if(id==='city'){
+     if(!city)score=0
+     else if(!specific)score+=12
+     else score=Math.min(score,1)
+   }
+   if(world&&id==='chunks'&&/grid|chunk|청크/i.test(clean))score+=8
    return {id,score}
- }).filter(v=>!query.trim()||v.score).sort((a,b)=>b.score-a.score).slice(offset).map(v=>v.id)
+ }).filter(v=>!clean||v.score).sort((a,b)=>b.score-a.score).slice(offset).map(v=>v.id)
 }

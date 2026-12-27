@@ -1,4 +1,10 @@
 [
+ ["render a low-poly neighborhood with houses","city"],
+ ["I want to walk around a procedural village","city"],
+ ["뉴욕 같은 고층 빌딩 숲을 날아다니고 싶어","city"],
+ ["crea una ciudad en 3D","city"],
+ ["construire une ville en 3D","city"],
+ ["도시에서 NPC 길찾기","path"],
  ["avoid duplicate API calls","coalesce"],
  ["같은 요청이 두 번 실행돼요","coalesce"],
  ["dedupe parallel fetches","coalesce"],

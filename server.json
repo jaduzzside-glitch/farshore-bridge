@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Generate Blender cities, walk Three.js open worlds and reuse tested JavaScript offline.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.5.0/farshore.mcpb",
-      "fileSha256": "5263004e0c727d0a005479354138ea3354abcbf0b934473d3c95dc9f00040a26",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.5.1/farshore.mcpb",
+      "fileSha256": "72f622c5d087f03d5e4fb1f22ce5cd7a08260ae072c60e69a50405428820d9f3",
       "transport": {
         "type": "stdio"
       }
