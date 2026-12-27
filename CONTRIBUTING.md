@@ -21,3 +21,7 @@ Start with a reproducible [problem report](https://github.com/jaduzzside-glitch/
 2. Add one entry to library/catalog.json with en, ko, tags, usage and limit. The current catalog accepts MIT modules only. For original Farshore code retain LICENSE.txt. For reused code preserve upstream notices and supply origin in the form owner/repo/full-commit-hash/path. No proprietary content, private data or external runtime downloads.
 3. Run npm run catalog and npm test. Commit generated files in docs/solve. Browser examples require a reviewed local example in docs/solve/app.mjs. Test with npm run test:worlds.
 4. A maintainer reviews the source, rights, edge cases and tests before merging. Code in pull requests runs in isolated GitHub-hosted jobs with read-only content permissions and no deployment credentials. Publishing a registry bundle is a separate manually triggered job.
+
+### Start from a failing contract
+
+Choose one unclaimed idea from [the task list](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json). Check open issues and PRs for work already in progress. Read its test first. In a scratch directory save the test and add an ES module with the same basename without .test. Run node --test NAME.test.mjs. The contract describes minimum behavior only. Add edge cases and follow the contribution checks above. Do not publish code, issue text or project data without permission. A maintainer should remove completed tasks from the queue when accepting a contribution.

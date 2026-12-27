@@ -33,15 +33,18 @@
     "docs/solve/catalog.json",
     "SOLVE.md",
     "DATA.md",
-    "INSTALL.md"
+    "INSTALL.md",
+    "docs/solve/tasks.json",
+    "docs/solve/tasks"
   ],
   "scripts": {
-    "test": "node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/library-test.mjs && node scripts/community.mjs",
+    "test": "node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/library-test.mjs && node scripts/community.mjs && node scripts/evaluate.mjs",
     "test:worlds": "node examples/worlds/test.mjs && node examples/library-browser.mjs && node examples/solve-browser.mjs",
     "demo": "node examples/worlds/server.mjs",
     "build:demo": "node scripts/demo.mjs",
     "explore": "node scripts/community.mjs --batch",
-    "catalog": "node scripts/catalog.mjs"
+    "catalog": "node scripts/catalog.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2",

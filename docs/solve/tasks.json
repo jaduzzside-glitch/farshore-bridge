@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ttl",
+    "title": "Expire cached entries using a supplied clock",
+    "ko": "가짜 시계로도 테스트할 수 있는 캐시 만료",
+    "accept": [
+      "No timers or dependencies",
+      "Expired values are never returned",
+      "A replacement resets its expiry",
+      "Test the exact expiry boundary"
+    ],
+    "test": "https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks/ttl.test.mjs"
+  },
+  {
+    "id": "path",
+    "title": "Find a shortest walkable grid path",
+    "ko": "장애물을 피해 격자 최단 경로 찾기",
+    "accept": [
+      "Four neighbors, integer cells",
+      "Return an empty path when blocked",
+      "Test start equals goal, disconnected cells and deterministic ties",
+      "Do not mutate the caller’s grid"
+    ],
+    "test": "https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks/path.test.mjs"
+  },
+  {
+    "id": "stream",
+    "title": "Cancel stale terrain loads when a player changes chunks",
+    "ko": "떠난 청크의 늦은 로딩 결과 폐기",
+    "accept": [
+      "Combine with the chunks module",
+      "Load each active cell once",
+      "Release late results exactly once",
+      "Test leave and re-enter before load finishes"
+    ],
+    "test": "https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks/stream.test.mjs"
+  }
+]

@@ -13,7 +13,7 @@
   "pool": {
     "ko": "동시 작업 수 제한",
     "en": "Limit concurrent jobs in input order",
-    "tags": "batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한",
+    "tags": "batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리",
     "usage": "const results=await pool(items,4,worker)",
     "limit": "Stops scheduling on error. Running tasks finish unless they honor the signal.",
     "bytes": 868,

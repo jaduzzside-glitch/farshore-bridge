@@ -13,7 +13,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.4.0/farshore.mcpb",
-      "fileSha256": "ea4cdb9b0dfacc45b9012da2a3a59ed7f4ca22aaf2535147d3d018175427d624",
+      "fileSha256": "1f075d49b347326a0d2439b1bd635d4d2a943788547eb1c259136adeaec103cd",
       "transport": {
         "type": "stdio"
       }

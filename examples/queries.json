@@ -1,0 +1,22 @@
+[
+ ["avoid duplicate API calls","coalesce"],
+ ["같은 요청이 두 번 실행돼요","coalesce"],
+ ["dedupe parallel fetches","coalesce"],
+ ["limit parallel downloads to 4","pool"],
+ ["동시에 최대 3개만 처리","pool"],
+ ["batch jobs in order","pool"],
+ ["prevent stale search results","latest"],
+ ["검색창의 이전 응답 무시","latest"],
+ ["abort previous autocomplete","latest"],
+ ["cache eviction policy","lru"],
+ ["텍스처 메모리 정리","lru"],
+ ["keep recently used items","lru"],
+ ["주변 타일만 로딩","chunks"],
+ ["stream open world grid","chunks"],
+ ["플레이어 이동 시 청크 교체","chunks"],
+ ["island height map","terrain"],
+ ["절차적 지형 만들기","terrain"],
+ ["ground elevation at xz","terrain"],
+ ["캐릭터 추적 카메라","camera"],
+ ["smooth orbit zoom","camera"]
+]

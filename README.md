@@ -1,6 +1,6 @@
 # Farshore · Reusable JavaScript and Three.js solutions
 
-[Search & run · 해결책 찾기](https://jaduzzside-glitch.github.io/farshore-bridge/solve/) · [CLI and agent guide](SOLVE.md) · [Catalog JSON](https://jaduzzside-glitch.github.io/farshore-bridge/solve/catalog.json)
+[Search & run · 해결책 찾기](https://jaduzzside-glitch.github.io/farshore-bridge/solve/) · [CLI and agent guide](SOLVE.md) · [Small agent index](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json)
 
 Use a small tested module without sending your project to a service. Start with concurrent requests, stale search responses, bounded caches, world streaming, terrain or cameras. The offline CLI selects just the requested modules, checks for conflicts and includes source receipts.
 

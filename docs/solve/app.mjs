@@ -1,6 +1,7 @@
 import {find} from './find.mjs'
 const $=id=>document.getElementById(id)
 const data=await (await fetch('catalog.json')).json()
+const tasks=await (await fetch('tasks.json')).json()
 let ko=navigator.language.startsWith('ko'),selected='',generation=0
 const l=(a,b)=>ko?a:b
 const limits={
@@ -55,6 +56,19 @@ function render(){
  $('language').textContent=l('English','한국어')
  $('q').placeholder=l('예: 중복 요청, 동시 실행, 청크','Try duplicate requests, concurrency, chunks')
  $('island').textContent=l('섬 만들기','Island editor')
+ $('open').textContent=l('함께 풀 다음 문제','Open contribution ideas')
+ $('tasks').replaceChildren()
+ for(const task of tasks){
+   const d=document.createElement('details'),h=document.createElement('summary'),a=document.createElement('a')
+   h.textContent=ko?task.ko:task.title
+   a.textContent=l('기여 방법 →','How to contribute →')
+   a.href=$('give').href
+   const ul=document.createElement('ul')
+   for(const text of task.accept){const li=document.createElement('li');li.textContent=text;ul.append(li)}
+   const test=document.createElement('a')
+   test.href=task.test;test.textContent=l('검증 테스트','Contract test')
+   d.append(h,ul,test,' · ',a);$('tasks').append(d)
+ }
  $('give').textContent=l('기여하기','Contribute')
  $('suggest').textContent=l('해결할 문제 제안','Suggest a problem')
  $('count').textContent=hits.length+l('개 결과',' results')

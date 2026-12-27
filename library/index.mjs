@@ -8,9 +8,9 @@ import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 const ids=Object.keys(catalog)
-export const tool={name:'farshore_library',description:'Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use search then inspect or plan. Local only. Install or undo on request.',
+export const tool={name:'farshore_library',description:'Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use search then inspect or plan. Use tasks for contribution ideas. Offline. Install or undo only on request.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
- action:{type:'string',enum:['search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
+ action:{type:'string',enum:['tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const source=name=>readFile(new URL(name,import.meta.url))
 async function bundle(id){
@@ -38,8 +38,13 @@ async function status(dir,files){
 }
 export async function library(root,args={}){
  const {action='search',query='',modules,offset=0}=args
- if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['search','inspect','presets','plan','install','undo'].includes(action)||
+ if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['tasks','search','inspect','presets','plan','install','undo'].includes(action)||
     Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
+ if(action==='tasks'){
+   const tasks=JSON.parse(await source('../docs/solve/tasks.json'))
+   const list=tasks.filter(t=>[t.id,t.title,t.ko].some(s=>s.toLowerCase().includes(query.toLowerCase())))
+   return {tasks:list.slice(offset,offset+3),guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md'}
+ }
  if(action==='presets'){
    const list=validate(JSON.parse(await source('../docs/library/presets.json')))
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
@@ -47,7 +52,7 @@ export async function library(root,args={}){
  }
  if(action==='search'){
    const hits=find(catalog,query,offset)
-   return {matches:hits.slice(0,4).map(id=>({id,task:/[가-힣]/.test(query)?catalog[id].ko:catalog[id].en,requires:catalog[id].three?'three':'JS'})),...(hits.length>4?{next:offset+4}:{})}
+   return {...(!hits.length?{nextAction:'tasks',suggest:'https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml'}:{}),matches:hits.slice(0,4).map(id=>({id,task:/[가-힣]/.test(query)?catalog[id].ko:catalog[id].en,requires:catalog[id].three?'three':'JS'})),...(hits.length>4?{next:offset+4}:{})}
  }
  if(!Array.isArray(modules)||!modules.length||modules.some(id=>!ids.includes(id)))throw Error('Choose module IDs from search')
  if(action==='inspect')return {items:[...new Set(modules)].map(id=>{
@@ -102,7 +107,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[
  let offset=0
  if(args[0]==='--offset'){args.shift();offset=Number(args.shift())}
  try{
-  const result=await library(process.cwd(),['search','presets'].includes(action)?{action,offset,query:args.join(' ')}:{action,modules:args})
+  const result=await library(process.cwd(),['tasks','search','presets'].includes(action)?{action,offset,query:args.join(' ')}:{action,modules:args})
   console.log(JSON.stringify(result))
   if(result.ok===false)process.exitCode=1
  }catch(e){console.error(e.message);process.exitCode=1}

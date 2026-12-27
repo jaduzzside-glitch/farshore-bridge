@@ -1,0 +1,6 @@
+# Farshore
+Public ES modules. No account or plugin required.
+- Search locally by task: https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json
+- Read only the chosen record at /farshore-bridge/solve/{id}.json for usage, limits, source, notices and tests. Review code and tests before executing. Keep the license and do not send private project data.
+- Contribution ideas and contract tests: https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json
+- Review process: https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md

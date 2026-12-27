@@ -1,9 +1,55 @@
 {
- "coalesce":{"ko":"중복 요청 한 번만 실행","en":"Share identical in-flight requests","tags":"dedupe duplicate request fetch promise api 중복 요청 동시 호출 합치기","usage":"const once=coalesce(); await once(key,load)","limit":"Include user, permissions and parameters in the key. No persistent cache."},
- "pool":{"ko":"동시 작업 수 제한","en":"Limit concurrent jobs in input order","tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한","usage":"const results=await pool(items,4,worker)","limit":"Stops scheduling on error. Running tasks finish unless they honor the signal."},
- "latest":{"ko":"마지막 검색 결과만 표시","en":"Ignore stale search responses","tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","usage":"const task=latest(load,render); await task.run(query)","limit":"Use one instance per view. Only the synchronous commit is guarded."},
- "lru":{"ko":"오래 안 쓴 캐시 항목 정리","en":"Evict least recently used entries","tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","usage":"const cache=lru(64); cache.set(key,value); cache.get(key)","limit":"Capacity counts entries. Supply a synchronous disposal callback for owned resources."},
- "chunks":{"ko":"이동한 구역만 불러오고 해제","en":"Diff nearby world chunks","tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","usage":"const update=chunks(64,2); const {enter,leave}=update(x,z)","limit":"Square XZ grid. The game owns loading and cleanup."},
- "terrain":{"ko":"재현 가능한 섬과 지형 높이","en":"Seeded island with height queries","tags":"terrain island mountain ground 지형 산 섬 높이","three":true,"origin":"IceCreamYou/THREE.Terrain/cea97f08bd2bd259966d831a24bf52395d345f01/src/generators.js","usage":"const land=terrain(THREE); scene.add(land.mesh)","limit":"Y up. heightAt takes local XZ and returns null outside the grid."},
- "camera":{"ko":"프레임 속도에 맞춘 궤도 카메라","en":"Frame-rate independent orbit zoom","tags":"camera follow orbit zoom 카메라 회전 추적 줌","three":true,"origin":"swift502/Sketchbook/62f4b7986fd1ce1e4f91daba89ef032c20a6ce55/src/ts/core/CameraOperator.ts","usage":"const rig=camera(THREE,view); rig.update(target.position,dtSeconds)","limit":"Use an unparented camera. Supply seconds and rotate in degrees."}
+  "coalesce": {
+    "ko": "중복 요청 한 번만 실행",
+    "en": "Share identical in-flight requests",
+    "tags": "dedupe duplicate request fetch promise api 중복 요청 동시 호출 합치기",
+    "usage": "const once=coalesce(); await once(key,load)",
+    "limit": "Include user, permissions and parameters in the key. No persistent cache."
+  },
+  "pool": {
+    "ko": "동시 작업 수 제한",
+    "en": "Limit concurrent jobs in input order",
+    "tags": "batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리",
+    "usage": "const results=await pool(items,4,worker)",
+    "limit": "Stops scheduling on error. Running tasks finish unless they honor the signal."
+  },
+  "latest": {
+    "ko": "마지막 검색 결과만 표시",
+    "en": "Ignore stale search responses",
+    "tags": "race search input stale abort cancel 검색 취소 순서 최신 응답",
+    "usage": "const task=latest(load,render); await task.run(query)",
+    "limit": "Use one instance per view. Only the synchronous commit is guarded."
+  },
+  "lru": {
+    "ko": "오래 안 쓴 캐시 항목 정리",
+    "en": "Evict least recently used entries",
+    "tags": "cache memory eviction dispose texture 메모리 캐시 정리 텍스처",
+    "usage": "const cache=lru(64); cache.set(key,value); cache.get(key)",
+    "limit": "Capacity counts entries. Supply a synchronous disposal callback for owned resources."
+  },
+  "chunks": {
+    "ko": "이동한 구역만 불러오고 해제",
+    "en": "Diff nearby world chunks",
+    "tags": "streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩",
+    "usage": "const update=chunks(64,2); const {enter,leave}=update(x,z)",
+    "limit": "Square XZ grid. The game owns loading and cleanup."
+  },
+  "terrain": {
+    "ko": "재현 가능한 섬과 지형 높이",
+    "en": "Seeded island with height queries",
+    "tags": "terrain island mountain ground 지형 산 섬 높이",
+    "three": true,
+    "origin": "IceCreamYou/THREE.Terrain/cea97f08bd2bd259966d831a24bf52395d345f01/src/generators.js",
+    "usage": "const land=terrain(THREE); scene.add(land.mesh)",
+    "limit": "Y up. heightAt takes local XZ and returns null outside the grid."
+  },
+  "camera": {
+    "ko": "프레임 속도에 맞춘 궤도 카메라",
+    "en": "Frame-rate independent orbit zoom",
+    "tags": "camera follow orbit zoom 카메라 회전 추적 줌",
+    "three": true,
+    "origin": "swift502/Sketchbook/62f4b7986fd1ce1e4f91daba89ef032c20a6ce55/src/ts/core/CameraOperator.ts",
+    "usage": "const rig=camera(THREE,view); rig.update(target.position,dtSeconds)",
+    "limit": "Use an unparented camera. Supply seconds and rotate in degrees."
+  }
 }
