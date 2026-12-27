@@ -38,3 +38,5 @@ for(const [id,r] of Object.entries(data)){
 }
 emit('docs/solve/index.json',JSON.stringify({v:1,base,detail:'{id}.json',tasks:'tasks.json',modules:Object.entries(data).map(([id,r])=>[id,r.en,r.ko])})+'\n')
 await import('./discover.mjs')
+const {execFileSync}=await import('node:child_process')
+execFileSync('python3',['scripts/skills.py',...(check?['--check']:[])],{stdio:'inherit'})

@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Source files are bundled. Goals are never executed, persisted or sent to a service.
+import {readFile,realpath,mkdir,writeFile} from 'node:fs/promises'
+import {join,dirname} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {initial,tune} from './library/tune.mjs'
+import {library} from './library/index.mjs'
+import {base,starters,preference,offer} from './library/goals.mjs'
+
+export const buildTool={
+ name:'farshore_start_3d',
+ description:'Build a playable browser open world from a short goal. Walk a town on mobile, explore downtown at night, collect stars, edit an island or cross a portal. 오픈월드, 도시 산책, 별 줍기, 섬, 월드 연결. Bundled Three.js, no downloads. Preview returns a task-specific option, limitations and demo before any writes. Set create only for an authorized new project.',
+ annotations:{destructiveHint:false,openWorldHint:false},
+ inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
+   goal:{type:'string',minLength:1,maxLength:512,description:'Short task in the user’s language, omit private details.'},
+   mode:{type:'string',enum:Object.keys(starters),description:'Optional semantic match for any language. walk = village, metro = high rises, night = neon streets, collect = pickup game, island = terrain editor, cross = two connected scenes. Omit if unclear.'},
+   create:{type:'boolean',default:false,description:'Create a fresh farshore-world folder in the configured project. Never overwrite.'}
+ }}
+}
+const common=['three.module.js','three.core.js','THREE-LICENSE.txt','LICENSE.txt']
+const island=['index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE'].map(x=>'library/'+x)
+const portals=['bridge.mjs',...['pine','mesa'].flatMap(dir=>['index.html','local.json','farshore.json'].map(x=>dir+'/'+x))]
+const city=['solve/quality.mjs','solve/quality.LICENSE','solve/city.mjs','solve/city.LICENSE',...['index.html','play.mjs','view.mjs','GLTFLoader.js','BufferGeometryUtils.js','metro.glb'].map(x=>'city/'+x)]
+export async function start(root,args){
+ if(!args||typeof args.goal!=='string'||!args.goal.trim()||args.goal.length>512||
+    ('mode' in args&&(!Object.hasOwn(starters,args.mode)||typeof args.mode!=='string'))||
+    Object.keys(args).some(k=>!['goal','mode','create'].includes(k))||('create' in args&&typeof args.create!=='boolean'))throw Error('Expected {goal:string, create?:boolean}')
+ if(!args.mode&&/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
+ const result=await library(null,{action:'pick',query:args.goal})
+ const mode=args.mode||result.mode
+ const demo=mode?base+starters[mode][2]:null
+ if(!mode)return result.id?{created:false,tool:'farshore_library',module:result.id}:{created:false,question:result.question}
+ const editable=mode!=='island'&&mode!=='cross'
+ const settings=editable?{...initial(mode),quality:preference(args.goal)||'auto'}:null
+ const path=editable?'city/index.html':starters[mode][2]
+ const files=[...common,...(mode==='island'?island:mode==='cross'?portals:city)]
+ const plan={mode,demo,...(!args.create?{option:offer(args.goal,mode)}:{}),created:false,folder:'farshore-world',files:files.length+1+Number(editable),
+   scope:mode==='island'?'Terrain editor, not a walking game':mode==='cross'?'Two local sample worlds, no public registration':mode==='collect'?'Collect five stars on foot. Fixed collision grid.':'Walking prototype, fixed building footprints. No NPCs or vehicles.'}
+ const cli='farshore-start --create --mode '+mode
+ if(!root)return {...plan,...(args.create?{code:'NO_ROOT'}:{}),cli,package:base+'start.json'}
+ if(!args.create)return {...plan,next:'Use create=true to write the starter.'}
+ const dir=join(await realpath(root),plan.folder)
+ const bodies=await Promise.all(files.map(async name=>{
+   const compressed=["docs/three.core.js", "docs/three.module.js", "docs/city/metro.glb", "docs/city/GLTFLoader.js", "docs/city/BufferGeometryUtils.js"].includes('docs/'+name)
+   const bytes=await readFile(new URL('./docs/'+name+(compressed?'.gz':''),import.meta.url))
+   const data=compressed?(await import('node:zlib')).gunzipSync(bytes,{maxOutputLength:8388608}):bytes
+   return [name,name==='city/index.html'?data.toString().replace(/<a href=.*?<\/a>/g,'').replace('null // STARTER_SETTINGS',`JSON.parse((await (await fetch('../farshore-settings.jsonl',{cache:'no-store'})).text()).trimEnd().split('\\n').at(-1))`):data]
+ }))
+ try{await mkdir(dir)}catch(e){if(e.code==='EEXIST')return {...plan,code:'EXISTS'};throw e}
+ for(const sub of new Set(files.map(dirname)))if(sub!=='.')await mkdir(join(dir,sub))
+ for(const [name,data] of bodies)await writeFile(join(dir,name),data,{flag:'wx'})
+ if(editable)await writeFile(join(dir,'farshore-settings.jsonl'),JSON.stringify(settings)+'\n',{flag:'wx'})
+ await writeFile(join(dir,'index.html'),'<!doctype html><meta charset="utf-8"><title>Farshore</title><meta http-equiv="refresh" content="0;url=./'+path+'"><a href="./'+path+'">Play</a>',{flag:'wx'})
+ return {...plan,created:true,...(editable?{tune:'farshore_tune_3d',settings}:{}),run:'cd farshore-world && python3 -m http.server 8000 --bind 127.0.0.1',open:'http://127.0.0.1:8000/',edit:mode==='island'?'library/index.html':mode==='cross'?'pine/index.html':'city/index.html'}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[1]).catch(()=>process.argv[1])).href){
+ const args=process.argv.slice(2),create=args[0]==='--create'
+ if(create)args.shift()
+ try{
+   const explicit=args[0]==='--mode'
+   const result=args[0]==='--tune'?await tune(process.cwd(),JSON.parse(args[1]||'{}')):await start(process.cwd(),explicit?{goal:args[1],mode:args[1],create}:{goal:args.join(' '),create})
+   console.log(JSON.stringify(result))
+   if(create&&!result.created)process.exitCode=1
+ }catch(e){console.error(e.message);process.exitCode=1}
+}

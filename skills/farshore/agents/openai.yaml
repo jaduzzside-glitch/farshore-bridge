@@ -1,0 +1,4 @@
+interface:
+  display_name: "Farshore 3D Web Starter"
+  short_description: "Build and tune a playable Three.js world offline"
+  default_prompt: "Use $farshore to build a mobile browser prototype from a short goal and verify it locally."

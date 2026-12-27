@@ -5,3 +5,4 @@ node_modules/
 *.zip
 
 !docs/solve/*.zip
+!docs/.well-known/agent-skills/*.zip

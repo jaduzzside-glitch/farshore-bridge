@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farshore · 섬 만들기</title>
+<style>
+*{box-sizing:border-box}body{background:#0c2129;color:#edfff9;margin:0;font:15px/1.5 system-ui}main{height:100dvh;display:grid;grid-template-columns:1fr 340px}article{position:relative;overflow:hidden;min-height:220px}canvas{display:block;touch-action:none;cursor:grab}aside{padding:26px;background:#10262c;overflow:auto}header{position:absolute;top:22px;left:24px;pointer-events:none;text-shadow:0 1px 5px #003b46}b{letter-spacing:3px}h1{font-size:29px;margin:4px 0}p,small{color:#acc3c3}label{display:block;margin:15px 0 5px}input,select,button,a{width:100%;background:#1c3940;border:1px solid #365659;color:inherit;font:inherit;border-radius:9px;padding:10px}input[type=range]{padding:0;accent-color:#74e5c1}button,a{display:block;text-decoration:none;text-align:center;cursor:pointer;margin-top:10px}a{background:#8de8c8;color:#0b2924;font-weight:700}output{float:right;color:#84efcd}summary{cursor:pointer}details{margin:12px 0}#info{position:absolute;left:24px;bottom:18px;background:#07222dbd;padding:6px 12px;border-radius:8px;pointer-events:none} @media(max-width:740px){main{grid-template-columns:1fr;grid-template-rows:44dvh 56dvh}aside{padding:14px 20px}header{top:10px;left:15px}h1{font-size:22px}}
+</style>
+<main><article><header><b>FARSHORE / LIBRARY</b><h1 id="title">섬 만들기</h1></header><div id="info" role="status">3D 준비 중</div></article>
+<aside><label for="set">시작 지형</label><select id="set"></select>
+<label for="seed">지형 번호</label><input id="seed" type="number" min="0" max="2147483647" step="1">
+<label for="amp">산 높이 <output id="av"></output></label><input id="amp" type="range" min="5" max="65">
+<label for="pitch">시점 각도 <output id="pv"></output></label><input id="pitch" type="range" min="12" max="75">
+<button id="random">다른 섬 탐색</button><button id="save">설정 JSON 내려받기</button>
+<a id="offer" target="_blank" rel="noreferrer">GitHub에 지형 제안하기 ↗</a>
+<small>제안 창에서 이름과 GitHub 아이디를 바꿔 주세요. 공개 제출한 설정은 MIT로 공유되며 검토 후 반영됩니다.</small>
+<details><summary>내 게임에서 쓰기</summary><p>Three.js r180 프로젝트에서 terrain, camera 모듈을 설치하세요. 내려받은 JSON을 두 함수의 옵션으로 전달하면 됩니다.</p><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/LIBRARY.md">사용법과 기여 안내</a></details>
+</aside></main>
+<script type="module">
+import * as T from '../three.module.js'
+import {terrain} from './terrain.mjs'
+import {camera} from './camera.mjs'
+import {validate} from './validate.mjs'
+const $=id=>document.getElementById(id),host=document.querySelector('article')
+const sets=validate(await (await fetch('./presets.json')).json())
+for(const s of sets)$('set').add(new Option(s.id+'  ·  @'+s.author))
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+host.append(renderer.domElement)
+const scene=new T.Scene(),view=new T.PerspectiveCamera(46,1,.1,900),origin=new T.Vector3()
+const sun=new T.DirectionalLight(0xffe9c9,2.6)
+sun.position.set(-4,6,2)
+scene.add(sun,new T.HemisphereLight(0xfff7e1,0x83b6bb,1.65))
+scene.background=new T.Color(0x9bd4d6)
+scene.fog=new T.FogExp2(0x9bd4d6,.0045)
+const sea=new T.Mesh(new T.PlaneGeometry(1200,1200),new T.MeshStandardMaterial({color:0x167d91,roughness:.65,transparent:true,opacity:.78}))
+sea.rotation.x=-Math.PI/2;scene.add(sea)
+let rig,land,row,angle=28
+function draw(){
+ rig.update(origin,1/60);renderer.render(scene,view)
+}
+function rebuild(){
+ const seed=Number($('seed').value),amplitude=+$('amp').value,pitch=+$('pitch').value
+ if(!$('seed').value||!$('seed').checkValidity()){
+   $('offer').removeAttribute('href');$('save').disabled=true;$('info').textContent='0~2147483647 정수를 입력하세요';return
+ }
+ $('save').disabled=false
+ row={id:'my-island-'+seed,author:'YOUR-GITHUB-ID',seed,amplitude,pitch}
+ $('av').textContent=amplitude;$('pv').textContent=pitch+'°'
+ if(!land||land.key!==seed+':'+amplitude){
+   land?.dispose();land=terrain(T,row);scene.add(land.mesh);land.key=seed+':'+amplitude
+ }
+ rig=camera(T,view,{radius:162,pitch,yaw:angle})
+ const pos=land.mesh.geometry.attributes.position
+ let dry=0
+ for(let i=0;i<pos.count;i++)dry+=pos.getY(i)>0
+ $('info').textContent='육지 약 '+Math.round(dry/pos.count*100)+'%   ·   드래그로 회전'
+ $('title').textContent=sets.find(s=>s.seed===seed&&s.amplitude===amplitude)?.id||'Island '+seed
+ const body='Replace YOUR-GITHUB-ID with your GitHub username and choose a unique id. Submit only your own parameters under MIT.\n\n```json\n'+JSON.stringify(row)+'\n```'
+ $('offer').href='https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?'+new URLSearchParams({title:'[Preset] '+row.id,body})
+ draw()
+}
+function choose(){
+ const v=sets[$('set').selectedIndex]
+ $('seed').value=v.seed;$('pitch').value=v.pitch;$('amp').value=v.amplitude;rebuild()
+}
+$('set').onchange=choose
+for(const id of ['seed','pitch','amp'])$(id).oninput=rebuild
+$('random').onclick=()=>{$('seed').value=Math.floor(Math.random()*2147483647);rebuild()}
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(row)],{type:'application/json'}))
+ a.download=row.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const canvas=renderer.domElement
+let x=0
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX}
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){const d=(x-e.clientX)*.4;angle+=d;rig.rotate(d,0);x=e.clientX;draw()}}
+new ResizeObserver(()=>{renderer.setSize(host.clientWidth,host.clientHeight);view.aspect=host.clientWidth/host.clientHeight;view.updateProjectionMatrix();draw()}).observe(host)
+choose()
+</script></html>

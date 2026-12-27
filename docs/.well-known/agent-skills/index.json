@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "farshore",
+      "description": "Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds. Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.",
+      "type": "archive",
+      "url": "./farshore.zip",
+      "digest": "sha256:a90115f234ab84764f8b23df78fc8afbdbe687038e8170b0298a2d789b0354a3"
+    },
+    {
+      "name": "blender-threejs-glb",
+      "description": "Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.",
+      "type": "archive",
+      "url": "./blender-threejs-glb.zip",
+      "digest": "sha256:965328678e1a8e6b67ffbb0d0e46cab142faf678d216d1b375605ad299f27b43"
+    },
+    {
+      "name": "threejs-mobile-performance",
+      "description": "Diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.",
+      "type": "archive",
+      "url": "./threejs-mobile-performance.zip",
+      "digest": "sha256:3995b919409b2f533769ef9f9eca88b3b150182ee58bfaeb5b588ee80df606b3"
+    }
+  ]
+}

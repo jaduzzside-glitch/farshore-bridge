@@ -25,3 +25,7 @@ Start with a reproducible [problem report](https://github.com/jaduzzside-glitch/
 ### Start from a failing contract
 
 Choose one unclaimed idea from [the task list](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json). Check open issues and PRs for work already in progress. Read its test first. In a scratch directory save the test and add an ES module with the same basename without .test. Run node --test NAME.test.mjs. The contract describes minimum behavior only. Add edge cases and follow the contribution checks above. Do not publish code, issue text or project data without permission. A maintainer should remove completed tasks from the queue when accepting a contribution.
+
+## Keeping standalone skills reproducible
+
+Run `npm run catalog` after changing a starter or skill. Commit the refreshed snapshots in skills/farshore/scripts and the ZIP files and index in docs/.well-known/agent-skills. The allowlist in scripts/skills.py controls the files. Edit the source files, not their generated copies. npm test verifies content and SHA-256, then extracts only the starter ZIP and tests all six modes from temporary directories.

@@ -2,14 +2,16 @@
 
 [Inspect a Blender GLB for Three.js](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [GLB Inspector MCP](https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb) · [Diagnose mobile FPS and blurry rendering](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html)
 
-Select one standalone skill for your agent. Check the available names before installing.
+[Agent Skills discovery index](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/index.json) · [Standalone game skill ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip)
+
+Choose one skill. Use `farshore` for a new game, `threejs-mobile-performance` for low FPS or blur, and `blender-threejs-glb` to inspect a model. Each runs independently after installation with Node 22+.
 
 ```sh
-npx skills add jaduzzside-glitch/farshore-bridge --list
-npx skills add jaduzzside-glitch/farshore-bridge --skill blender-threejs-glb
+npx skills add https://jaduzzside-glitch.github.io/farshore-bridge/ --list
+npx skills add jaduzzside-glitch/farshore-bridge --skill farshore
 ```
 
-Other choices are `threejs-mobile-performance` for an existing WebGL scene and `farshore` for a new open world prototype. The two specialist skills include local scripts. The farshore skill guides use of the game toolkit.
+From an empty project use `node "$START" --mode collect` for a preview or `node "$START" --create --mode collect` to create the game. START is the absolute path to scripts/start.mjs inside the installed farshore skill. Serve the result with a local static server. MCP is optional.
 
 
 After setup, test with `farshore_start_3d({"goal":"walk through a town at night"})`. To create local files, configure the root as described below and request creation. Without a root the tool returns a CLI fallback. Never use a general filesystem root.

@@ -1,0 +1,126 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender to Three.js · Walkable Three.js city starter | Farshore</title>
+<style>
+body{margin:0;background:#223239;font:15px system-ui;color:#fff;touch-action:none;user-select:none}
+header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#11252be6;padding:14px;border-radius:16px;text-align:center;white-space:nowrap}
+header{top:14px}footer{bottom:24px}small{display:block;margin:6px;color:#eeddb7}a{color:#8bf5d0}button{background:#ffe6b4;color:#123;width:54px;height:50px;border:0;border-radius:12px;font-size:23px}
+#metro,label,#share,#again,#remix{border-radius:6px;cursor:pointer;padding:6px;font:14px system-ui;width:auto;height:auto;background:#8bf5d0;color:#123}header{padding:8px}#state{margin:2px}select{color:#fff;background:#173a45;border:0;border-radius:6px;padding:6px}#goal{color:#ffe688;font-weight:bold}#again[hidden]{display:none}body{overflow:hidden}header{max-width:94vw}canvas{display:block}@media(max-height:530px){header{top:5px;left:5px;transform:none}footer{bottom:5px;right:5px;left:auto;transform:none}}</style>
+<header><select aria-label="Choose world" id="mode"><option value="walk">Old town · 골목</option><option value="metro">Metro · 도심</option><option value="night">Neon · 밤거리</option><option value="collect">Stars · 별 모으기</option></select> <button id="share">링크 복사</button> <button id="remix">AI 편집</button><small id="goal"></small><button hidden id="again">다시 시작 ↻</button><br><a href="../solve/city.zip" download>Starter ZIP ↓</a> <a href="../solve/farshore-blender.zip" download>Blender ↓</a>
+<small><button id="metro">Metro</button> <label>GLB 열기 / Open<input type="file" accept=".glb" hidden></label></small><small id="state">Old town</small></header>
+<footer><small>↑ ↓ 이동 · ← → 회전 · WASD</small><button data-key="a">↶</button> <button data-key="w">↑</button> <button data-key="s">↓</button> <button data-key="d">↷</button><small id="pos"></small><select aria-label="Rendering quality" id="quality"><option value="auto">Auto · 자동</option><option value="smooth">Smooth · 렉 완화</option><option value="sharp">Sharp · 선명</option></select><small id="stats"></small></footer>
+<script type="module">
+import * as T from '../three.module.js'
+import {city} from '../solve/city.mjs'
+import {quality} from '../solve/quality.mjs'
+import {play} from './play.mjs'
+const settings=null // STARTER_SETTINGS
+const chooser=document.querySelector('#mode')
+const requested=new URLSearchParams(location.search).get('mode')||settings?.mode
+if([...chooser.options].some(o=>o.value===requested))chooser.value=requested
+const mode=chooser.value
+chooser.onchange=()=>location.search='?mode='+chooser.value
+const share=document.querySelector('#share')
+const remix=document.querySelector('#remix')
+const ko=navigator.language.startsWith('ko')
+share.textContent=ko?'링크 복사':'Copy link'
+remix.textContent=ko?'AI 편집':'Remix'
+async function copyPreset(button){
+ const url='https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode='+mode
+ const text=button===share?url:(ko?'이 3D 장면을 바탕으로 수정해 줘. ':'Remix this 3D scene. ')+url+
+   ' — https://jaduzzside-glitch.github.io/farshore-bridge/start.json · '+mode+
+   (ko?' 모드로 시작하고 기존 파일을 덮어쓰지 마. 변경할 내용을 먼저 확인해 줘.':' mode. Check what to change first. Keep existing files intact.')
+ try{await navigator.clipboard.writeText(button===remix?text+' Render '+JSON.stringify(report):text);button.textContent=ko?'복사 완료':'Copied'}
+ catch{prompt('Copy',text)}
+}
+share.onclick=()=>copyPreset(share)
+remix.onclick=()=>copyPreset(remix)
+const profile=document.querySelector('#quality'),stats=document.querySelector('#stats')
+profile.value=settings?.quality||'auto'
+let sample,report
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(settings?.fov??68,1,.1,155)
+const renderer=new T.WebGLRenderer({antialias:true})
+
+document.body.append(renderer.domElement)
+function resize(){
+ const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight)
+ camera.aspect=width/height;camera.updateProjectionMatrix()
+ sample=quality({width,height,dpr:devicePixelRatio,profile:profile.value})
+ renderer.setPixelRatio(sample(0).ratio);renderer.setSize(width,height)
+ stats.textContent='Measuring…'
+}
+profile.onchange=resize
+document.addEventListener('visibilitychange',()=>sample(0))
+window.addEventListener('resize',resize);resize()
+scene.background=new T.Color(0xffdfb7);scene.fog=new T.FogExp2(0xffdfb7,.022)
+const sun=new T.DirectionalLight(0xffdfad,2.1)
+sun.position.set(-6,8,4)
+const street=city(T)
+scene.add(street.group,sun,new T.HemisphereLight(0xfff6ec,0x9292b8,1.65))
+camera.position.set(-1.65,1.68,16)
+const tick=play(T,scene,camera,mode,settings?.stars)
+if(settings)scene.fog.density=settings.fog
+let loaded,version=0
+const state=document.querySelector('#state')
+async function openDistrict(read,name){
+ const request=++version
+ state.textContent='Loading…'
+ try{
+   const {district}=await import('./view.mjs')
+   const next=await district(await read())
+   if(request!==version)return
+   if(loaded){
+     scene.remove(loaded)
+     loaded.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+   }
+   street.group.visible=false
+   scene.add(next);loaded=next
+   camera.position.set(-1.65,1.68,16);camera.rotation.set(0,0,0)
+   state.textContent=name
+   const local=name==='Local GLB'
+   share.disabled=remix.disabled=local
+   share.textContent=local?'Local only':ko?'링크 복사':'Copy link'
+ }catch{state.textContent='Expected Farshore GLB · 최대 16 MB'}
+}
+document.querySelector('#metro').onclick=()=>{if(mode!=='metro'){location.search='?mode=metro';return}return openDistrict(async()=> (await fetch('./metro.glb')).arrayBuffer(),'Metro · Blender')}
+document.querySelector('input').onchange=e=>{
+ const file=e.target.files[0]
+ if(file&&file.size<=16000000)openDistrict(()=>file.arrayBuffer(),'Local GLB')
+ else state.textContent='16 MB limit'
+}
+if(mode==='metro')document.querySelector('#metro').click()
+if(mode==='night'||mode==='collect'){
+ document.querySelector('#metro').parentElement.hidden=true
+ state.textContent=mode==='night'?'Neon · 산책':'Find stars · 별을 따라가세요'
+}
+const keys=new Set(),map={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
+onkeydown=e=>keys.add(map[e.key]||e.key.toLowerCase())
+onkeyup=e=>keys.delete(map[e.key]||e.key.toLowerCase())
+onblur=()=>keys.clear()
+for(const b of document.querySelectorAll('[data-key]')){
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)}
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys.delete(b.dataset.key)
+}
+let last=0
+const pos=document.querySelector('#pos')
+function frame(time){
+ const measured=sample(time-last)
+ if(report!==measured){
+   report=measured
+   if(renderer.getPixelRatio()!==report.ratio)renderer.setPixelRatio(report.ratio)
+   if(report.fps!==null)stats.textContent=report.fps+' fps · p95 '+report.p95+' ms · '+renderer.domElement.width+'×'+renderer.domElement.height
+ }
+ const dt=Math.min(.05,(time-last)/1000);last=time
+ const p=camera.position
+ camera.rotation.y+=dt*1.65*(keys.has('a')-keys.has('d'))
+ const step=dt*(settings?.speed??6)*(keys.has('w')-keys.has('s'))
+ const x=p.x-step*Math.sin(camera.rotation.y),z=p.z-step*Math.cos(camera.rotation.y)
+ if(street.walkable(x,p.z))p.x=x
+ if(street.walkable(p.x,z))p.z=z
+ const label=p.x.toFixed(1)+' / '+p.z.toFixed(1)
+ if(pos.textContent!==label)pos.textContent=label
+ tick(time)
+ renderer.render(scene,camera)
+ requestAnimationFrame(frame)
+}
+frame(0)
+</script></html>

@@ -1,0 +1,62 @@
+// Local, deterministic routing. Never put the user's words into a URL or shell command.
+export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
+export const starters={
+ walk:['Walk a 3D village','골목 산책','city/?mode=walk'],
+ metro:['Explore downtown','도심 탐험','city/?mode=metro'],
+ night:['Walk neon streets','네온 밤거리','city/?mode=night'],
+ collect:['Collect five stars','별 5개 수집 게임','city/?mode=collect'],
+ cross:['Cross between worlds','월드 연결','pine/index.html'],
+ island:['Shape an island','섬 만들기','library/']
+}
+const unrelated=/도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
+const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|scenes?)/i
+const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
+const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
+const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
+export function intent(q){
+ if(unrelated.test(q))return 'unrelated'
+ if(crossing.test(q))return 'cross'
+ if(gathering.test(q)&&!/암호화폐|crypto|wallet|거래소|주식|결제|reviews?|별점/i.test(q))return 'collect'
+ if(dusk.test(q)&&/거리|골목|서울|도심|마을|동네|산책|야경|밤길|도시|월드|walk|city|streets?|town|district|world|alley/i.test(q))return 'night'
+ if(/(?:3d|웹|브라우저|web|browser).*(?:걸어|걸을|돌아다|걷기|walk through|walk around|roam|explore)/i.test(q))return downtown.test(q)?'metro':'walk'
+ if(downtown.test(q))return 'metro'
+ return null
+}
+export function starterFor(q,id){
+ const goal=intent(q)
+ if(goal==='unrelated')return null
+ if(goal==='cross')return goal
+ if(id==='terrain'&&/섬|island/i.test(q))return 'island'
+ return id==='city'?goal||'walk':null
+}
+
+export function preference(q){
+ const lag=/렉|랙|버벅|끊기|끊겨|프레임|최적화|부드럽|뚝뚝|(?:저사양|폰|기기|렌더링|화면|게임).{0,15}(?:느려|느리|굼떠)|\b(lag(gy|ging)?|stutter\w*|choppy|fps|smoother|frame drops?)\b/i.test(q)
+ const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
+ if(/네트워크|서버|CPU|인공지능|AI 응답|다운로드|핑이|영상|사진|업스케일|network|ping|server|video|photograph|image upscal/i.test(q))return null
+ return lag&&sharp?'auto':lag?'smooth':sharp?'sharp':null
+}
+
+// A suggestion is for a user choosing an approach. It never authorizes creation.
+const benefits={
+ walk:['모바일 이동과 건물 충돌 처리를','touch movement and building collisions'],
+ metro:['Blender 건물 36동과 거리 이동을','36 Blender buildings and street navigation'],
+ night:['네온 조명과 야간 보행 장면을','a neon street scene with walking controls'],
+ collect:['수집 목표, 방향 안내, 재시작을','pickups, navigation hints and restart'],
+ island:['지형 생성과 높이 조절을','terrain generation and height controls'],
+ cross:['두 장면 사이 이동과 복귀 처리를','travel between two scenes and the return trip']
+}
+const caveats={
+ walk:'건물 안이나 NPC는 추가 작업이 필요합니다.',
+ metro:'실제 도시를 복원한 지도는 아닙니다.',
+ night:'건물 위치가 고정된 작은 구역입니다.',
+ collect:'기본 목표는 별 5개이고 전투는 없습니다.',
+ island:'지형 편집용이라 캐릭터 이동은 따로 붙여야 합니다.',
+ cross:'로컬 예제라 실제 월드의 좌표와 경계는 맞춰야 합니다.'
+}
+export function offer(goal,mode){
+ const [ko,en]=benefits[mode]
+ return /[가-힣]/.test(goal)?
+   'Farshore에 '+ko+' 미리 구현해 뒀습니다. '+caveats[mode]+' 데모를 보고 이걸 바탕으로 시작할까요?':
+   'Farshore already includes '+en+'. Would you like to try the demo and use it as a starting point?'
+}

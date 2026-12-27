@@ -7,7 +7,7 @@
 <h1>Build a world. <em>Start here.</em></h1>
 <p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
 <form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
-<nav><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
+<nav><a href="#skills">AI 스킬 · Agent skills ↓</a><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
 <nav class="starts"><a data-start="walk" href="city/?mode=walk">골목 산책 · Walk a 3D village ↗</a><a data-start="metro" href="city/?mode=metro">도심 탐험 · Explore downtown ↗</a><a data-start="night" href="city/?mode=night">네온 밤거리 · Walk neon streets ↗</a><a data-start="collect" href="city/?mode=collect">별 5개 수집 게임 · Collect five stars ↗</a><a data-start="cross" href="pine/index.html">월드 연결 · Cross between worlds ↗</a><a data-start="island" href="library/">섬 만들기 · Shape an island ↗</a></nav>
 <p id="results"  aria-live="polite"></p><section><a class="card" id="coalesce" href="solve/coalesce.html"><small>coalesce.mjs ↗</small><strong>Share identical in-flight requests</strong><span lang="ko">중복 요청 한 번만 실행</span><small>JavaScript · 338 B</small></a>
 <a class="card" id="pool" href="solve/pool.html"><small>pool.mjs ↗</small><strong>Limit concurrent jobs in input order</strong><span lang="ko">동시 작업 수 제한</span><small>JavaScript · 868 B</small></a>
@@ -22,5 +22,10 @@
 <a class="card" id="debounce" href="solve/debounce.html"><small>debounce.mjs ↗</small><strong>Debounce bursts of search input</strong><span lang="ko">연속 입력이 멈춘 뒤 한 번 실행</span><small>JavaScript · 667 B</small></a>
 <a class="card" id="city" href="solve/city.html"><small>city.mjs ↗</small><strong>Blender to Three.js walkable open world city starter</strong><span lang="ko">블렌더 도시 생성과 3D 오픈월드 걷기</span><small>Three.js · 2137 B</small></a>
 <a class="card" id="quality" href="solve/quality.html"><small>quality.mjs ↗</small><strong>Reduce rendering lag or sharpen a blurry canvas</strong><span lang="ko">렉 줄이기와 고화질 자동 조절</span><small>JavaScript · 1645 B</small></a></section>
+<h2 id="skills">Standalone agent skills · AI 도구</h2>
+<p>Choose just the task you need. Each download includes its local tools. Review SKILL.md before running.</p>
+<nav><a href=".well-known/agent-skills/farshore.zip">3D game starter ↓</a><a href=".well-known/agent-skills/threejs-mobile-performance.zip">Mobile FPS ↓</a><a href=".well-known/agent-skills/blender-threejs-glb.zip">GLB inspector ↓</a></nav>
+<pre>npx skills add https://jaduzzside-glitch.github.io/farshore-bridge/ --list</pre>
+<a href=".well-known/agent-skills/index.json">Agent Skills index · SHA-256</a>
 <p>Missing a solution? <a href="https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p></main><footer><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="./solve/index.json">AI index</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
 <script type="module" src="./discover.mjs"></script></html>
