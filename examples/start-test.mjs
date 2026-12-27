@@ -28,7 +28,7 @@ for(const [goal,mode] of cases){
     const before=await readFile(join(folder,report.edit),'utf8')
     assert(before.includes('farshore-settings.jsonl'))
     assert.equal((await tune(root)).revision,0)
-    for(const [goal,expected] of [['렉걸리자나 안걸리게해줘','smooth'],['더 고화질로 올려줘','sharp'],['화질 높이고 버벅이지 않게','auto'],['서버 렉 때문에 접속 안됨',undefined]]){
+    for(const [goal,expected] of [['렉걸리자나 안걸리게해줘','smooth'],['더 고화질로 올려줘','sharp'],['화질 높이고 버벅이지 않게','auto'],['서버 렉 때문에 접속 안됨',undefined],['이거 좀 또렷하게','sharp'],['저사양폰에서 너무 느려','smooth'],['CPU가 느려',undefined]]){
       assert.equal((await tune(root,{goal})).proposal?.set.quality,expected)
     }
     const updated=await tune(root,{revision:0,set:{speed:9,stars:3,mode:'collect'}})

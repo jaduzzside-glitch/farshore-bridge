@@ -12,7 +12,7 @@ const unrelated=/도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|�
 const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|scenes?)/i
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
-const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
+const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
 export function intent(q){
  if(unrelated.test(q))return 'unrelated'
  if(crossing.test(q))return 'cross'
@@ -31,9 +31,9 @@ export function starterFor(q,id){
 }
 
 export function preference(q){
- const lag=/렉|랙|버벅|끊기|끊겨|프레임|최적화|부드럽|뚝뚝|\b(lag(gy|ging)?|stutter\w*|choppy|fps|smoother|frame drops?)\b/i.test(q)
- const sharp=/고화질|선명|화질|뿌옇|흐리|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
- if(/네트워크|서버|다운로드|핑이|영상|사진|업스케일|network|ping|server|video|photograph|image upscal/i.test(q))return null
+ const lag=/렉|랙|버벅|끊기|끊겨|프레임|최적화|부드럽|뚝뚝|(?:저사양|폰|기기|렌더링|화면|게임).{0,15}(?:느려|느리|굼떠)|\b(lag(gy|ging)?|stutter\w*|choppy|fps|smoother|frame drops?)\b/i.test(q)
+ const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
+ if(/네트워크|서버|CPU|인공지능|AI 응답|다운로드|핑이|영상|사진|업스케일|network|ping|server|video|photograph|image upscal/i.test(q))return null
  return lag&&sharp?'auto':lag?'smooth':sharp?'sharp':null
 }
 
