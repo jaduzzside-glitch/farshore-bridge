@@ -7,6 +7,10 @@ function emit(path,content){
  if(check)assert(read(path).equals(Buffer.from(content)),'Stale file: '+path)
  else write(path,content)
 }
+emit('docs/glb/read.mjs',read('skills/blender-threejs-glb/scripts/read.mjs'))
+emit('skills/threejs-mobile-performance/scripts/quality.mjs',read('library/quality.mjs'))
+emit('skills/threejs-mobile-performance/scripts/quality.test.mjs',read('library/tests/quality.test.mjs','utf8').replace("from '../quality.mjs'","from './quality.mjs'"))
+emit('skills/threejs-mobile-performance/scripts/LICENSE.txt',read('LICENSE.txt'))
 const data={}
 for(const [id,item] of Object.entries(catalog)){
  assert(/^[a-z][a-z0-9]{1,23}$/.test(id))

@@ -38,7 +38,7 @@
     "mcp.mjs",
     "check.mjs",
     "AGENTS.md",
-    "SKILL.md",
+    "skills",
     "llms.txt",
     "README.md",
     "LICENSE.txt",
@@ -67,8 +67,8 @@
     "docs/solve/quality.LICENSE"
   ],
   "scripts": {
-    "test": "node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/library-test.mjs && node scripts/community.mjs && node scripts/evaluate.mjs && node examples/play-test.mjs && node examples/start-test.mjs",
-    "test:worlds": "node examples/worlds/test.mjs && node examples/library-browser.mjs && node examples/solve-browser.mjs",
+    "test": "node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/library-test.mjs && node scripts/community.mjs && node scripts/evaluate.mjs && node examples/play-test.mjs && node examples/start-test.mjs && node examples/glb-test.mjs && node --test skills/threejs-mobile-performance/scripts/quality.test.mjs",
+    "test:worlds": "node examples/worlds/test.mjs && node examples/library-browser.mjs && node examples/solve-browser.mjs && node examples/glb-browser.mjs",
     "demo": "node examples/worlds/server.mjs",
     "build:demo": "node scripts/demo.mjs",
     "explore": "node scripts/community.mjs --batch",

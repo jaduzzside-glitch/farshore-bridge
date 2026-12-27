@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender GLB inspector for Three.js · Triangle count and mobile performance | Farshore</title>
+<meta name="description" content="Check GLB mesh triangle counts, embedded image bytes and missing decoder requirements in your browser. No upload. Blender에서 내보낸 GLB 파일을 로컬에서 점검합니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/glb/">
+<link rel="stylesheet" href="../discover.css">
+<header><a class="brand" href="../">◢ Farshore</a><nav><a href="../city/?mode=metro">Three.js city demo</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb">MCP &amp; CLI ↗</a></nav></header>
+<main><p class="label">BLENDER → THREE.JS / GLB 2.0</p>
+<h1>What’s slowing down <em>your scene?</em></h1>
+<p lang="ko">블렌더에서 내보낸 GLB 파일의 삼각형 수와 로딩에 필요한 디코더를 확인하세요. 파일은 이 기기에서만 읽습니다.</p>
+<p>Choose a model to inspect its metadata locally. No upload. Only the JSON header is read, up to 8 MiB.</p>
+<nav><label class="primary" for="file">Choose GLB · 파일 열기</label><input id="file" type="file" accept=".glb"><button id="sample">Try a city · 예제 검사</button></nav>
+<p id="status" role="status"></p><section id="summary"></section>
+<div id="details" hidden><h2>Mesh costs · 상위 메시</h2><pre id="meshes"></pre><p id="hint"></p><button id="copy">Copy report for AI · 결과 복사</button><pre id="report"></pre></div>
+<h2>How to interpret these numbers</h2>
+<p>Triangle counts include mesh instances across all nodes. Primitive instances are a rough guide to batching opportunities. Measure draw calls and frame times in the actual scene. Image buffer sizes exclude external files and data URIs. A grid match checks metadata only. This tool does not validate geometry or estimate FPS.</p>
+<p><a href="../solve/quality.html">Mobile FPS and resolution</a> · <a href="https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/glb-v1.0.0/farshore-blender-threejs-glb.mcpb">Download inspector MCPB</a></p></main>
+<script type="module" src="./app.mjs"></script></html>

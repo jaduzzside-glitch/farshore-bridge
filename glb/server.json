@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jaduzzside-glitch/farshore-blender-threejs-glb",
+  "title": "Farshore Blender to Three.js GLB Inspector",
+  "description": "Check GLB triangle counts, mesh hotspots and decoder needs offline before importing to Three.js.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
+    "source": "github"
+  },
+  "websiteUrl": "https://jaduzzside-glitch.github.io/farshore-bridge/glb/",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/glb-v1.0.0/farshore-blender-threejs-glb.mcpb",
+      "fileSha256": "ed9b93dff9730344a4748e542ca6d7f370410abb43098c53013cede112b85600",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

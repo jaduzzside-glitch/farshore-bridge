@@ -27,11 +27,11 @@ emit('index.html',page('','Blender to Three.js open world starter & JavaScript m
 <h1>Build a world. <em>Start here.</em></h1>
 <p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
 <form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
-<nav><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
+<nav><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
 <nav class="starts">${Object.entries(starters).map(([key,[en,ko,path]])=>`<a data-start="${key}" href="${path}">${ko} · ${en} ↗</a>`).join('')}</nav>
 <p id="results"  aria-live="polite"></p><section>${cards}</section>
 <p>Missing a solution? <a href="${repo}/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p>`))
-const urls=[base,base+"city/"]
+const urls=[base,base+"city/",base+"glb/"]
 for(const [id,r] of rows){
  const file='solve/'+id+'.html'
  urls.push(base+file)

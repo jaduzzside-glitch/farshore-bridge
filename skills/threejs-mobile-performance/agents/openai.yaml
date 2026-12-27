@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Mobile Performance"
+  short_description: "Measure frame pacing and adapt canvas resolution"
+  default_prompt: "Use $threejs-mobile-performance to check my slow Three.js scene on mobile."

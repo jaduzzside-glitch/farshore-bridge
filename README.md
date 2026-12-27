@@ -1,5 +1,17 @@
 # Farshore · Blender to Three.js open world starter + offline MCP
 
+[Inspect a Blender GLB for Three.js](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [GLB Inspector MCP](https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb) · [Diagnose mobile FPS and blurry rendering](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html)
+
+Select one standalone skill for your agent. Check the available names before installing.
+
+```sh
+npx skills add jaduzzside-glitch/farshore-bridge --list
+npx skills add jaduzzside-glitch/farshore-bridge --skill blender-threejs-glb
+```
+
+Other choices are `threejs-mobile-performance` for an existing WebGL scene and `farshore` for a new open world prototype. The two specialist skills include local scripts. The farshore skill guides use of the game toolkit.
+
+
 ## From a vague request to an editable browser game
 
 For “give me a game where I can roam a town and collect things”, an agent with an authorized project root can call `farshore_start_3d` with `{"goal":"collect things around a town","mode":"collect","create":true}`. Omit create to preview. No remote scene generation. [Six agent presets](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [Play the star hunt](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=collect) · [Walk at night](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)

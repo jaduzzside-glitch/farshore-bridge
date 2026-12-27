@@ -1,5 +1,17 @@
 # Install Farshore for coding agents
 
+[Inspect a Blender GLB for Three.js](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [GLB Inspector MCP](https://github.com/jaduzzside-glitch/farshore-bridge/tree/main/glb) · [Diagnose mobile FPS and blurry rendering](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html)
+
+Select one standalone skill for your agent. Check the available names before installing.
+
+```sh
+npx skills add jaduzzside-glitch/farshore-bridge --list
+npx skills add jaduzzside-glitch/farshore-bridge --skill blender-threejs-glb
+```
+
+Other choices are `threejs-mobile-performance` for an existing WebGL scene and `farshore` for a new open world prototype. The two specialist skills include local scripts. The farshore skill guides use of the game toolkit.
+
+
 After setup, test with `farshore_start_3d({"goal":"walk through a town at night"})`. To create local files, configure the root as described below and request creation. Without a root the tool returns a CLI fallback. Never use a general filesystem root.
 
 ## Install from GitHub

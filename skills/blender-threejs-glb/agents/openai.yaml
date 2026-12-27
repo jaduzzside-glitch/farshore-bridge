@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender to Three.js GLB Check"
+  short_description: "Check GLB size, mesh cost and loader requirements"
+  default_prompt: "Use $blender-threejs-glb to inspect my model before importing it into Three.js."

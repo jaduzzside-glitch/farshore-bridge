@@ -1,0 +1,23 @@
+{
+  "manifest_version": "0.3",
+  "name": "farshore-blender-threejs-glb",
+  "display_name": "Farshore · Blender to Three.js GLB Inspector",
+  "version": "1.0.0",
+  "description": "Inspect local GLB mesh costs and decoder requirements before loading a 3D scene.",
+  "author": {"name":"Farshore contributors","url":"https://github.com/jaduzzside-glitch/farshore-bridge"},
+  "homepage": "https://jaduzzside-glitch.github.io/farshore-bridge/glb/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "glb/mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/glb/mcp.mjs"],
+      "env": {"FARSHORE_GLB_ROOT":"${user_config.assets}"}
+    }
+  },
+  "user_config": {
+    "assets": {"type":"directory","title":"Model directory","description":"Allow read-only inspection of selected GLB files in this folder.","required":true}
+  },
+  "tools": [{"name":"inspect_blender_glb","description":"Check GLB 2.0 mesh costs and compatibility indicators offline."}]
+}
