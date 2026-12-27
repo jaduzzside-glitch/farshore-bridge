@@ -1,4 +1,4 @@
-# Farshore Library · preview
+# Farshore Library
 
 [Make an island](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Contribute](CONTRIBUTING.md)
 
@@ -28,7 +28,7 @@ rig.update(center, dtSeconds)
 
 The ground is Y-up, centered at the origin. land.heightAt(x,z) uses local coordinates. Water and lighting belong to the viewer. The camera expects an unparented camera and degrees for rig.rotate(dx,dy). Avoid competing controls. The installer does not edit the game loop. Remove your import lines before running `node "$KIT" undo terrain camera`. Unchanged managed folders move to .farshore-backup-* under the project. Changed folders block the entire operation. No other files are modified.
 
-MCP clients with this checkout call farshore_library with action search, presets, plan, install or undo. Set FARSHORE_PROJECT explicitly for project operations. The published MCP Registry 0.3.1 bundle predates this preview. Only local node_modules/three versions 0.179.1, 0.180.0, 0.181.2 and 0.188.0 are enabled. Tests cover height against raycasts, camera time steps and rollback. The browser demo uses 0.180.0.
+MCP clients with this checkout call farshore_library with action search, presets, plan, install or undo. Set FARSHORE_PROJECT explicitly for project operations. Use bundle 0.4.0 or later for the library. Only local node_modules/three versions 0.179.1, 0.180.0, 0.181.2 and 0.188.0 are enabled. Tests cover height against raycasts, camera time steps and rollback. The browser demo uses 0.180.0.
 
 ## Provenance
 - [THREE.Terrain](https://github.com/IceCreamYou/THREE.Terrain/blob/cea97f08bd2bd259966d831a24bf52395d345f01/src/generators.js) by Isaac Sukin, MIT. Adapted DiamondSquare to a deterministic bounded grid, added island shaping and triangle height queries.

@@ -12,3 +12,12 @@ Run npm ci --ignore-scripts and npm test. For browser changes run npx playwright
 
 ## Review
 A maintainer verifies authorship, license, visible usefulness, duplicate entries and tests. Merge reviewed settings into docs/library/presets.json with a link to the issue and preserve the contributor handle. Pages reads that file after deployment. The CLI reads the catalog from its installed checkout. Existing installations need an update. New code always requires separate review. No automatic merging.
+
+## Contribute a reusable solution
+
+Start with a reproducible [problem report](https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml) or a pull request. Search the catalog for overlap. For a plain JavaScript module:
+
+1. Add library/ID.mjs exporting the function named ID, library/ID.LICENSE and a Node test in library/tests/ID.test.mjs. Use a short lowercase ID. Include real success and failure cases.
+2. Add one entry to library/catalog.json with en, ko, tags, usage and limit. The current catalog accepts MIT modules only. For original Farshore code retain LICENSE.txt. For reused code preserve upstream notices and supply origin in the form owner/repo/full-commit-hash/path. No proprietary content, private data or external runtime downloads.
+3. Run npm run catalog and npm test. Commit generated files in docs/solve. Browser examples require a reviewed local example in docs/solve/app.mjs. Test with npm run test:worlds.
+4. A maintainer reviews the source, rights, edge cases and tests before merging. Code in pull requests runs in isolated GitHub-hosted jobs with read-only content permissions and no deployment credentials. Publishing a registry bundle is a separate manually triggered job.

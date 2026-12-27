@@ -1,0 +1,83 @@
+{
+  "coalesce": {
+    "ko": "중복 요청 한 번만 실행",
+    "en": "Share identical in-flight requests",
+    "tags": "dedupe duplicate request fetch promise api 중복 요청 동시 호출 합치기",
+    "usage": "const once=coalesce(); await once(key,load)",
+    "limit": "Include user, permissions and parameters in the key. No persistent cache.",
+    "bytes": 338,
+    "sha256": "58499276e7149afa74977dbe60b6ac8fa6106cfb8f76624b45e0e0f4ce653144",
+    "licenseSha256": "5ea2e496771b0f77ab53f5fe649a9d5320ad5caad3559a7ec4fc7759577f4468",
+    "license": "MIT"
+  },
+  "pool": {
+    "ko": "동시 작업 수 제한",
+    "en": "Limit concurrent jobs in input order",
+    "tags": "batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한",
+    "usage": "const results=await pool(items,4,worker)",
+    "limit": "Stops scheduling on error. Running tasks finish unless they honor the signal.",
+    "bytes": 868,
+    "sha256": "af54edbeb4016d59511ad6a7cfb1ebaeff42080c5fef8fefbc0be1f250d6c53b",
+    "licenseSha256": "5ea2e496771b0f77ab53f5fe649a9d5320ad5caad3559a7ec4fc7759577f4468",
+    "license": "MIT"
+  },
+  "latest": {
+    "ko": "마지막 검색 결과만 표시",
+    "en": "Ignore stale search responses",
+    "tags": "race search input stale abort cancel 검색 취소 순서 최신 응답",
+    "usage": "const task=latest(load,render); await task.run(query)",
+    "limit": "Use one instance per view. Only the synchronous commit is guarded.",
+    "bytes": 696,
+    "sha256": "c828d409a28f3d33fc4dbb606d9337a77e851aa0257fec19b92d72efd616b311",
+    "licenseSha256": "5ea2e496771b0f77ab53f5fe649a9d5320ad5caad3559a7ec4fc7759577f4468",
+    "license": "MIT"
+  },
+  "lru": {
+    "ko": "오래 안 쓴 캐시 항목 정리",
+    "en": "Evict least recently used entries",
+    "tags": "cache memory eviction dispose texture 메모리 캐시 정리 텍스처",
+    "usage": "const cache=lru(64); cache.set(key,value); cache.get(key)",
+    "limit": "Capacity counts entries. Supply a synchronous disposal callback for owned resources.",
+    "bytes": 977,
+    "sha256": "2c18a939ceada74c87e00c2871f10f4d229095ec0f4c8be4e32c96db35802124",
+    "licenseSha256": "5ea2e496771b0f77ab53f5fe649a9d5320ad5caad3559a7ec4fc7759577f4468",
+    "license": "MIT"
+  },
+  "chunks": {
+    "ko": "이동한 구역만 불러오고 해제",
+    "en": "Diff nearby world chunks",
+    "tags": "streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩",
+    "usage": "const update=chunks(64,2); const {enter,leave}=update(x,z)",
+    "limit": "Square XZ grid. The game owns loading and cleanup.",
+    "bytes": 1124,
+    "sha256": "53257d50a2f3f0f9713c28d778621a9ff44bee000f0e51f53d321b072cfbb31e",
+    "licenseSha256": "5ea2e496771b0f77ab53f5fe649a9d5320ad5caad3559a7ec4fc7759577f4468",
+    "license": "MIT"
+  },
+  "terrain": {
+    "ko": "재현 가능한 섬과 지형 높이",
+    "en": "Seeded island with height queries",
+    "tags": "terrain island mountain ground 지형 산 섬 높이",
+    "three": true,
+    "origin": "IceCreamYou/THREE.Terrain/cea97f08bd2bd259966d831a24bf52395d345f01/src/generators.js",
+    "usage": "const land=terrain(THREE); scene.add(land.mesh)",
+    "limit": "Y up. heightAt takes local XZ and returns null outside the grid.",
+    "bytes": 3609,
+    "sha256": "65c2328834e277ccb96a54bed08d0c38d7f098482991b63566a8b9396c1390b8",
+    "licenseSha256": "8a15ff970a854e22d3a3d5b72147abc019774255f4271f0a5a690c603fc05130",
+    "license": "MIT"
+  },
+  "camera": {
+    "ko": "프레임 속도에 맞춘 궤도 카메라",
+    "en": "Frame-rate independent orbit zoom",
+    "tags": "camera follow orbit zoom 카메라 회전 추적 줌",
+    "three": true,
+    "origin": "swift502/Sketchbook/62f4b7986fd1ce1e4f91daba89ef032c20a6ce55/src/ts/core/CameraOperator.ts",
+    "usage": "const rig=camera(THREE,view); rig.update(target.position,dtSeconds)",
+    "limit": "Use an unparented camera. Supply seconds and rotate in degrees.",
+    "bytes": 1081,
+    "sha256": "ff8883449810feb3dec1112b780b68e8699779cf46b0d62c9775fe4e26dd6719",
+    "licenseSha256": "f9f0faf3551775a17e11b52d704130e28af652af54bab47b70b5a185693b005f",
+    "license": "MIT"
+  }
+}

@@ -1,4 +1,4 @@
-# Farshore v0.3 | connect an existing browser world
+# Farshore v0.4 | connect an existing browser world
 Base: https://farshore-worlds.jaduzzside.chatgpt.site
 No sign-up, payment or API key. Use only for a requested world integration.
 3D fast path: For cooperating Three.js worlds with matching Y-up coordinates, z=0 boundary, shared units and public CORS /farshore.json, use farshore_connect_3d if configured. Dry-run first unless installation was requested. Otherwise import connect3D from the reviewed local bridge.mjs. See README.md for the loop. Only use approved public HTTPS destinations. Never export a whole scene or publish automatically. Use a labeled link and test both directions. Skip the directory and image steps for a known compatible pair.
@@ -10,3 +10,5 @@ Fallback for other worlds:
 4. Test far, near, click, back, mobile and missing image. With authorization to publish, deploy to the user's existing host and verify both public URLs. POST https://farshore-worlds.jaduzzside.chatgpt.site/api/worlds as application/json from CLI: {"name":"World name","url":"https://example.org/","preview":"https://example.org/farshore.webp"}. 2–48 letters, numbers, spaces, dots, hyphens, apostrophes or underscores. No query strings. Omit preview when unavailable. 201 created, 409 exists, 400 invalid. Do not register test records. Share https://farshore-worlds.jaduzzside.chatgpt.site/?world=ID from response. A return link needs the other owner's cooperation. No identity, state transfer or continuous physics across domains.
 
 For standalone Three.js terrain or camera work, use farshore_library search or presets first. Plan before installing. Only install or archive on request. See LIBRARY.md for integration.
+
+For reusable JavaScript problems use farshore_library with action search and a short query, then inspect matching IDs. Use plan before a requested install. Do not send project code to a search service. See SOLVE.md.

@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farshore · Solve</title>
+<style>
+*{box-sizing:border-box}body{background:#101c24;color:#ecf4ef;font:15px/1.55 system-ui;margin:0 auto;padding:0 5vw 54px;max-width:1360px}
+header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #31424b}a{color:#91dac8;text-decoration:none}a:hover{text-decoration:underline}strong{letter-spacing:2px}strong:before{content:'◩';color:#ff926b;margin-right:10px}
+h1{font-size:clamp(29px,4vw,52px);letter-spacing:-.045em;line-height:1.13;margin:34px 0 10px}p,small{color:#b4c7ce}button,input,.btn{font:inherit;color:inherit;border-radius:9px;border:1px solid #41555e;background:#192932;padding:10px 15px;cursor:pointer}button:hover,.btn:hover{border-color:#9ef7d8;text-decoration:none}input{font-size:17px;width:100%;padding:16px 20px;cursor:text;background:#0b151d;margin-bottom:14px}
+main{display:grid;grid-template-columns:minmax(240px,34%) 1fr;gap:22px;margin:14px 0}
+#items{display:flex;flex-direction:column;gap:6px}#items button{text-align:left;width:100%;border:1px solid transparent;background:transparent;padding:10px 14px}#items button[aria-pressed=true]{background:#233b41;border-color:#4b817d}#items button:hover{background:#213540}
+code,#items span{font:14px ui-monospace,monospace;color:#95e6c7}#items span{display:block;font-size:12px;margin-bottom:3px}
+article{background:#182933;border:1px solid #344650;border-radius:16px;padding:clamp(16px,3vw,34px);min-width:0}h2{font-size:clamp(20px,2.6vw,30px);letter-spacing:-.03em;margin:14px 0}pre{background:#0b161e;padding:18px;border-radius:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:#cdf2e0}#run{background:#ffab80;color:#15222b;border:0;font-weight:650}#output{display:block;color:#ffca9e;margin-top:14px}section{margin:24px 0;padding-top:14px;border-top:1px solid #344650}#sum{overflow-wrap:anywhere;font-size:12px}#tag{color:#bdd1d7}#none{padding:10px}nav{gap:16px}footer{font-size:13px;color:#b4c7ce}#items button:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #ffab80}
+@media(max-width:730px){main{grid-template-columns:1fr;gap:12px}#items{flex-direction:row;overflow-x:auto}#items button{min-width:max-content}nav{font-size:13px}header{padding:14px 0}h1{margin-top:20px}article .row{gap:7px}button,.btn{padding:9px 11px}}
+</style>
+<header><strong>FARSHORE</strong><nav><a href="../library/" id="island"></a><a id="give" href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md"></a><button id="language"></button></nav></header>
+<h1 id="title"></h1><p id="intro"></p>
+<input type="search" id="q" aria-label="Search / 검색" autocomplete="off">
+<div class="row"><small id="count" aria-live="polite"></small><a href="catalog.json">JSON ↗</a></div>
+<main><div id="items"></div>
+<article><div class="row"><code id="key"></code><small id="tag"></small></div><h2 id="name"></h2><p id="limit"></p>
+<pre id="usage"></pre>
+<div class="row"><button id="run"></button><button id="copy"></button></div><output id="output" aria-live="polite"></output>
+<section><b id="install"></b><pre id="cmd"></pre><small id="hint"></small></section>
+<nav><a id="source"></a><a id="license"></a><a id="tests"></a></nav><p id="sum"></p>
+</article></main>
+<footer><a href="https://github.com/jaduzzside-glitch/farshore-bridge" >GitHub ↗</a>　·　<a href="https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml" id="suggest"></a>　·　<a href="https://github.com/jaduzzside-glitch/farshore-bridge/actions/workflows/check.yml">CI ↗</a></footer>
+<script type="module" src="./app.mjs"></script></html>

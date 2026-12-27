@@ -2,7 +2,7 @@
 
 ## Local tools
 
-The bundled MCP server uses standard input and output. It makes no network requests. A dry run returns an integration example. With an explicitly configured project directory, farshore_check_3d reads public/farshore.json and returns a summary or a diagnostic. With install set to true, farshore_connect_3d creates a new farshore directory and writes an adapter, bridge and license. Remove that directory and its imports to uninstall. Your agent application may handle inputs and results under its own settings.
+The bundled MCP server uses standard input and output. It makes no network requests. A dry run returns an integration example. With an explicitly configured project directory, farshore_check_3d reads public/farshore.json and returns a summary or a diagnostic. With install set to true, farshore_connect_3d creates a new farshore directory and writes an adapter, bridge and license. Remove that directory and its imports to uninstall. The library installer reads its local catalog and checks existing module files and the Three.js version when required. It writes selected modules and notices only on install. Undo archives matching folders under the project. Your agent application may handle inputs and results under its own settings.
 
 ## Browser integration
 

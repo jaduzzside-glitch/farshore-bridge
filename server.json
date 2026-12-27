@@ -1,15 +1,22 @@
 {
-  "$schema":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name":"io.github.jaduzzside-glitch/farshore-bridge",
-  "title":"Farshore Bridge",
-  "description":"Connect Three.js worlds with 3D boundary previews and validate local geometry files.",
-  "version":"0.3.1",
-  "repository":{"url":"https://github.com/jaduzzside-glitch/farshore-bridge","source":"github"},
-  "websiteUrl":"https://jaduzzside-glitch.github.io/farshore-bridge/",
-  "packages":[{
-    "registryType":"mcpb",
-    "identifier":"https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb",
-    "fileSha256":"1320d938104da20e53a5e8df291d6272a74aeb5ba2f6aac399e4133580eae1a5",
-    "transport":{"type":"stdio"}
-  }]
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jaduzzside-glitch/farshore-bridge",
+  "title": "Farshore",
+  "description": "Search and install tested JavaScript modules offline and connect Three.js worlds.",
+  "version": "0.4.0",
+  "repository": {
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
+    "source": "github"
+  },
+  "websiteUrl": "https://jaduzzside-glitch.github.io/farshore-bridge/solve/",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.4.0/farshore.mcpb",
+      "fileSha256": "ea4cdb9b0dfacc45b9012da2a3a59ed7f4ca22aaf2535147d3d018175427d624",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
 }

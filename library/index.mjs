@@ -4,22 +4,21 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-const catalog={
- terrain:{tags:'terrain island mountain 지형 산 섬 높이',origin:'IceCreamYou/THREE.Terrain/cea97f08bd2bd259966d831a24bf52395d345f01/src/generators.js',usage:'const land=terrain(THREE); scene.add(land.mesh); // land.heightAt(x,z), land.dispose()'},
- camera:{tags:'camera follow orbit 카메라 회전 추적',origin:'swift502/Sketchbook/62f4b7986fd1ce1e4f91daba89ef032c20a6ce55/src/ts/core/CameraOperator.ts',usage:'const rig=camera(THREE,view); // per frame: rig.update(target.position,dtSeconds)'}
-}
+import {find} from './find.mjs'
+const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 const ids=Object.keys(catalog)
-export const tool={name:'farshore_library',description:'Find or plan local Three.js modules. Install or undo only on request. No network.',
+export const tool={name:'farshore_library',description:'Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use search then inspect or plan. Local only. Install or undo on request.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
- action:{type:'string',enum:['search','presets','plan','install','undo']},query:{type:'string'},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
+ action:{type:'string',enum:['search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const source=name=>readFile(new URL(name,import.meta.url))
 async function bundle(id){
  const meta=catalog[id], [code,license,own]=await Promise.all([source(id+'.mjs'),source(id+'.LICENSE'),source('../LICENSE.txt')])
- const url='https://github.com/'+meta.origin.replace(/\/([a-f0-9]{40})\//,'/blob/$1/')
- const files={[id+'.mjs']:code,'LICENSE.txt':license,'Farshore.LICENSE':own}
- const receipt={id,url,license:'MIT',three:verified,sha256:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,hash(v)]))}
+ if(hash(code)!==meta.sha256||hash(license)!==meta.licenseSha256)throw Error('Catalog integrity mismatch: '+id)
+ const url=meta.origin?'https://github.com/'+meta.origin.replace(/\/([a-f0-9]{40})\//,'/blob/$1/'):'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/library/'+id+'.mjs'
+ const files={[id+'.mjs']:code,'LICENSE.txt':license,...(meta.origin?{'Farshore.LICENSE':own}:{})}
+ const receipt={id,url,license:'MIT',three:meta.three?verified:null,sha256:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,hash(v)]))}
  files['source.json']=Buffer.from(JSON.stringify(receipt,null,2))
  return files
 }
@@ -38,30 +37,35 @@ async function status(dir,files){
  }
 }
 export async function library(root,args={}){
- const {action='search',query='',modules}=args
- if(typeof query!=='string'||!['search','presets','plan','install','undo'].includes(action)||
-    Object.keys(args).some(k=>!['action','query','modules'].includes(k)))throw Error('Invalid request')
+ const {action='search',query='',modules,offset=0}=args
+ if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['search','inspect','presets','plan','install','undo'].includes(action)||
+    Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
  if(action==='presets'){
    const list=validate(JSON.parse(await source('../docs/library/presets.json')))
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
    return {total:matches.length,presets:matches.slice(0,5)}
  }
  if(action==='search'){
-   const terms=query.toLowerCase().trim().split(/\s+/)
-   return {three:verified,license:'MIT',matches:ids.filter(id=>terms.some(q=>catalog[id].tags.includes(q))).map(id=>({id,tags:catalog[id].tags}))}
+   const hits=find(catalog,query,offset)
+   return {matches:hits.slice(0,4).map(id=>({id,task:/[가-힣]/.test(query)?catalog[id].ko:catalog[id].en,requires:catalog[id].three?'three':'JS'})),...(hits.length>4?{next:offset+4}:{})}
  }
- if(!Array.isArray(modules)||!modules.length||modules.some(id=>!ids.includes(id)))throw Error('Choose terrain or camera')
+ if(!Array.isArray(modules)||!modules.length||modules.some(id=>!ids.includes(id)))throw Error('Choose module IDs from search')
+ if(action==='inspect')return {items:[...new Set(modules)].map(id=>{
+   const {usage,limit,bytes,license,three}=catalog[id]
+   return {id,usage,limit,bytes,license,...(three?{verified}:{})}
+ })}
  if(!root)throw Error('Configure FARSHORE_PROJECT or run the CLI in your game folder')
  root=await realpath(root)
  let three=null
- try{const pkg=JSON.parse(await readFile(join(root,'node_modules/three/package.json'),'utf8'));if(pkg.name==='three')three=pkg.version}catch{ /* Unknown version must not pass. */ }
+ const needsThree=modules.some(id=>catalog[id].three)
+ if(needsThree)try{const pkg=JSON.parse(await readFile(join(root,'node_modules/three/package.json'),'utf8'));if(pkg.name==='three')three=pkg.version}catch{ /* Unknown version must not pass. */ }
  const tasks=[]
  for(const id of new Set(modules)){
    const files=await bundle(id),dir=join(root,'farshore-'+id)
    tasks.push({id,dir,files,state:await status(dir,files)})
  }
  const states=()=>Object.fromEntries(tasks.map(t=>[t.id,t.state]))
- if(action!=='undo'&&!verified.includes(three))return {ok:false,code:'ENGINE',three,verified,state:states()}
+ if(action!=='undo'&&needsThree&&!verified.includes(three))return {ok:false,code:'ENGINE',three,verified,state:states()}
  if(tasks.some(t=>t.state==='conflict'))return {ok:false,code:'LOCAL_CHANGES',state:states()}
  const changed=[]
  try{
@@ -95,8 +99,10 @@ async function preserve(t,root){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[1]).catch(()=>process.argv[1])).href){
  const [, ,action='search',...args]=process.argv
+ let offset=0
+ if(args[0]==='--offset'){args.shift();offset=Number(args.shift())}
  try{
-  const result=await library(process.cwd(),['search','presets'].includes(action)?{action,query:args.join(' ')}:{action,modules:args})
+  const result=await library(process.cwd(),['search','presets'].includes(action)?{action,offset,query:args.join(' ')}:{action,modules:args})
   console.log(JSON.stringify(result))
   if(result.ok===false)process.exitCode=1
  }catch(e){console.error(e.message);process.exitCode=1}

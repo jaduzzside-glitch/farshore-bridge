@@ -1,0 +1,24 @@
+name: Suggest a reusable solution
+description: Share a repeatable development problem or propose a module. Public issues only.
+title: "[Solution] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you keep rebuilding?
+      description: Include the smallest public input and expected output. Do not submit credentials or private files.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime and versions
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How should we test the fix?
+      description: Include failure cases. For reused code add upstream URL, version and license.
+    validations:
+      required: true

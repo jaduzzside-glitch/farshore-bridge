@@ -1,6 +1,10 @@
-# Farshore Bridge · Three.js world crossings
+# Farshore · Reusable JavaScript and Three.js solutions
 
-[Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library preview](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
+[Search & run · 해결책 찾기](https://jaduzzside-glitch.github.io/farshore-bridge/solve/) · [CLI and agent guide](SOLVE.md) · [Catalog JSON](https://jaduzzside-glitch.github.io/farshore-bridge/solve/catalog.json)
+
+Use a small tested module without sending your project to a service. Start with concurrent requests, stale search responses, bounded caches, world streaming, terrain or cameras. The offline CLI selects just the requested modules, checks for conflicts and includes source receipts.
+
+[Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
 [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb) · [Data handling and support](DATA.md)
