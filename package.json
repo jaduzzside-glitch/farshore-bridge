@@ -1,0 +1,43 @@
+{
+  "name": "farshore-web-bridge",
+  "type": "module",
+  "version": "0.3.0",
+  "bin": {
+    "farshore-mcp": "mcp.mjs",
+    "farshore-check": "check.mjs"
+  },
+  "license": "MIT",
+  "exports": "./bridge.mjs",
+  "description": "3D boundary geometry and explicit crossings for browser worlds",
+  "keywords": [
+    "threejs",
+    "webgl",
+    "worlds",
+    "ai-agents"
+  ],
+  "homepage": "https://farshore-worlds.jaduzzside.chatgpt.site",
+  "files": [
+    "bridge.mjs",
+    "mcp.mjs",
+    "check.mjs",
+    "AGENTS.md",
+    "SKILL.md",
+    "llms.txt",
+    "README.md",
+    "LICENSE.txt"
+  ],
+  "scripts": {
+    "test": "node examples/worlds/mcp-test.mjs",
+    "test:worlds": "node examples/worlds/test.mjs",
+    "demo": "node examples/worlds/server.mjs",
+    "build:demo": "node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2",
+    "three": "0.180.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaduzzside-glitch/farshore-bridge.git"
+  }
+}

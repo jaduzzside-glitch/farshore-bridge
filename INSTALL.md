@@ -1,0 +1,28 @@
+# Install Farshore for coding agents
+
+## Install from GitHub
+Review the package first, then choose a single client.
+
+- Codex CLI — `codex plugin marketplace add jaduzzside-glitch/farshore-bridge` then `codex plugin add farshore@farshore-tools`
+- Claude Code — `/plugin marketplace add jaduzzside-glitch/farshore-bridge` then `/plugin install farshore@farshore-tools`
+- Gemini CLI — `gemini extensions install https://github.com/jaduzzside-glitch/farshore-bridge`
+- Antigravity — [download and extract the plugin](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest/download/Farshore-Plugins-0.3.0.zip) and use the portable package or local MCP setup below.
+
+## Local installation
+From the root of a trusted checkout, choose one integration. Node 22.13+ must be on PATH. No API keys or dependency installation required for the tools.
+
+| Client | Local install |
+| --- | --- |
+| Codex | `codex plugin marketplace add "$PWD"` then `codex plugin add farshore@farshore-tools` |
+| Claude Code | `/plugin marketplace add ./` then `/plugin install farshore@farshore-tools` |
+| Gemini CLI | `gemini extensions install "$PWD"` |
+| Antigravity | Import the folder as an Agent Plugins package. If your version lacks portable plugin support, add the local MCP server below. |
+
+## Minimal MCP configuration
+Merge into the client's MCP settings. Replace both example paths. The project path is optional. Without a project, adapter generation is a dry run and the file check returns ROOT. To enable project integration in a plugin, start the client with FARSHORE_PROJECT set to the absolute game directory. Restart the server after changing it. Do not configure both methods.
+
+```json
+{"mcpServers":{"farshore":{"command":"node","args":["/absolute/path/to/mcp.mjs","/absolute/game"]}}}
+```
+
+Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. Do not write files.” No network is used. For a project with public/farshore.json, run farshore_check_3d. Installation requires explicit install=true and a new farshore/ directory. Remove the plugin or MCP setting to disconnect. The adapter in a game remains yours.

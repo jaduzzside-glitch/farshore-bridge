@@ -1,0 +1,40 @@
+import {spawnSync} from 'node:child_process'
+import {mkdirSync,writeFileSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {strict as assert} from 'node:assert'
+const dir=mkdtempSync(join(tmpdir(),'farshore-'))
+try{
+ const call=(install,url='https://example.org/')=>['tools/call',{name:'farshore_connect_3d',arguments:{url,install}}]
+ function run(...requests){
+   const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
+   const result=spawnSync(process.execPath,['mcp.mjs',dir],{input,encoding:'utf8'})
+   assert.equal(result.status,0,result.stderr)
+   return result.stdout.trim().split('\n').map(x=>JSON.parse(x).result)
+ }
+ const [init,list,dry,bad]=run(['initialize'],['tools/list'],call(false),call(true,'javascript:alert(1)'))
+ assert(init.capabilities.tools&&list.tools.length===2&&bad.isError)
+ assert.match(dry.content[0].text,/Dry run/)
+ assert.deepEqual(readdirSync(dir),[])
+ const check=()=>run(['tools/call',{name:'farshore_check_3d',arguments:{}}])[0].structuredContent
+ assert.equal(check().code,'FILE')
+ mkdirSync(join(dir,'public'))
+ const write=data=>writeFileSync(join(dir,'public','farshore.json'),data)
+ for(const [value,code] of [['x'.repeat(32769),'LIMIT'],['<html>','JSON'],['{}','VERSION'],['{"v":1,"rows":[]}','COUNT'],['{"v":1,"rows":[[1]]}','ROW']]){
+   write(value)
+   assert.equal(check().code,code)
+ }
+ const json=JSON.stringify({v:1,rows:Array(100).fill([0,0,0,0,1,1,1,123456])})
+ write(json)
+ const report=check()
+ assert.equal(report.count,100)
+ assert.equal(report.bytes,json.length)
+ assert(!('rows' in report))
+ console.log('Local check: input bytes',json.length,'report bytes',JSON.stringify(report).length)
+ const [ok,duplicate]=run(call(true),call(true))
+ assert(duplicate.isError&&!ok.isError)
+ assert.deepEqual(readFileSync(join(dir,'farshore/bridge.mjs')),readFileSync('bridge.mjs'))
+ const {connect}=await import(join(dir,'farshore/connect.mjs'))
+ assert.equal(typeof connect,'function')
+ console.log('PASS MCP: dry run, unsafe URL, install, no overwrite. Install response bytes:',Buffer.byteLength(ok.content[0].text))
+}finally{rmSync(dir,{recursive:true,force:true})}

@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farshore · 3D</title>
+<style>
+body{margin:0;font:16px system-ui;color:white;background:#173338;touch-action:none}
+canvas{display:block}header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#102828e8;padding:14px 22px;border-radius:20px;white-space:nowrap;text-align:center}
+header{top:18px}footer{bottom:20px}small{display:block;color:#b5e5dc;margin-top:6px}
+button,a{border:0;color:#143136;background:#ffe3ae;padding:12px;border-radius:10px;font:bold 16px system-ui;text-decoration:none;user-select:none}
+a{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:480px){footer{padding:12px 6px;bottom:16px}button{padding:12px 9px}small{font-size:12px}}
+</style>
+<header><b></b><small id="status"></small></header>
+<a hidden rel="noreferrer"></a>
+<footer><button>←</button> <button>↑</button> <button>↓</button> <button>→</button> <button>↶</button> <button>↷</button>
+<small>↑ 길게 눌러 이동 · ↶ ↷ 회전 · Enter 건너기</small></footer>
+<script type="module">
+import * as T from '../three.module.js'
+import {relief,connect3D,capture} from '../bridge.mjs'
+const {side,data,neighbor}=await (await fetch('./local.json')).json()
+const name=s=>s>0?'비취 숲':'노을 협곡'
+document.querySelector('b').textContent=name(side)+'   /   FARSHORE'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.1,130)
+const renderer=new T.WebGLRenderer({antialias:true})
+document.body.append(renderer.domElement)
+onresize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+onresize()
+scene.background=new T.Color(0xffdfa9)
+scene.fog=new T.FogExp2(0xffdfa9,.035)
+const sun=new T.DirectionalLight(0xffe3bc,2.3)
+sun.position.set(-6,9,3)
+scene.add(relief(T,data),sun,new T.HemisphereLight(0xfffbec,0xe6b58a,1.8))
+const p=camera.position
+p.set(0,1.7,side*28)
+camera.rotation.y=side>0?0:Math.PI
+const exit=document.querySelector('a'),status=document.querySelector('#status'),keys=new Set()
+const edge=connect3D(T,scene,camera,exit,{side,url:new URL(neighbor,location.href),path:'./farshore.json',range:24})
+exit.textContent=name(-side)+' 건너기 →'
+onkeydown=e=>{
+ if(e.code==='Enter'&&!exit.hidden&&!e.repeat)exit.click()
+ keys.add(e.code)
+}
+onkeyup=e=>keys.delete(e.code)
+onblur=()=>keys.clear()
+document.querySelectorAll('button').forEach((button,i)=>{
+ const key=['KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'][i]
+ button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);keys.add(key)}
+ button.onlostpointercapture=()=>keys.delete(key)
+})
+const axis=(a,b)=>Number(keys.has('Key'+a))-Number(keys.has('Key'+b))
+let last=performance.now()
+renderer.setAnimationLoop(now=>{
+ const dt=Math.min(.1,(now-last)/1000); last=now
+ camera.rotation.y=(camera.rotation.y+axis('Q','E')*dt*2)%(2*Math.PI)
+ camera.translateZ(axis('S','W')*dt*10)
+ camera.translateX(axis('D','A')*dt*6)
+ p.x=T.MathUtils.clamp(p.x,-3.6,3.6)
+ p.z=side*T.MathUtils.clamp(side*p.z,.05,40)
+ const d=Math.abs(p.z)
+ const state=edge.update()
+ const info=state==='failed'?'미리보기 없음 · 이동 가능':name(-side)+' · '+d.toFixed(1)+' m'
+ if(status.textContent!==info)status.textContent=info
+ document.body.dataset.state=state
+ if(edge.issue) document.body.dataset.issue=edge.issue.code
+ renderer.render(scene,camera)
+})
+window.snapshot=()=>{renderer.render(scene,camera);return capture(renderer.domElement,320)}
+</script></html>

@@ -1,0 +1,7 @@
+---
+name: farshore
+description: Connect independent Three.js worlds with 3D boundary geometry, camera handoff and explicit crossing. Fall back to an image or link. Use when asked to bridge or list a web world.
+---
+For compatible scenes prefer farshore_connect_3d if available. Read the bundled AGENTS.md and follow its workflow within the user's project permissions. Run no external scripts without inspection. No credentials required.
+
+For a prepared boundary call farshore_check_3d with {}. Use the returned code and zero-based row index to repair only the relevant input. No MCP client is needed for node check.mjs public/farshore.json. Check edge.issue in the running scene, then verify an explicit crossing and the return trip. Never register samples or upload diagnostics automatically.

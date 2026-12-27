@@ -1,0 +1,25 @@
+name: Share a world connection
+description: Voluntarily list one public, directed link. Close the issue to withdraw it.
+title: "[World] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: Public HTTPS URL you manage. No query strings, personal data or credentials.
+    validations:
+      required: true
+  - type: input
+    id: destination
+    attributes:
+      label: Destination URL
+      description: Public HTTPS destination. For a return link the other maintainer can file a separate report.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Publication
+      options:
+        - label: I manage the source and agree to public listing and connection analysis.
+          required: true

@@ -1,0 +1,53 @@
+# Farshore Bridge · Three.js world crossings
+
+[Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
+
+Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
+
+![Crossing from Pine Forest into Sunset Canyon](crossing.png)
+
+## Run two independent worlds
+Use Node 22.13+ in a checkout. Run `npm ci` and `npm run demo`. Open http://127.0.0.1:4381 and hold W. Press Enter at the border. Turn with Q or E to return. Each port serves its own scene. The preview fetches one bounded JSON file from the other host. Crossing loads a new page.
+
+## Pick your integration
+- **Three.js** · Copy bridge.mjs and LICENSE.txt. [Connect a scene](#connect-two-threejs-scenes).
+- **Coding agents** · [Read the integration guide](AGENTS.md) or run [local MCP](#optional-local-mcp). Run `npm test` to test the adapter generator.
+- **Browser test** · Run `npx playwright install chromium` then `npm run test:worlds`.
+- **Community** · [Browse worlds](https://farshore-worlds.jaduzzside.chatgpt.site) or open an issue using “Share a world connection”. One report describes one direction. The public URL pair may be analyzed for connectivity. Closing removes it from active reports. The issue itself stays public. Never submit secrets or player information.
+
+The SDK sends no analytics. Normal requests to the destination expose ordinary web request metadata to its host. Validate destinations before adding them. 3D geometry is a simplified preview and does not carry physics or account state.
+
+## Image fallback
+Copy bridge.mjs into your project. Position a sized portal element and update the distance on each frame.
+
+```js
+import { bridge } from './bridge.mjs'
+const portal = bridge({host:document.querySelector('#exit'),url:'https://farshore-worlds.jaduzzside.chatgpt.site/?demo=1',preview:'https://farshore-worlds.jaduzzside.chatgpt.site/1.png'})
+portal.update(5) // replace with distance to exit each frame
+```
+
+The destination loads only after a click. Previews are flat images. See LICENSE.txt for the MIT terms.
+
+## Connect two Three.js scenes
+For a Y-up corridor with matching world units, seam z=0, x within ±4, unparented cameras and a dedicated exit anchor. Each host supplies its own game. Use side 1 on positive Z and -1 on negative Z. Clamp player motion to its side. If a controller owns the camera, sync it to the restored pose. Reserve #fs for x and yaw. Navigation loads another document. Speed, physics and identity do not cross.
+
+```js
+import {connect3D} from './bridge.mjs'
+const edge=connect3D(THREE,scene,camera,exitAnchor,{side:1,url:'https://neighbor.example/'})
+// In the existing frame loop after movement
+edge.update()
+// Once offline on explicitly selected public meshes with single color materials
+const json=edge.publish(publicMeshes)
+// On teardown
+edge.dispose()
+```
+
+Serve the exported JSON as /farshore.json with anonymous CORS for your neighbor. Only positions, sizes and colors of selected axis-aligned bounding boxes are exported. Review before publishing. Limit 256 rows and 32 KiB. Use an approved destination. Loading errors keep the link usable. The SDK permits HTTP only between local 127.0.0.1 pages.
+
+## Optional local MCP
+After inspecting the bundle configure a stdio client with command `node` and args `["/absolute/path/mcp.mjs","/absolute/path/to/game"]`. Omit the project path for read-only mode. Call `farshore_connect_3d` with `{"url":"https://neighbor.example/"}` for a dry run. Add `"install":true` only for an authorized installation. Creates a new farshore/ directory with an adapter, SDK and license. Never edits game files. The game owner supplies a labeled anchor, integration and hosting.
+
+## Check before shipping
+Run `node check.mjs public/farshore.json` from the project with the correct path to this script. Pass several files to rank repeated failures by count. Exit status 1 means at least one failed. firstInput starts at 1 and rowIndex starts at 0. Only a compact report goes to stdout. No data leaves this process.
+
+The MCP equivalent for one project is `farshore_check_3d` with arguments `{}`. It checks the configured root's public/farshore.json. The check covers syntax, sizes and row constraints. Verify axes, placement, permissions and CORS separately. After edge.update() returns failed, inspect edge.issue.code and edge.issue.fix. FETCH includes transport errors and CORS blocking. HTTP includes the response status when exposed by the browser. The link remains independent of preview loading.
