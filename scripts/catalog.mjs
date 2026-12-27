@@ -30,6 +30,7 @@ for(const [id,r] of Object.entries(data)){
  const test=read(r.three?'examples/library-test.mjs':'library/tests/'+id+'.test.mjs','utf8')
  const proof=r.three?{repositoryTest:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/examples/library-test.mjs'}:
    {test:test.replace("from '../"+id+".mjs'","from './"+id+".mjs'"),run:'node --test '+id+'.test.mjs'}
- emit('docs/solve/'+id+'.json',JSON.stringify({id,usage:r.usage,limit:r.limit,requires:r.three?'Three.js 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0':'JavaScript ES modules',source:base+id+'.mjs',sha256:r.sha256,license:base+id+'.LICENSE',notice:base+'LICENSE.txt',...proof})+'\n')
+ emit('docs/solve/'+id+'.json',JSON.stringify({id,...(id==='city'?{blender:base+'farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md',starter:base+'city.zip',demo:new URL('../city/',base).href,runStarter:'Inside farshore-city run python3 -m http.server 8000 --bind 127.0.0.1'}:{}),usage:r.usage,limit:r.limit,requires:r.three?'Three.js 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0':'JavaScript ES modules',source:base+id+'.mjs',sha256:r.sha256,license:base+id+'.LICENSE',notice:base+'LICENSE.txt',...proof})+'\n')
 }
 emit('docs/solve/index.json',JSON.stringify({v:1,base,detail:'{id}.json',tasks:'tasks.json',modules:Object.entries(data).map(([id,r])=>[id,r.en,r.ko])})+'\n')
+await import('./discover.mjs')

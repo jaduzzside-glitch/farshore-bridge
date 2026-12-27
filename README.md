@@ -1,4 +1,22 @@
-# Farshore · Reusable JavaScript and Three.js solutions
+# Farshore · Blender to Three.js open world starter + offline MCP
+
+Generate 36 editable buildings and roads in Blender. Walk the district in Three.js with touch controls and building collisions. Reuse the same grid for different scenes. The Blender extension is GPL-3.0-or-later. Web modules are MIT.
+
+[Blender extension](https://jaduzzside-glitch.github.io/farshore-bridge/solve/farshore-blender.zip) · [Generate a district with one command](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md) · [Blender → Three.js · Walkable 3D city starter](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.html) · [Play](https://jaduzzside-glitch.github.io/farshore-bridge/city/) · [Offline starter ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.zip)
+
+[Search modules · 검색과 다운로드](https://jaduzzside-glitch.github.io/farshore-bridge/) · [Pathfinding](https://jaduzzside-glitch.github.io/farshore-bridge/solve/path.html) · [Debounce](https://jaduzzside-glitch.github.io/farshore-bridge/solve/debounce.html) · [Cache expiry](https://jaduzzside-glitch.github.io/farshore-bridge/solve/ttl.html) · [Asset streaming](https://jaduzzside-glitch.github.io/farshore-bridge/solve/stream.html)
+
+Download one ZIP with source and notices. Each of the nine plain JavaScript modules includes a standalone test. Or install the release package and import one module.
+
+```sh
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.5.0/farshore-web-bridge-0.5.0.tgz
+npx --no-install farshore-library pick "shortest path"
+```
+
+```js
+import {path} from 'farshore-web-bridge/path'
+console.log(path(['...','.#.','...'],[0,0],[2,2]))
+```
 
 [Search & run · 해결책 찾기](https://jaduzzside-glitch.github.io/farshore-bridge/solve/) · [CLI and agent guide](SOLVE.md) · [Small agent index](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json)
 
@@ -6,8 +24,8 @@ Use a small tested module without sending your project to a service. Start with 
 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
-[Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb) · [Data handling and support](DATA.md)
+[Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.5.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.

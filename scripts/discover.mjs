@@ -1,0 +1,62 @@
+import {readFileSync as read,writeFileSync as write} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import assert from 'node:assert/strict'
+const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
+const repo='https://github.com/jaduzzside-glitch/farshore-bridge'
+const rows=Object.entries(JSON.parse(read('docs/solve/catalog.json')))
+function emit(file,content){
+ if(process.argv.includes('--check'))assert(read('docs/'+file).equals(Buffer.from(content)),'Stale '+file)
+ else write('docs/'+file,content)
+}
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function page(path,title,description,body){
+ const root=path?'../':'./'
+ return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(title)} · Farshore</title><meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${base+path}"><link rel="alternate" type="application/json" href="${root}solve/${path?path.split('/')[1].replace('.html','.json'):'index.json'}">
+<link rel="stylesheet" href="${root}discover.css">
+<header><a class="brand" href="${root}">◢ Farshore</a><nav><a href="${root}pine/index.html">3D demo</a><a href="${root}library/">Island editor</a><a href="${repo}">GitHub ↗</a></nav></header>
+<main>${body}</main><footer><a href="${repo}/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="${root}solve/index.json">AI index</a><a href="${repo}/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
+<script type="module" src="${root}discover.mjs"></script></html>\n`
+}
+const cards=rows.map(([id,r])=>`<a class="card" id="${id}" href="solve/${id}.html"><small>${id}.mjs ↗</small><strong>${escape(r.en)}</strong><span lang="ko">${escape(r.ko)}</span><small>${r.three?'Three.js':'JavaScript'} · ${r.bytes} B</small></a>`).join('\n')
+emit('index.html',page('','Blender to Three.js open world starter & JavaScript modules','Search runnable JavaScript examples, download one MIT module or use the offline MCP toolkit. 중복 요청부터 3D 월드까지.',
+`<p class="label">OPEN SOURCE / WEB · MIT · ${rows.length} MODULES</p>
+<h1>Build a world. <em>Start here.</em></h1>
+<p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
+<form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
+<nav><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="solve/index.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
+<p id="results" aria-live="polite"></p><section>${cards}</section>
+<p>Missing a solution? <a href="${repo}/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p>`))
+const urls=[base,base+"city/"]
+for(const [id,r] of rows){
+ const file='solve/'+id+'.html'
+ urls.push(base+file)
+ const record=JSON.parse(read('docs/solve/'+id+'.json'))
+ const code="import {"+id+"} from './farshore-"+id+"/"+id+".mjs'\n"+r.usage
+ const run=record.run?'node --test farshore-'+id+'/'+id+'.test.mjs':record.repositoryTest
+ const files={[id+'.mjs']:read('library/'+id+'.mjs','utf8'),[id+'.LICENSE']:read('library/'+id+'.LICENSE','utf8'),'LICENSE.txt':read('LICENSE.txt','utf8'),
+ 'README.txt':[r.en,r.ko,record.requires,r.limit,'From the parent directory:',code,run,base+file].join('\n')}
+ if(record.test)files[id+'.test.mjs']=record.test
+ if(id==='city'){
+   files['index.html']=read('docs/city/index.html','utf8').replace('../three.module.js','./three.module.js').replace('../solve/city.mjs','./city.mjs').replace(/<a href=.*?<\/a>/g,'')
+   for(const f of ['three.core.js','three.module.js','THREE-LICENSE.txt'])files[f]=read('docs/'+f,'utf8')
+   for(const f of ['GLTFLoader.js','BufferGeometryUtils.js','view.mjs'])files[f]=read('docs/city/'+f,'utf8').replaceAll('../three.module.js','./three.module.js')
+   files['metro.glb']=read('docs/city/metro.glb').toString('base64')
+   files['README.txt']='Inside farshore-city run python3 -m http.server 8000 --bind 127.0.0.1 then open http://127.0.0.1:8000/\n'+files['README.txt']
+ }
+ const zip=execFileSync('python3',['-c',`import io,json,sys,zipfile,base64
+out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+ for name,data in json.load(sys.stdin).items():
+  z.writestr(zipfile.ZipInfo('farshore-${id}/'+name),base64.b64decode(data) if name.endswith('.glb') else data)
+sys.stdout.buffer.write(out.getvalue())`],{input:JSON.stringify(files),maxBuffer:8000000})
+ emit('solve/'+id+'.zip',zip)
+ emit(file,page(file,r.en+' · '+r.ko+' | JavaScript',r.ko+' · '+r.limit,
+ `<p class="label">${id}.mjs · MIT · ${r.bytes} B</p><h1>${escape(r.en)}</h1><p lang="ko">${escape(r.ko)}</p>
+ <nav><a class="primary" download href="${id}.zip">↓ ZIP · 다운로드</a><a href="${id==='city'?'../city/':'./#'+id}">Run example · 실행 →</a><button data-copy="${id}.json">Copy for AI</button></nav>
+ <h2>After extracting · 압축 해제 후</h2>${id==='city'?'<p><a href="farshore-blender.zip" download>Blender extension ↓ · GPL-3.0-or-later</a> · <a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md">Blender guide · 사용법</a></p><p>Inside farshore-city · 폴더 안에서 실행 후 http://127.0.0.1:8000/ 열기</p><pre>python3 -m http.server 8000 --bind 127.0.0.1</pre><h2>Existing Three.js scene</h2>':''}<pre>${escape(code)}</pre><p>${record.requires}</p><p>${escape(r.limit)}</p>
+ ${record.test?'<pre>'+run+'</pre>':'<a href="'+run+'">Three.js integration tests ↗</a>'}
+ <nav><a href="${id}.mjs">Source</a><a href="${id}.LICENSE">License</a><a href="${id}.json">JSON + proof</a><a href="../">All modules →</a></nav>`))
+}
+emit('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+u+'</loc></url>').join('')+'</urlset>\n')

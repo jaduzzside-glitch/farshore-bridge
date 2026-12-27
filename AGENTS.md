@@ -1,6 +1,9 @@
-# Farshore v0.4 | connect an existing browser world
+# Farshore v0.5 | connect an existing browser world
+[Blender extension](https://jaduzzside-glitch.github.io/farshore-bridge/solve/farshore-blender.zip) · [Generate a district with one command](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md) · [Blender → Three.js · Walkable 3D city starter](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.html) · [Play](https://jaduzzside-glitch.github.io/farshore-bridge/city/) · [Offline starter ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.zip)
+
+For JS reuse, call farshore_library with action pick and a short task to get one usage example, limits and proof. Without MCP, read https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json then only the matching record. Review before installing.
 Base: https://farshore-worlds.jaduzzside.chatgpt.site
-No sign-up, payment or API key. Use only for a requested world integration.
+No sign-up, payment or API key. Use the bridge for requested world integration.
 3D fast path: For cooperating Three.js worlds with matching Y-up coordinates, z=0 boundary, shared units and public CORS /farshore.json, use farshore_connect_3d if configured. Dry-run first unless installation was requested. Otherwise import connect3D from the reviewed local bridge.mjs. See README.md for the loop. Only use approved public HTTPS destinations. Never export a whole scene or publish automatically. Use a labeled link and test both directions. Skip the directory and image steps for a known compatible pair.
 Check public/farshore.json with farshore_check_3d({}) or node check.mjs before deployment. In the running scene inspect edge.issue once on failure. Keep the exit available.
 Fallback for other worlds:

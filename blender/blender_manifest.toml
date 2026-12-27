@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "farshore_district"
+version = "0.5.0"
+name = "Farshore District"
+tagline = "Generate editable districts and export a walkable Three.js scene"
+maintainer = "Farshore contributors"
+type = "add-on"
+website = "https://github.com/jaduzzside-glitch/farshore-bridge"
+tags = ["Add Mesh", "Import-Export"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+[permissions]
+files = "Save the generated district to a local GLB selected by the user"

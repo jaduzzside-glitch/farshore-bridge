@@ -5,6 +5,11 @@ const tasks=await (await fetch('tasks.json')).json()
 let ko=navigator.language.startsWith('ko'),selected='',generation=0
 const l=(a,b)=>ko?a:b
 const limits={
+ city:'144m 구역, 건물 충돌 위치 고정. Farshore 전용 GLB 16MB까지 지원합니다.',
+ path:'상하좌우 같은 비용으로 최대 400만 칸을 탐색합니다. #은 벽이고 길이 없으면 빈 배열을 반환합니다.',
+ ttl:'밀리초 단위입니다. 만료 항목은 조회하거나 prune()을 호출할 때 제거됩니다.',
+ debounce:'마지막 입력만 실행합니다. 화면을 닫을 때 cancel()을 호출하세요.',
+ stream:'필요한 키 전체를 전달하세요. attach와 release는 동기 함수여야 합니다.',
  pool:'실패하면 새 작업 배정을 멈춥니다. 이미 시작한 작업은 취소 신호를 처리해야 멈춥니다.',
  latest:'화면마다 따로 생성하세요. 최종 화면 갱신은 동기 함수여야 합니다.',
  coalesce:'사용자·권한·요청 조건별로 키를 구분하세요. 완료한 결과는 저장하지 않습니다.',
@@ -14,6 +19,13 @@ const limits={
  camera:'부모 객체가 없는 카메라를 사용하세요. 시간은 초, 회전은 도 단위입니다.'
 }
 const examples={
+ path:"console.log(path(['...','.#.','...'],[0,0],[2,2]))",
+ ttl:"let now=0\nconst c=ttl(()=>now)\nc.set('x',1,500)\nnow=500\nconsole.log(c.has('x')) // false",
+ debounce:"const run=debounce(console.log,150)\nrun('A'); run('B'); run.flush() // B",
+ stream:`const s=stream({load:async k=>k,attach:console.log,release:console.log})
+s.update(['A'])
+await Promise.resolve()
+s.dispose()`,
  coalesce:`const once = coalesce()
 let calls = 0
 const load = () => ++calls
@@ -35,6 +47,14 @@ console.log(enter.length, leave.length) // 5 5`
 }
 async function demo(id){
  const m=await import('./'+id+'.mjs')
+ if(id==='path')return JSON.stringify(m.path(['...','.#.','...'],[0,0],[2,2]))
+ if(id==='ttl'){let now=0;const c=m.ttl(()=>now);c.set('x',1,500);now=500;return '500ms → '+c.has('x')}
+ if(id==='debounce'){const run=m.debounce(x=>x,150);run('A');run('B');return 'A + B → '+run.flush()}
+ if(id==='stream'){
+   const log=[]
+   const s=m.stream({load:async k=>k,attach:k=>log.push('+'+k),release:k=>log.push('-'+k)})
+   s.update(['A']);await Promise.resolve();s.dispose();return log.join(' ')
+ }
  if(id==='coalesce'){
    const once=m.coalesce();let n=0
    await Promise.all([once('A',()=>++n),once('A',()=>++n)])
@@ -90,12 +110,13 @@ function render(){
  $('limit').textContent=ko?limits[id]||row.limit:row.limit
  $('usage').textContent="import {"+id+"} from './farshore-"+id+"/"+id+".mjs'\n\n"+(examples[id]||row.usage)
  $('output').textContent=''
- $('run').textContent=row.three?l('섬에서 체험 ↗','Open island ↗'):l('예제 실행 ▶','Run example ▶')
+ $('run').textContent=id==='city'?l('거리 걷기 ↗','Walk city ↗'):row.three?l('섬에서 체험 ↗','Open island ↗'):l('예제 실행 ▶','Run example ▶')
  $('run').hidden=!row.three&&!examples[id]
  $('copy').textContent=l('예제 복사','Copy example')
- $('install').textContent=l('프로젝트 루트에서 실행','From your project root')
- $('cmd').textContent='node "$KIT" plan '+id+'\nnode "$KIT" install '+id
- $('hint').textContent=l('GitHub 저장소를 내려받아 KIT에 library/index.mjs의 절대 경로를 지정하세요.','Download the GitHub repository and set KIT to the absolute path of library/index.mjs.')
+ $('zip').href=id+'.zip';$('zip').textContent=l('ZIP 다운로드','Download ZIP')
+ $('install').textContent=l('ZIP 압축 해제 후','After extracting the ZIP')
+ $('cmd').textContent=id==='city'?'cd farshore-city\npython3 -m http.server 8000 --bind 127.0.0.1':row.three?'Three.js · 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0':'node --test farshore-'+id+'/'+id+'.test.mjs'
+ $('hint').textContent=id==='city'?'http://127.0.0.1:8000/':l('예제는 압축을 푼 폴더의 상위 경로에서 실행하세요.','Run from the parent of the extracted folder.')
  $('source').textContent=l('소스 보기','Source');$('source').href=id+'.mjs'
  $('license').textContent='MIT';$('license').href=id+'.LICENSE'
  $('tests').textContent=l('테스트 보기','Tests');$('tests').href='https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/'+(row.three?'examples/library-test.mjs':'library/tests/'+id+'.test.mjs')
@@ -106,9 +127,11 @@ $('language').onclick=()=>{ko=!ko;render()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('usage').textContent);$('output').textContent=l('복사했습니다.','Copied.')}catch{$('output').textContent=l('예제를 직접 선택해 복사하세요.','Select and copy the snippet manually.')}}
 $('run').onclick=async()=>{
  const n=generation
+ if(selected==='city'){location.assign('../city/');return}
  if(data[selected].three){location.assign('../library/');return}
  try{const value=await demo(selected);if(n===generation)$('output').textContent=value}
  catch{if(n===generation)$('output').textContent=l('실행 실패','Run failed')}
 }
+$('q').value=new URLSearchParams(location.search).get('q')||''
 selected=location.hash.slice(1)
 render()

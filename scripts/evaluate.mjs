@@ -8,12 +8,13 @@ let bytes=0
 for(const [query,want] of queries){
  const result=await library(null,{query})
  bytes+=Buffer.byteLength(JSON.stringify(result))
- if(result.matches[0]?.id!==want)misses.push({query,want,first:result.matches[0]?.id})
+ if(result.matches[0]?.id!==want||(await library(null,{action:'pick',query})).id!==want)misses.push({query,want,first:result.matches[0]?.id})
 }
 const rate=(queries.length-misses.length)/queries.length
 console.log({fixtureCount:queries.length,top1:rate,meanResponseBytes:Math.round(bytes/queries.length),misses})
 assert(rate>=.9)
-for(const q of ['compile SQL migrations','비밀번호 재설정','zzzzzz'])assert.equal((await library(null,{query:q})).matches.length,0)
+assert(!misses.some(m=>m.want==="city"))
+for(const q of ['compile SQL migrations','비밀번호 재설정','zzzzzz','build a to do app','make a 3d logo','게임 만들어줘'])assert.equal((await library(null,{query:q})).matches.length,0)
 assert.equal(new Set(tasks.map(t=>t.id)).size,tasks.length)
 for(const t of tasks){
  assert(/^[a-z]{2,20}$/.test(t.id)&&t.accept.length>=2)

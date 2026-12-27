@@ -53,3 +53,11 @@ try{
  assert.equal((await run('install','terrain')).code,'LOCAL_CHANGES')
  console.log(T.REVISION,'PASS: MCP plan, compatibility, install, height/raycast ×100, 30/60/120 fps, local changes, archive, symlink')
 }finally{rmSync(root,{recursive:true,force:true})}
+const {city}=await import('../library/city.mjs')
+const district=city(T),copy=city(T)
+assert(district.walkable(0,0))
+assert(!district.walkable(8,8))
+assert(!district.walkable(72,0))
+assert.deepEqual(district.group.children[0].instanceMatrix.array,copy.group.children[0].instanceMatrix.array)
+district.dispose();copy.dispose()
+console.log('City seed, collision and disposal passed')

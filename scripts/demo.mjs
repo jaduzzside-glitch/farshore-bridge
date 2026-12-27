@@ -20,7 +20,6 @@ for(const side of [1,-1]){
 await copyFile('bridge.mjs',out+'/bridge.mjs')
 await copyFile('LICENSE.txt',out+'/LICENSE.txt')
 await writeFile(out+'/.nojekyll','')
-await writeFile(out+'/index.html','<!doctype html><meta charset="utf-8"><title>Farshore · 3D</title><meta http-equiv="refresh" content="0;url=./pine/index.html"><a href="./pine/index.html">Enter Farshore</a>')
 await mkdir(out+'/library',{recursive:true})
 for(const f of ['terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE']){
  await copyFile('library/'+f,out+'/library/'+f)

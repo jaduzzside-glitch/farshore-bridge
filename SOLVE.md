@@ -2,7 +2,11 @@
 
 [Search and run examples](https://jaduzzside-glitch.github.io/farshore-bridge/solve/) · [Machine-readable index](https://jaduzzside-glitch.github.io/farshore-bridge/solve/catalog.json) · [Propose a solution](https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml)
 
-Use Node 22.13 or later for the installer and local MCP tools. The five plain JS modules are standalone ES modules. No remote code execution, API keys, model calls or telemetry. The terrain and camera modules additionally use your existing Three.js installation. See [the compatibility notes](LIBRARY.md).
+Use Node 22.13 or later for the installer and local MCP tools. The nine plain JS modules are standalone ES modules. No remote code execution, API keys, model calls or telemetry. The terrain and camera modules additionally use your existing Three.js installation. See [the compatibility notes](LIBRARY.md).
+
+## Single result
+
+Run `node library/index.mjs pick "cache expiration"` from this checkout or call `farshore_library` with `{"action":"pick","query":"cache expiration"}`. The import assumes the release package is installed. For a standalone file, use the matching ZIP on the [search page](https://jaduzzside-glitch.github.io/farshore-bridge/). A match is a suggestion. Check limits and test before use.
 
 ## Start without installing the CLI globally
 

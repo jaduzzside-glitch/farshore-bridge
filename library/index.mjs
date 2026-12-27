@@ -8,9 +8,9 @@ import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 const ids=Object.keys(catalog)
-export const tool={name:'farshore_library',description:'Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use search then inspect or plan. Use tasks for contribution ideas. Offline. Install or undo only on request.',
+export const tool={name:'farshore_library',description:'Generate a Blender district or build a walkable 3D open world city (블렌더, 오픈월드), island or village. Pass the original goal to pick. Find tested JS fixes for duplicate requests, concurrency, stale results, caching, chunk streaming and Three.js. Use pick for one example and limits, search for alternatives. Includes debounce, TTL and pathfinding. Use tasks for contribution ideas. Offline. Install or undo only on request.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
- action:{type:'string',enum:['tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
+ action:{type:'string',enum:['pick','tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const source=name=>readFile(new URL(name,import.meta.url))
 async function bundle(id){
@@ -38,7 +38,7 @@ async function status(dir,files){
 }
 export async function library(root,args={}){
  const {action='search',query='',modules,offset=0}=args
- if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['tasks','search','inspect','presets','plan','install','undo'].includes(action)||
+ if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['pick','tasks','search','inspect','presets','plan','install','undo'].includes(action)||
     Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
  if(action==='tasks'){
    const tasks=JSON.parse(await source('../docs/solve/tasks.json'))
@@ -49,6 +49,14 @@ export async function library(root,args={}){
    const list=validate(JSON.parse(await source('../docs/library/presets.json')))
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
    return {total:matches.length,presets:matches.slice(0,5)}
+ }
+ if(action==='pick'){
+   const [id]=query.trim()?find(catalog,query,offset):[]
+   if(!id)return {id:null,nextAction:query.trim()?'tasks':'search'}
+   const r=catalog[id]
+   return {id,...(id==='city'?{blender:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md',demo:'https://jaduzzside-glitch.github.io/farshore-bridge/city/',starter:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.zip',run:'Inside farshore-city: python3 -m http.server 8000 --bind 127.0.0.1'}:{}),requires:r.three?'Three.js '+verified.join('/'):'JS',
+     use:"import {"+id+"} from 'farshore-web-bridge/"+id+"'; "+r.usage,
+     limit:r.limit,proof:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/'+id+'.json'}
  }
  if(action==='search'){
    const hits=find(catalog,query,offset)
@@ -107,7 +115,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[
  let offset=0
  if(args[0]==='--offset'){args.shift();offset=Number(args.shift())}
  try{
-  const result=await library(process.cwd(),['tasks','search','presets'].includes(action)?{action,offset,query:args.join(' ')}:{action,modules:args})
+  const result=await library(process.cwd(),['pick','tasks','search','presets'].includes(action)?{action,offset,query:args.join(' ')}:{action,modules:args})
   console.log(JSON.stringify(result))
   if(result.ok===false)process.exitCode=1
  }catch(e){console.error(e.message);process.exitCode=1}

@@ -1,4 +1,7 @@
 # Farshore
+[Blender extension](https://jaduzzside-glitch.github.io/farshore-bridge/solve/farshore-blender.zip) · [Generate a district with one command](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md) · [Blender → Three.js · Walkable 3D city starter](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.html) · [Play](https://jaduzzside-glitch.github.io/farshore-bridge/city/) · [Offline starter ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/city.zip)
+
+For JS reuse, call farshore_library with action pick and a short task to get one usage example, limits and proof. Without MCP, read https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json then only the matching record. Review before installing.
 Public ES modules. No account or plugin required.
 - Search locally by task: https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json
 - Read only the chosen record at /farshore-bridge/solve/{id}.json for usage, limits, source, notices and tests. Review code and tests before executing. Keep the license and do not send private project data.

@@ -2,7 +2,7 @@
   "coalesce": {
     "ko": "중복 요청 한 번만 실행",
     "en": "Share identical in-flight requests",
-    "tags": "dedupe duplicate request fetch promise api 중복 요청 동시 호출 합치기",
+    "tags": "dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기",
     "usage": "const once=coalesce(); await once(key,load)",
     "limit": "Include user, permissions and parameters in the key. No persistent cache."
   },
@@ -51,5 +51,41 @@
     "origin": "swift502/Sketchbook/62f4b7986fd1ce1e4f91daba89ef032c20a6ce55/src/ts/core/CameraOperator.ts",
     "usage": "const rig=camera(THREE,view); rig.update(target.position,dtSeconds)",
     "limit": "Use an unparented camera. Supply seconds and rotate in degrees."
+  },
+  "path": {
+    "ko": "장애물을 피하는 최단 경로 찾기",
+    "en": "Find a shortest path around walls",
+    "tags": "pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색",
+    "usage": "const route=path(['...','.#.','...'],[0,0],[2,2])",
+    "limit": "Four directions, equal costs, up to 4M cells. # blocks movement. Empty route if unreachable."
+  },
+  "stream": {
+    "ko": "비동기 구역 로딩 취소와 자원 해제",
+    "en": "Cancel pending loads and release stale assets",
+    "tags": "unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소",
+    "usage": "const s=stream({load,attach,release}); s.update(keys); s.dispose()",
+    "limit": "Pass all active keys. load(key,signal) may be async. attach(key,value) and release(value) must be synchronous."
+  },
+  "ttl": {
+    "ko": "유효 시간이 지난 캐시 만료",
+    "en": "Expire cached values after a timeout",
+    "tags": "ttl expiry expiration time cache 만료 시간 유효기간 캐시",
+    "usage": "const c=ttl(); c.set('x',1,500); c.get('x')",
+    "limit": "Milliseconds. Expired entries remain until read or prune(). No capacity bound."
+  },
+  "debounce": {
+    "ko": "연속 입력이 멈춘 뒤 한 번 실행",
+    "en": "Debounce bursts of search input",
+    "tags": "typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창",
+    "usage": "const run=debounce(console.log,150); run('A'); run('B'); run.flush()",
+    "limit": "Trailing edge only. Call cancel() on teardown. Running callbacks cannot be cancelled."
+  },
+  "city": {
+    "ko": "블렌더 도시 생성과 3D 오픈월드 걷기",
+    "en": "Blender to Three.js walkable open world city starter",
+    "tags": "blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape",
+    "usage": "const district=city(THREE); scene.add(district.group)",
+    "limit": "144 m starter, fixed building collisions. Viewer accepts only Farshore grid GLB up to 16 MB. No interiors or NPCs.",
+    "three": true
   }
 }

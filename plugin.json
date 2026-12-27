@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
-  "version": "0.4.0",
-  "description": "Search and install reusable JavaScript modules offline or connect Three.js worlds with 3D previews."
+  "version": "0.5.0",
+  "description": "Generate a Blender city, walk an open world in Three.js, connect 3D scenes and reuse JavaScript offline."
 }

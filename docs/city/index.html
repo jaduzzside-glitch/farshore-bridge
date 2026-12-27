@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender to Three.js · Walkable Three.js city starter | Farshore</title>
+<style>
+body{margin:0;background:#223239;font:15px system-ui;color:#fff;touch-action:none;user-select:none}
+header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#11252be6;padding:14px;border-radius:16px;text-align:center;white-space:nowrap}
+header{top:14px}footer{bottom:24px}small{display:block;margin:6px;color:#eeddb7}a{color:#8bf5d0}button{background:#ffe6b4;color:#123;width:54px;height:50px;border:0;border-radius:12px;font-size:23px}
+#metro,label{border-radius:6px;cursor:pointer;padding:6px;font:14px system-ui;width:auto;height:auto;background:#8bf5d0;color:#123}header{padding:8px}#state{margin:2px}</style>
+<header>FARSHORE　/　3D DISTRICT <small>Blender → Three.js · 144 m</small><a href="../solve/city.zip" download>Starter ZIP ↓</a> <a href="../solve/farshore-blender.zip" download>Blender ↓</a>
+<small><button id="metro">Metro</button> <label>GLB 열기 / Open<input type="file" accept=".glb" hidden></label></small><small id="state">Old town</small></header>
+<footer><small>↑ ↓ 이동 · ← → 회전 · WASD</small><button data-key="a">↶</button> <button data-key="w">↑</button> <button data-key="s">↓</button> <button data-key="d">↷</button><small id="pos"></small></footer>
+<script type="module">
+import * as T from '../three.module.js'
+import {city} from '../solve/city.mjs'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.1,155)
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
+document.body.append(renderer.domElement)
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+window.addEventListener('resize',resize);resize()
+scene.background=new T.Color(0xffdfb7);scene.fog=new T.FogExp2(0xffdfb7,.022)
+const sun=new T.DirectionalLight(0xffdfad,2.1)
+sun.position.set(-6,8,4)
+const street=city(T)
+scene.add(street.group,sun,new T.HemisphereLight(0xfff6ec,0x9292b8,1.65))
+camera.position.set(-1.65,1.68,16)
+let loaded,version=0
+const state=document.querySelector('#state')
+async function openDistrict(read,name){
+ const request=++version
+ state.textContent='Loading…'
+ try{
+   const {district}=await import('./view.mjs')
+   const next=await district(await read())
+   if(request!==version)return
+   if(loaded){
+     scene.remove(loaded)
+     loaded.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+   }
+   street.group.visible=false
+   scene.add(next);loaded=next
+   camera.position.set(-1.65,1.68,16);camera.rotation.set(0,0,0)
+   state.textContent=name
+ }catch{state.textContent='Expected Farshore GLB · 최대 16 MB'}
+}
+document.querySelector('#metro').onclick=()=>openDistrict(async()=> (await fetch('./metro.glb')).arrayBuffer(),'Metro · Blender')
+document.querySelector('input').onchange=e=>{
+ const file=e.target.files[0]
+ if(file&&file.size<=16000000)openDistrict(()=>file.arrayBuffer(),'Local GLB')
+ else state.textContent='16 MB limit'
+}
+const keys=new Set(),map={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
+onkeydown=e=>keys.add(map[e.key]||e.key.toLowerCase())
+onkeyup=e=>keys.delete(map[e.key]||e.key.toLowerCase())
+onblur=()=>keys.clear()
+for(const b of document.querySelectorAll('[data-key]')){
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)}
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys.delete(b.dataset.key)
+}
+let last=0
+const pos=document.querySelector('#pos')
+function frame(time){
+ const dt=Math.min(.05,(time-last)/1000);last=time
+ const p=camera.position
+ camera.rotation.y+=dt*1.65*(keys.has('a')-keys.has('d'))
+ const step=dt*6*(keys.has('w')-keys.has('s'))
+ const x=p.x-step*Math.sin(camera.rotation.y),z=p.z-step*Math.cos(camera.rotation.y)
+ if(street.walkable(x,p.z))p.x=x
+ if(street.walkable(p.x,z))p.z=z
+ const label=p.x.toFixed(1)+' / '+p.z.toFixed(1)
+ if(pos.textContent!==label)pos.textContent=label
+ renderer.render(scene,camera)
+ requestAnimationFrame(frame)
+}
+frame(0)
+</script></html>

@@ -1,14 +1,28 @@
 {
   "name": "farshore-web-bridge",
   "type": "module",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "bin": {
     "farshore-mcp": "mcp.mjs",
     "farshore-check": "check.mjs",
     "farshore-library": "library/index.mjs"
   },
   "license": "MIT",
-  "exports": "./bridge.mjs",
+  "exports": {
+    ".": "./bridge.mjs",
+    "./coalesce": "./library/coalesce.mjs",
+    "./pool": "./library/pool.mjs",
+    "./latest": "./library/latest.mjs",
+    "./lru": "./library/lru.mjs",
+    "./chunks": "./library/chunks.mjs",
+    "./terrain": "./library/terrain.mjs",
+    "./camera": "./library/camera.mjs",
+    "./path": "./library/path.mjs",
+    "./stream": "./library/stream.mjs",
+    "./ttl": "./library/ttl.mjs",
+    "./debounce": "./library/debounce.mjs",
+    "./city": "./library/city.mjs"
+  },
   "description": "Offline reusable JavaScript solutions, local MCP tools and Three.js world crossings",
   "keywords": [
     "threejs",
@@ -16,7 +30,7 @@
     "worlds",
     "ai-agents"
   ],
-  "homepage": "https://farshore-worlds.jaduzzside.chatgpt.site",
+  "homepage": "https://jaduzzside-glitch.github.io/farshore-bridge/",
   "files": [
     "bridge.mjs",
     "mcp.mjs",
