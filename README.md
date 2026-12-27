@@ -10,6 +10,8 @@ Walk to the edge of one browser game, see the next world in 3D and cross with a 
 Use Node 22.13+ in a checkout. Run `npm ci` and `npm run demo`. Open http://127.0.0.1:4381 and hold W. Press Enter at the border. Turn with Q or E to return. Each port serves its own scene. The preview fetches one bounded JSON file from the other host. Crossing loads a new page.
 
 ## Pick your integration
+Claude Code · `/plugin install farshore --marketplace jaduzzside-glitch/farshore-bridge`
+
 - **Three.js** · Copy bridge.mjs and LICENSE.txt. [Connect a scene](#connect-two-threejs-scenes).
 - **Coding agents** · [Read the integration guide](AGENTS.md) or run [local MCP](#optional-local-mcp). Run `npm test` to test the adapter generator.
 - **Browser test** · Run `npx playwright install chromium` then `npm run test:worlds`.

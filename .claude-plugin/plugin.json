@@ -1,5 +1,15 @@
 {
   "name": "farshore",
   "version": "0.3.1",
-  "description": "Connect independent Three.js worlds with geometry previews and camera handoff. Diagnose local boundaries."
+  "description": "Connect independent Three.js worlds with geometry previews and camera handoff. Diagnose local boundaries.",
+  "author": {
+    "name": "Farshore contributors",
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge"
+  },
+  "license": "MIT",
+  "network": {
+    "hosts": [
+      "farshore-worlds.jaduzzside.chatgpt.site"
+    ]
+  }
 }

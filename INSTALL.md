@@ -26,3 +26,6 @@ Merge into the client's MCP settings. Replace both example paths. The project pa
 ```
 
 Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. Do not write files.” No network is used. For a project with public/farshore.json, run farshore_check_3d. Installation requires explicit install=true and a new farshore/ directory. Remove the plugin or MCP setting to disconnect. The adapter in a game remains yours.
+
+## MCP bundles
+[Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
