@@ -4,32 +4,36 @@ import {tune,tuneTool} from './library/tune.mjs'
 import {start,buildTool} from './start.mjs'
 import {library,tool as kit} from './library/index.mjs'
 import {createInterface} from 'node:readline'
-import {inspectBoundary} from './bridge.mjs'
+import {inspectBoundary,inspectPair} from './bridge.mjs'
 import {lstat,mkdir, readFile, writeFile, realpath} from 'node:fs/promises'
 import {join} from 'node:path'
 const project=process.argv[2] || process.env.FARSHORE_PROJECT
 const root=project ? await realpath(project) : null
 const check={
  name:'farshore_check_3d',
- description:'Check public/farshore.json locally, or pass a small public manifest as JSON text without project setup. Returns counts or first repair.',
+ description:'Check public/farshore.json locally, or pass a small public manifest as JSON text without project setup. Set pair=true to check public/farshore.json and public/neighbor.json locally for gaps, headroom and opposite sides. Returns first repair.',
  annotations:{readOnlyHint:true,openWorldHint:false},
- inputSchema:{type:'object',additionalProperties:false,properties:{manifest:{type:'string',maxLength:32768,description:'Optional public JSON text. Prefer the local file for large inputs.'}}}
+ inputSchema:{type:'object',additionalProperties:false,properties:{pair:{type:'boolean',description:'Check the two fixed local files. Omit manifest.'},manifest:{type:'string',maxLength:32768,description:'Optional public JSON text. Prefer the local file for large inputs.'}}}
 }
 function summarize(bytes){
  const result=inspectBoundary(bytes)
  if(!result.ok)return result
  return {ok:true,bytes:result.bytes,count:result.count,next:'Test placement and anonymous CORS in the browser.'}
 }
-async function diagnose(manifest){
+async function diagnose(manifest,pair){
  if(manifest!==undefined)return summarize(Buffer.from(manifest))
  if(!root)return {ok:false,code:'ROOT',fix:'Pass a small public manifest as JSON text or configure FARSHORE_PROJECT.'}
- const file=join(root,'public','farshore.json')
+ const inputs=[]
+ for(const name of pair?['farshore.json','neighbor.json']:['farshore.json']){
+ const file=join(root,'public',name)
  try{
    const info=await lstat(file)
-   if(!info.isFile()||await realpath(file)!==file)return {ok:false,code:'PATH',fix:'Use a regular file inside public, without symlinks.'}
+   if(!info.isFile()||await realpath(file)!==file)return {ok:false,code:'PATH',input:inputs.length+1,fix:'Use a regular file inside public, without symlinks.'}
    const bytes=info.size>32768?{length:info.size}:await readFile(file)
-   return summarize(bytes)
- }catch{return {ok:false,code:'FILE',fix:'Save edge.publish(publicMeshes) to public/farshore.json.'}}
+   inputs.push(bytes)
+ }catch{return {ok:false,code:'FILE',input:inputs.length+1,fix:'Provide public/'+name+' or use farshore-check --pair with two paths.'}}
+ }
+ return pair?inspectPair(...inputs):summarize(inputs[0])
 }
 const tool={
  name:'farshore_connect_3d',
@@ -64,7 +68,7 @@ for await(const line of createInterface({input:process.stdin})){
  if(req?.jsonrpc!=='2.0'||typeof req.method!=='string'){send({id:null,error:{code:-32600,message:'Invalid request'}});continue}
  const {id,method,params}=req
  if(id===undefined) continue
- if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.8.0'}}})
+ if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.8.1'}}})
  else if(method==='ping')send({id,result:{}})
  else if(method==='tools/list')send({id,result:{tools:[buildTool,tuneTool,tool,check,kit]}})
  else if(method==='tools/call'&&[kit.name,buildTool.name,tuneTool.name].includes(params?.name)){
@@ -75,10 +79,10 @@ for await(const line of createInterface({input:process.stdin})){
  }
  else if(method==='tools/call'&&params?.name===check.name){
    const args=params.arguments??{}
-   if(typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>k!=='manifest')||
-      ('manifest' in args&&typeof args.manifest!=='string'))send({id,error:{code:-32602,message:'Expected {} or {manifest: JSON text}'}})
+   if(typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!['pair','manifest'].includes(k))||('pair' in args&&typeof args.pair!=='boolean')||(args.pair&&'manifest' in args)||
+      ('manifest' in args&&typeof args.manifest!=='string'))send({id,error:{code:-32602,message:'Expected {}, {pair:true} or {manifest: JSON text}'}})
    else{
-     const report=await diagnose(args.manifest)
+     const report=await diagnose(args.manifest,args.pair)
      send({id,result:{content:[{type:'text',text:JSON.stringify(report)}],structuredContent:report}})
    }
  }

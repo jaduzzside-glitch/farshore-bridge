@@ -1,7 +1,9 @@
 ---
 name: farshore
-description: Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
+description: Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김, check two farshore.json boundaries). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
 ---
+
+Before joining two existing Farshore corridors, run `node scripts/check.mjs --pair first.json second.json` from the skill folder. Use local v1 boundary exports only. No game launch or network. Input numbers start at 1 and rowIndex starts at 0. Inspect the flagged row before editing. GAP returns a coordinate. This checks static proxies at z=0 across x ±3.6 with two units of approach, y=0 floor and two units of headroom. Bounding boxes are conservative. Verify actual collisions and frame timing in both directions.
 
 For zone transition hitches, keep the existing scene. In the cross starter walk both directions and inspect window.crossingReport(). Compare boundary gaps against approach and loading. Report loadMs separately from buildMs. Same-origin static corridors reuse one canvas. Independent sites use explicit links. Never promise gameplay state transfer.
 

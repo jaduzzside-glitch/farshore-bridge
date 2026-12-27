@@ -251,3 +251,49 @@ export function connect3D(T,scene,camera,anchor,{side,continuous=false,...option
     door.dispose()
   }}
 }
+
+// Static proxy geometry only. Require the full demo path on each side of z=0.
+// Split at every floor edge so even thin gaps between adjacent tiles are detected.
+export function inspectPair(first,second){
+  const parts=[first,second].map(inspectBoundary)
+  const eps=1e-6
+  const fail=(input,code,fix,detail={})=>({ok:false,input,code,fix,...detail})
+  const sides=[]
+  for(const [i,part] of parts.entries()){
+    const input=i+1
+    if(!part.ok)return {...part,input}
+    const floors=[]
+    for(const [rowIndex,[shape,x,y,z,w,h,d]] of part.rows.entries()){
+      const left=Math.max(-3.6,x-w/2),right=Math.min(3.6,x+w/2)
+      const start=z-d/2,end=z+d/2,top=y+h/2
+      if(left>=right||end<=-2||start>=2)continue
+      if(shape===0&&Math.abs(top)<=eps){
+        if(start < -eps&&end > eps)return fail(input,'OVERLAP','Trim the floor to end at z=0.',{rowIndex})
+        floors.push({left,right,start,end,rowIndex})
+      }else if(top>eps&&y-h/2<2){
+        return fail(input,'OBSTRUCTION','Check this proxy bounding box inside the 2-unit headroom. Move obstacles or align elevated floors to y=0.',{rowIndex})
+      }
+    }
+    if(!floors.length)return fail(input,'FLOOR','Include box floor proxies reaching z=0 with top y=0.')
+    const side=floors[0].end>eps?1:-1
+    const other=floors.find(f=>side===1?f.start < -eps:f.end>eps)
+    if(other)return fail(input,'MIXED','Keep the approach floor on one side of z=0.',{rowIndex:other.rowIndex})
+    const lo=side===1?0:-2,hi=lo+2
+    const cuts=[...new Set([lo,hi,...floors.flatMap(f=>[f.start,f.end]).filter(z=>z>lo&&z<hi)])].sort((a,b)=>a-b)
+    floors.sort((a,b)=>a.left-b.left)
+    for(let k=1;k<cuts.length;k++){
+      const a=cuts[k-1],b=cuts[k]
+      if(b-a<=eps)continue
+      let x=-3.6
+      for(const tile of floors){
+        if(tile.start>a+eps||tile.end<b-eps)continue
+        if(tile.left>x+eps)break
+        x=Math.max(x,tile.right)
+      }
+      if(x<3.6-eps)return fail(input,'GAP','Fill the missing floor from x toward +3.6 in this z interval.',{x,z:[a,b]})
+    }
+    sides.push(side)
+  }
+  if(sides[0]===sides[1])return fail(2,'SIDE','Align the second world on the opposite side of z=0. Check the spawn and heading too.',{expectedSide:-sides[0]})
+  return {ok:true,sides,rows:parts.map(p=>p.count),scope:'Static proxies only. x ±3.6, z ±2, y 0..2.',next:'Test collisions and both directions. Check edge.report() for stalls. Keep explicit links across origins.'}
+}

@@ -32,6 +32,14 @@ try{
  assert.equal(report.bytes,json.length)
  assert(!('rows' in report))
  console.log('Local check: input bytes',json.length,'report bytes',JSON.stringify(report).length)
+ const pair=()=>run(['tools/call',{name:'farshore_check_3d',arguments:{pair:true}}])[0].structuredContent
+ write(readFileSync('docs/pine/farshore.json'))
+ assert.equal(pair().input,2)
+ const neighbor=join(dir,'public','neighbor.json')
+ writeFileSync(neighbor,readFileSync('docs/pine/farshore.json'))
+ assert.equal(pair().code,'SIDE')
+ writeFileSync(neighbor,readFileSync('docs/mesa/farshore.json'))
+ assert.deepEqual(pair().sides,[1,-1])
  const demo='https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html'
  const inline=manifest=>['tools/call',{name:'farshore_check_3d',arguments:{manifest}}]
  const [preview,summary,invalid,oversize,credentials,query,fragment]=invoke([],call(false,demo),inline(json),inline('bad'),inline('가'.repeat(11000)),call(false,'https://me:pass@example.org/'),call(false,demo+'?token=1'),call(false,demo+'#private'))

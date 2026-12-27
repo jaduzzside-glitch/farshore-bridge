@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           curl -fsSL "$(jq -r '.packages[0].identifier' server.json)" -o farshore.mcpb
           echo "$(jq -r '.packages[0].fileSha256' server.json)  farshore.mcpb" | sha256sum -c -
-          for file in start.mjs docs/city/* docs/library/* docs/mesa/* docs/pine/* docs/three.*.js docs/bridge.mjs docs/THREE-LICENSE.txt docs/LICENSE.txt docs/solve/city.mjs docs/solve/city.LICENSE docs/solve/quality.mjs docs/solve/quality.LICENSE mcp.mjs bridge.mjs LICENSE.txt library/*.mjs library/*.LICENSE docs/solve/catalog.json docs/solve/tasks.json docs/library/presets.json; do unzip -p farshore.mcpb "$file" | cmp - "$file"; done
+          for file in start.mjs docs/city/* docs/library/* docs/mesa/* docs/pine/* docs/three.*.js docs/bridge.mjs docs/THREE-LICENSE.txt docs/LICENSE.txt docs/solve/city.mjs docs/solve/city.LICENSE docs/solve/quality.mjs docs/solve/quality.LICENSE mcp.mjs check.mjs bridge.mjs LICENSE.txt library/*.mjs library/*.LICENSE docs/solve/catalog.json docs/solve/tasks.json docs/library/presets.json; do unzip -p farshore.mcpb "$file" | cmp - "$file"; done
           curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.45/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
           echo 'bc5788bfe84a5766eaed844a17116c12dc4ea1e90d840fa2fa723f7561d05a83  publisher.tar.gz' | sha256sum -c -
           tar xzf publisher.tar.gz mcp-publisher

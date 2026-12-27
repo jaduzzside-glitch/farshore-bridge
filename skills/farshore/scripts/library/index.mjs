@@ -55,7 +55,7 @@ export async function library(root,args={}){
    if(crossingLag(query))return {id:'bridge',diagnose:'In Farshore 0.8+ call edge.update(now) once per frame, then edge.report() after a round trip. Demo: window.crossingReport(). Compare boundary vs approach p95ms, over50ms, loadMs and buildMs before tuning resolution.',demo:base+starters.cross[2],limit:'For other engines instrument the existing loading loop. No automatic install.'}
    const [id]=query.trim()?find(catalog,query,offset):[]
    const mode=starterFor(query,id)
-   if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, shared scale, boundary and public CORS. Dry-run before writing.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}
+   if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, scale and CORS. For two v1 exports run farshore-check --pair first.json second.json before integration.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}
    if(!id)return {id:null,nextAction:query.trim()?'clarify':'search',question:/[가-힣]/.test(query)?'어떤 화면에서 무엇을 할 수 있으면 될까요?':'What should the player or user be able to do?'}
    const r=catalog[id]
    if(id==='city')return {id,mode,demo:base+starters[mode][2],starter:base+'solve/city.zip',

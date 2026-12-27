@@ -21,7 +21,7 @@ def emit(path, data):
         path.write_bytes(data)
 
 # Keep input paths explicit. Never collect developer working directories.
-starter = ['start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THREE-LICENSE.txt',
+starter = ['check.mjs','start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THREE-LICENSE.txt',
            'docs/three.core.js','docs/three.module.js','docs/bridge.mjs',
            'docs/solve/catalog.json','docs/solve/city.mjs','docs/solve/city.LICENSE',
            'docs/solve/quality.mjs','docs/solve/quality.LICENSE']
@@ -41,6 +41,8 @@ for name in starter.copy():
         if not target.exists() or gzip.decompress(target.read_bytes()) != data:
             emit(target, gzip.compress(data,mtime=0))
         continue
+    if name == 'check.mjs':
+        data=data.replace(b'./bridge.mjs',b'./docs/bridge.mjs')
     if name == 'start.mjs':
         original = "const data=await readFile(new URL('./docs/'+name,import.meta.url))"
         if data.decode().count(original)!=1:

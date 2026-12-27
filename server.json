@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Connect Three.js worlds, measure frame drops at crossings and build offline browser games.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.8.0/farshore.mcpb",
-      "fileSha256": "f14d03e2dc909b59e12fd2738c8a3a40a7314a2996241f14b40ad3725f21f829",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.8.1/farshore.mcpb",
+      "fileSha256": "786b00fdc66fa78433277d37e879b8c7d3df6c2a45884a3f4a25000ed3dedfed",
       "transport": {
         "type": "stdio"
       }
