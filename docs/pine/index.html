@@ -8,9 +8,9 @@ button,a{border:0;color:#143136;background:#ffe3ae;padding:12px;border-radius:10
 a{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);white-space:nowrap}
 @media(max-width:480px){footer{padding:12px 6px;bottom:16px}button{padding:12px 9px}small{font-size:12px}}
 </style>
-<header><b></b><small id="status"></small></header>
+<header><b>Farshore · 3D 로딩 중…</b><small id="status"></small></header>
 <a hidden rel="noreferrer"></a>
-<footer><button>←</button> <button>↑</button> <button>↓</button> <button>→</button> <button>↶</button> <button>↷</button>
+<footer hidden><button>←</button> <button>↑</button> <button>↓</button> <button>→</button> <button>↶</button> <button>↷</button>
 <small>↑ 길게 눌러 이동 · ↶ ↷ 회전 · Enter 건너기</small></footer>
 <script type="module">
 import * as T from '../three.module.js'
@@ -62,5 +62,6 @@ renderer.setAnimationLoop(now=>{
  if(edge.issue) document.body.dataset.issue=edge.issue.code
  renderer.render(scene,camera)
 })
+document.querySelector('footer').hidden=false
 window.snapshot=()=>{renderer.render(scene,camera);return capture(renderer.domElement,320)}
 </script></html>
