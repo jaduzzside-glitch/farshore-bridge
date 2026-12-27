@@ -19,7 +19,7 @@ From the root of a trusted checkout, choose one integration. Node 22.13+ must be
 | Antigravity | Import the folder as an Agent Plugins package. If your version lacks portable plugin support, add the local MCP server below. |
 
 ## Minimal MCP configuration
-Merge into the client's MCP settings. Replace both example paths. The project path is optional. Without a project, adapter generation is a dry run and the file check returns ROOT. To enable project integration in a plugin, start the client with FARSHORE_PROJECT set to the absolute game directory. Restart the server after changing it. Do not configure both methods.
+Merge into the client's MCP settings. Replace both example paths. The project path is optional. Without a project, adapter generation is a dry run and a check needs inline manifest text. To enable project integration in a plugin, start the client with FARSHORE_PROJECT set to the absolute game directory. Restart the server after changing it. Do not configure both methods.
 
 ```json
 {"mcpServers":{"farshore":{"command":"node","args":["/absolute/path/to/mcp.mjs","/absolute/game"]}}}
@@ -29,3 +29,6 @@ Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. D
 
 ## MCP bundles
 [Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
+
+### Preview build · first run
+For a small public example with no project folder, invoke farshore_check_3d with `{"manifest":"{\"v\":1,\"rows\":[[0,0,0,0,1,1,1,0]]}"}`. Keep large or private geometry out of chat and use local file mode. Pass a page such as https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html to farshore_connect_3d. It resolves farshore.json alongside the page. Use a trailing slash for directories. Subpath support does not establish a return link automatically.

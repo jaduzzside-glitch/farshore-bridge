@@ -6,9 +6,10 @@ import {strict as assert} from 'node:assert'
 const dir=mkdtempSync(join(tmpdir(),'farshore-'))
 try{
  const call=(install,url='https://example.org/')=>['tools/call',{name:'farshore_connect_3d',arguments:{url,install}}]
- function run(...requests){
+ function run(...requests){return invoke([dir],...requests)}
+ function invoke(roots,...requests){
    const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
-   const result=spawnSync(process.execPath,['mcp.mjs',dir],{input,encoding:'utf8'})
+   const result=spawnSync(process.execPath,['mcp.mjs',...roots],{env:{...process.env,FARSHORE_PROJECT:''},input,encoding:'utf8'})
    assert.equal(result.status,0,result.stderr)
    return result.stdout.trim().split('\n').map(x=>JSON.parse(x).result)
  }
@@ -31,7 +32,18 @@ try{
  assert.equal(report.bytes,json.length)
  assert(!('rows' in report))
  console.log('Local check: input bytes',json.length,'report bytes',JSON.stringify(report).length)
- const [ok,duplicate]=run(call(true),call(true))
+ const demo='https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html'
+ const inline=manifest=>['tools/call',{name:'farshore_check_3d',arguments:{manifest}}]
+ const [preview,summary,invalid,oversize,credentials,query,fragment]=invoke([],call(false,demo),inline(json),inline('bad'),inline('가'.repeat(11000)),call(false,'https://me:pass@example.org/'),call(false,demo+'?token=1'),call(false,demo+'#private'))
+ assert.match(preview.content[0].text,/mesa\/index.html/)
+ assert.deepEqual(summary.structuredContent,report)
+ assert.equal(invalid.structuredContent.code,'JSON')
+ assert.equal(oversize.structuredContent.code,'LIMIT')
+ assert(credentials.isError&&query.isError&&fragment.isError)
+ const [ok,duplicate]=run(call(true,demo),call(true))
+ const adapter=readFileSync(join(dir,'farshore/connect.mjs'),'utf8')
+ assert(adapter.includes(demo)&&adapter.includes("path:'./farshore.json'"))
+ console.log('PASS: no-root check, UTF-8 limit, hosted demo and sensitive URL rejection')
  assert(duplicate.isError&&!ok.isError)
  assert.deepEqual(readFileSync(join(dir,'farshore/bridge.mjs')),readFileSync('bridge.mjs'))
  const {connect}=await import(join(dir,'farshore/connect.mjs'))
