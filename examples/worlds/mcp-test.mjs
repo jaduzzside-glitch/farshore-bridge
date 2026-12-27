@@ -14,7 +14,7 @@ try{
    return result.stdout.trim().split('\n').map(x=>JSON.parse(x).result)
  }
  const [init,list,dry,bad]=run(['initialize'],['tools/list'],call(false),call(true,'javascript:alert(1)'))
- assert(init.capabilities.tools&&list.tools.length===2&&bad.isError)
+ assert(init.capabilities.tools&&list.tools.length===3&&bad.isError)
  assert.match(dry.content[0].text,/Dry run/)
  assert.deepEqual(readdirSync(dir),[])
  const check=()=>run(['tools/call',{name:'farshore_check_3d',arguments:{}}])[0].structuredContent

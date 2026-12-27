@@ -1,5 +1,7 @@
 # Farshore Bridge · Three.js world crossings
 
+[Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library preview](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
+
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
 [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.3.1/farshore.mcpb) · [Data handling and support](DATA.md)
 

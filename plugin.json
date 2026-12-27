@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
-  "version": "0.3.1",
+  "version": "0.4.0-preview.1",
   "description": "Connect independent Three.js worlds with geometry previews and camera handoff. Diagnose local boundaries."
 }

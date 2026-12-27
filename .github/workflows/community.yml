@@ -1,0 +1,26 @@
+name: Community terrain checks
+on:
+  issues:
+    types: [opened, edited]
+  schedule:
+    - cron: '14 20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Preset]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - if: github.event_name == 'issues'
+        run: node scripts/community.mjs --issue
+      - if: github.event_name != 'issues'
+        run: npm run explore
