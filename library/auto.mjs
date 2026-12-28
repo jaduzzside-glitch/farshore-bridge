@@ -1,5 +1,5 @@
 // Read-only routing. Inputs are data, never function names, shell commands or permissions.
-import {normalizeGoal,intent,unsupported,inspectGLB,streamingTask,boundaryCheck,alignTask,crossingLag,pageTask,preference} from './goals.mjs'
+import {normalizeGoal,renderingQuestion,intent,unsupported,inspectGLB,streamingTask,boundaryCheck,alignTask,crossingLag,pageTask,preference} from './goals.mjs'
 const allowed=['path','url','route','size','radius','tileMiB','budgetMiB']
 const skip=reason=>({status:'skip',reason})
 const ask=question=>({status:'clarify',question})
@@ -7,11 +7,14 @@ export async function route(root,args,entries){
  if(!args||typeof args.goal!=='string'||args.goal.length>512||Object.keys(args).some(k=>!['goal','inputs'].includes(k)))throw Error('Use goal and optional inputs only')
  const goal=normalizeGoal(args.goal)
  const inputs=args.inputs??{}
- if(!goal||typeof inputs!=='object'||Array.isArray(inputs)||Object.keys(inputs).some(k=>!allowed.includes(k)))throw Error('Expected a short goal and read-only inputs')
+ if(!args.goal.trim()||typeof inputs!=='object'||Array.isArray(inputs)||Object.keys(inputs).some(k=>!allowed.includes(k)))throw Error('Expected a short goal and read-only inputs')
  const korean=/[가-힣]/.test(goal)
  const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')
+ if(!goal)return clarify()
  if(unsupported(goal))return skip(unsupported(goal))
  if(intent(goal)==='unrelated'||/유니티|언리얼|고도엔진|\b(?:unity|unreal|godot|roblox|2d)\b/i.test(goal))return skip('Outside the supported task scope.')
+ const question=renderingQuestion(goal)
+ if(question)return question
  const entry=id=>entries.get(id)
  const blocked=id=>({status:'disabled',selection:id})
  const selected=async(id,params,kind)=>{

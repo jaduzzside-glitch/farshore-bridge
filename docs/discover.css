@@ -34,3 +34,6 @@ small:last-child{color:#96b9b6;margin-top:16px}
 .starter [data-zip]{color:var(--mint);white-space:nowrap;align-content:center}
 #mode{background:#183b42;color:white;padding:.75em;border:1px solid #53797c;border-radius:9px;font:inherit;margin:4px 0}
 #command{white-space:pre-wrap;overflow-wrap:anywhere}
+#skill-match:not([hidden]){display:grid;gap:7px;padding:18px 22px;margin-bottom:18px;border:1px solid #4d8e80;border-radius:15px;background:#123a39;overflow-wrap:anywhere}
+#skill-match nav{font-size:.9rem;margin-top:6px}
+#skill-match nav[hidden]{display:none}

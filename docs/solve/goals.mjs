@@ -1,8 +1,21 @@
 // Local, deterministic routing. Never put the user's words into a URL or shell command.
 // Normalize search text only. Never rewrite an executable path or a URL.
 export function normalizeGoal(q){
- return q.normalize('NFKC').replace(/([a-z])([A-Z])/g,'$1 $2')
-   .replace(/[_‐‑–—-]+/g,' ').replace(/\s+/g,' ').trim()
+ // Budget language must not imply graphics tuning or a pickup game.
+ const clean=q.normalize('NFKC')
+   .replace(/(?:\b(?:api|llm|ai)\s+)?토큰(?=\s*(?:최적화|절약|아껴|사용량|소모|줄여|최소화))/gi,'토큰')
+   .replace(/(?:토큰|컨텍스트)(?:을|은|도|이)?\s*(?:좀\s*)?(?:사용량|비용|소모)?\s*(?:최적화|절약|아껴|최소화|줄여)(?:해줘|해|줘)?|\b(?:save|conserve|minimi[sz]e|optimi[sz]e|reduce|use fewer)\s+(?:ai |llm |context )?tokens?(?: usage| cost)?\b/gi,' ')
+   .replace(/([a-z])([A-Z])/g,'$1 $2')
+   .replace(/\bweb gl\b/gi,'webgl').replace(/[_‐‑–—-]+/g,' ').replace(/\s+/g,' ').trim()
+ return clean
+}
+export function renderingQuestion(q){
+ if(!/(?:게임|겜|\bgames?\b)/i.test(q)||!/(?:그래픽|렌더링|\b(?:render(?:ing)?|graphics)\b)/i.test(q))return null
+ if(/three\.?js|webgl|웹|브라우저|\b(?:web|browser)\b|사진|그림|이미지|영상|\b(?:video|image|screenshot|art|blender|minecraft)\b/i.test(q)||preference(q)||intent(q)||streamingTask(q)||inspectGLB(q)||boundaryCheck(q)||alignTask(q))return null
+ const existing=/기존|만들던|내가 만든|개선|업그레이드|고쳐|올려|좋게|\b(?:my|existing|improve|fix|upgrade)\b/i.test(q)
+ const ko=/[가-힣]/.test(q)
+ const question=existing?(ko?'기존 게임이 Three.js나 WebGL인가요? 화질과 프레임 중 어떤 문제인가요?':'Is the existing game WebGL or Three.js, and is the problem blur or frame rate?'):(ko?'브라우저에서 직접 조작하는 3D 게임인가요, 이미지나 영상인가요?':'Do you want a playable 3D browser game, a still image or a video?')
+ return {status:'clarify',candidate:existing?'threejs-mobile-performance':'farshore',question}
 }
 export function inspectGLB(q){
  return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
@@ -22,6 +35,8 @@ const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:c
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
 const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
 export function unsupported(q){
+ if(/(?:광고용\s*)?이미지(?:로|를| 생성| 그려| 만들어)|(?:소개|홍보|게임|시네마틱)\s*영상|(?:스틸컷|일러스트|포스터|썸네일)|\b(?:still image|game trailer|poster|illustration|thumbnail|concept art|render (?:an? )?(?:image|video))\b/i.test(q))return 'media'
+ if(/레이싱|격투 게임|축구 게임|\b(?:racing game|fighting game|platformer)\b/i.test(q)&&!preference(q))return 'unsupported gameplay'
  if(/멀티플레이|멀티\s*(넣|추가|지원)|동시\s*접속|친구.{0,8}(?:같이|접속)|\b(?:multiplayer|co-op|pvp|mmo)\b/i.test(q))return 'multiplayer'
  if(/건물\s*(?:안|내부).*(?:들어|이동|걷)|enter(?:able)? (?:the )?(?:buildings|shops|houses)|shops I can enter/i.test(q))return 'interiors'
  return null
@@ -72,6 +87,10 @@ export function intent(q){
  if(dusk.test(q)&&/거리|골목|서울|도심|마을|동네|산책|야경|밤길|도시|월드|walk|city|streets?|town|district|world|alley/i.test(q))return 'night'
  if(/(?:3d|웹|브라우저|web|browser).*(?:걸어|걸을|돌아다|걷기|walk through|walk around|roam|explore)/i.test(q))return downtown.test(q)?'metro':'walk'
  if(downtown.test(q))return 'metro'
+ if(/브라우저|웹|webgl|three\.?js|\b(?:browser|web)\b/i.test(q)&&
+    /3d|3디|입체|webgl|three\.?js/i.test(q)&&
+    /겜|게임|\bgames?\b/i.test(q)&&
+    /만들|렌더|구현|짜줘|제작|돌아가는|\b(?:render|make|build|create|prototype|playable)\b/i.test(q))return 'walk'
  return null
 }
 export function starterFor(q,id){
@@ -83,8 +102,9 @@ export function starterFor(q,id){
 }
 
 export function preference(q){
+ q=normalizeGoal(q)
  const lag=/렉|랙|버벅|끊기|끊겨|끊김|프레임|최적화|부드럽|뚝뚝|(?:저사양|폰|기기|렌더링|화면|게임).{0,15}(?:느려|느리|굼떠)|\b(lag(gy|ging)?|stutter\w*|choppy|jank\w*|fps|smoother|frame drops?)\b/i.test(q)
- const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|흐려|흐릿|깨져|해상도|잘 보이게|\b(sharp(er)?|blurry|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
+ const sharp=/고화질|선명|또렷|화질|뿌옇|흐리|흐려|흐릿|깨져|해상도|뭉개|계단(?:처럼| 현상)|잘 보이게|\b(sharp(er)?|blurry|fuzzy|jagged edges|crisp|resolution|pixelated|hd|4k)\b/i.test(q)
  if(/네트워크|서버|CPU|인공지능|AI 응답|다운로드|핑이|영상|사진|업스케일|network|ping|server|video|photograph|image upscal/i.test(q))return null
  return lag&&sharp?'auto':lag?'smooth':sharp?'sharp':null
 }

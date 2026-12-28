@@ -1,4 +1,4 @@
-import {intent,preference} from './goals.mjs'
+import {intent,preference,renderingQuestion,normalizeGoal,unsupported,inspectGLB,streamingTask,alignTask,boundaryCheck,crossingLag,starterFor,base} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -22,7 +22,7 @@ function weight(q,id,tokens){
  return 0
 }
 export function find(catalog,query='',offset=0){
- const clean=query.trim().replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().normalize('NFC')
+ const clean=normalizeGoal(query).toLowerCase().normalize('NFC')
  const goal=intent(clean)
  if(goal==='unrelated'||goal==='cross')return []
  if(goal==='repair'&&catalog.quality)return offset?[]:['quality']
@@ -43,4 +43,26 @@ export function find(catalog,query='',offset=0){
    if(world&&id==='chunks'&&/grid|chunk|청크/i.test(clean))score+=8
    return {id,score}
  }).filter(v=>!clean||v.score).sort((a,b)=>b.score-a.score).slice(offset).map(v=>v.id)
+}
+
+// Shared by the project CLI, portable skill and website. Return data, never execute it.
+export function matchSkill(catalog,raw){
+ if(typeof raw!=='string'||raw.length>512)return null
+ const q=normalizeGoal(raw)
+ if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return null
+ const question=renderingQuestion(q)
+ if(question)return question
+ const boundary=crossingLag(q)||alignTask(q)||boundaryCheck(q)
+ const choices=[inspectGLB(q),streamingTask(q)&&!crossingLag(q),boundary]
+ if(choices.filter(Boolean).length>1)return null
+ const result=(skill,guide,mode)=>({skill,...(mode?{mode}:{}),guide:base+'solve/'+guide+'.json'})
+ if(choices[0])return {skill:'blender-threejs-glb',guide:base+'glb/'}
+ if(choices[1])return result('threejs-world-streaming','threejs-world-streaming')
+ if(boundary)return result('farshore','worlds')
+ const [id]=find(catalog,q)
+ if(id==='quality')return result('threejs-mobile-performance','quality')
+ const mode=starterFor(q,id)
+ if(mode==='cross')return result('farshore','worlds')
+ if(!mode||/기존|이미 만든|만들던|만들었던|이어\s*서?\s*(?:작업|진행|개발)|\b(?:existing|resume|continue|already built|my current)\b/i.test(q))return null
+ return result('farshore','threejs-game-starter',mode)
 }

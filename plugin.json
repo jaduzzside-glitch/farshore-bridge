@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
   "version": "0.12.0",
-  "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
+  "description": "Build playable Three.js browser games and open worlds from short prompts. Reuse local starters, diagnose frame drops, stream terrain, connect maps and inspect Blender GLB files.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"
@@ -16,6 +16,10 @@
     "chunk-streaming",
     "blender",
     "glb",
-    "frame-pacing"
+    "frame-pacing",
+    "webgl",
+    "browser-game",
+    "game-starter",
+    "procedural-city"
   ]
 }

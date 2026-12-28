@@ -16,6 +16,11 @@ try{
      assert.equal(r.status,0,r.stderr||r.stdout)
      return JSON.parse(r.stdout)
    }
+   if(mode==='walk'){
+    assert.equal(cli('--match','웹 3D 게임 만들어줘. 토큰 아껴줘').mode,'walk')
+    assert.equal(cli('--match','기존 웹게임 렉 걸려').skill,'threejs-mobile-performance')
+    assert.equal(cli('--match','스킬 설치해도 돼').skill,null)
+   }
    assert.equal(cli(goal).mode,mode)
    assert.deepEqual(readdirSync(cwd),[])
    const made=cli('--create','--mode',mode)

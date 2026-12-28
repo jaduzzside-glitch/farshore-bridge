@@ -4,8 +4,8 @@ import {readFile,realpath,mkdir,writeFile} from 'node:fs/promises'
 import {join,dirname} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {initial,tune} from './library/tune.mjs'
-import {library} from './library/index.mjs'
-import {base,starters,preference,offer,unsupported,fixExisting} from './library/goals.mjs'
+import {library,chooseSkill} from './library/index.mjs'
+import {base,starters,preference,offer,unsupported,fixExisting,normalizeGoal} from './library/goals.mjs'
 
 export const buildTool={
  name:'farshore_start_3d',
@@ -26,6 +26,7 @@ export async function start(root,args){
     ('mode' in args&&(!Object.hasOwn(starters,args.mode)||typeof args.mode!=='string'))||
     Object.keys(args).some(k=>!['goal','mode','create'].includes(k))||('create' in args&&typeof args.create!=='boolean'))throw Error('Expected {goal:string, create?:boolean}')
  if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
+ args={...args,goal:normalizeGoal(args.goal)}
  const result=await library(null,{action:'pick',query:args.goal})
  if(result.api==='worldStream'||result.id==='glb')return {created:false,...result}
  if(result.api!=='alignZones'&&result.tool!=='farshore_check_3d'&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
@@ -63,9 +64,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[
  const args=process.argv.slice(2),create=args[0]==='--create'
  if(create)args.shift()
  try{
+   if(!create&&args[0]==='--match'){
+    const match=chooseSkill(args.slice(1).join(' '))
+    console.log(JSON.stringify(match||{skill:null,next:'Clarify the platform or task. No scoped skill found.'}))
+   }else{
    const explicit=args[0]==='--mode'
    const result=args[0]==='--tune'?await tune(process.cwd(),JSON.parse(args[1]||'{}')):await start(process.cwd(),explicit?{goal:args[1],mode:args[1],create}:{goal:args.join(' '),create})
    console.log(JSON.stringify(result))
    if(create&&!result.created)process.exitCode=1
+   }
  }catch(e){console.error(e.message);process.exitCode=1}
 }

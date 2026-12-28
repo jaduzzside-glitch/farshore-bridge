@@ -5,9 +5,10 @@ import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask,normalizeGoal,inspectGLB} from './goals.mjs'
-import {find} from './find.mjs'
+import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
+export const chooseSkill=goal=>matchSkill(catalog,goal)
 const ids=Object.keys(catalog)
 export const tool={name:'farshore_library',description:'Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
  inputSchema:{type:'object',additionalProperties:false,properties:{

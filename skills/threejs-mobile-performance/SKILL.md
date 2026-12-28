@@ -1,7 +1,9 @@
 ---
 name: threejs-mobile-performance
-description: Compare scroll jank before and after edits with Playwright (스크롤 끊김, 버벅임) or diagnose low FPS, lag, stutter or a blurry canvas in an existing Three.js WebGL scene on mobile. Use for 렉 걸려, 화질 올려줘 and frame drops after loading. Excludes server latency, 2D images and video.
+description: Diagnose an existing Three.js or WebGL game with frame drops, lag, blurry graphics, jagged edges or mobile FPS problems. Compare render resolution or Playwright scroll stutter before and after edits. 게임 렉, 그래픽 뭉개짐, 화질 개선, 프레임 드랍. Skip new games and network latency.
 ---
+
+If the project CLI is available, start with `farshore diagnose` from the project root. Inspect the matching file and proposed tradeoff. For trusted local previews use the same --url on plan, apply and verify. Only apply authorized changes. If there is no candidate, use the measurements below.
 
 For scroll stutter with an existing Playwright page, run the bundled helper on an authorized disposable test page. No app edits or extra dependencies. Import from this skill's scripts directory. Wait for layout and fonts to settle, then use the same browser, content, viewport and starting position for both builds.
 

@@ -8,6 +8,18 @@
 
 Hold **W** or **↑** to cross. No install or account needed. The demo shares one renderer across two static zones. Separate sites use an explicit portal and keep their own game state.
 
+## Which skill fits this request?
+
+[Small agent index with ZIP digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) · [Try a request locally in your browser](https://jaduzzside-glitch.github.io/farshore-bridge/#search)
+
+From this checkout or the unpacked farshore skill folder, preview one match with Node 22.13+. Use `scripts/start.mjs` in the skill folder. No installation or project changes during selection.
+
+```sh
+node start.mjs --match "Build a playable 3D web game. Save tokens."
+```
+
+Expect the `farshore` skill and `walk` starter. For existing WebGL frame drops, tiled terrain and GLB inspection the matcher can suggest a smaller specialist skill. A candidate with `status=clarify` needs more context. Check the existing project first.
+
 ## Already have a Three.js project?
 
 [Install the project CLI](INSTALL.md#project-cli) once. Run `farshore diagnose` in your project. Read its JSON `next` field. No account, prompt upload or project scripts are needed for static checks.

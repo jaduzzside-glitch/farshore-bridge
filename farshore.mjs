@@ -75,6 +75,10 @@ async function execute(cmd,opts){
   const candidates=actions.map(({action:a})=>({kind:a.kind,path:a.path,...a.details}))
   const result={status:cmd==='diagnose'?'diagnosed':actions.length===1?'planned':actions.length?'choose-file':'no-change',intent,
    findings:findings.slice(0,10),omitted:Math.max(0,findings.length-10),candidates:candidates.slice(0,10),count:actions.length}
+  if(cmd==='diagnose'&&opts.goal){
+   const {chooseSkill}=await import('./library/index.mjs')
+   result.match=chooseSkill(opts.goal)
+  }
   if(cmd==='plan'){
    delete db.plan
    if(actions.length===1){
@@ -93,6 +97,7 @@ async function execute(cmd,opts){
   result.next=actions.length>1?'farshore plan --file <relative-path>':actions.length?next(cmd==='plan'?'apply':'plan'):'No automatic edit. Check the goal, file and supported formats.'
   if(cmd==='plan'&&db.plan?.baseline)result.next+=' --url <same-url>'
   if(cmd==='diagnose'&&actions.length===1)result.next=next('plan')+(opts.goal?' --goal <same-goal>':'')+(opts.file?' --file <same-file>':'')
+  if(result.match&&!actions.length)result.next=result.match.question||'Review '+result.match.skill+' for this task. No automatic project edit.'
   return result
  }
  if(cmd==='rollback')return undo(db)
