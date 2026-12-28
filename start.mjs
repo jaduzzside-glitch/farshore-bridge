@@ -27,12 +27,12 @@ export async function start(root,args){
     Object.keys(args).some(k=>!['goal','mode','create'].includes(k))||('create' in args&&typeof args.create!=='boolean'))throw Error('Expected {goal:string, create?:boolean}')
  if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
  const result=await library(null,{action:'pick',query:args.goal})
- if(!result.diagnose&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
+ if(result.tool!=='farshore_check_3d'&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
    return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
  }
  const missing=unsupported(args.goal)
  if(missing)return {created:false,code:'UNSUPPORTED',missing,reason:'These starter scenes do not implement that feature.'}
- if(result.id==='bridge'&&result.diagnose)return {created:false,module:'bridge',check:result.diagnose,demo:result.demo}
+ if(result.id==='bridge'&&result.diagnose)return {created:false,module:'bridge',check:result.diagnose,demo:result.demo,...(result.tool?{tool:result.tool,guide:result.guide}:{})}
  if(result.mode!=='cross'&&fixExisting(args.goal))return {created:false,tool:'farshore_library',module:'quality',check:result.diagnose,skill:'threejs-mobile-performance',guide:base+'solve/quality.html'}
  const mode=args.mode||result.mode
  const demo=mode?base+starters[mode][2]:null

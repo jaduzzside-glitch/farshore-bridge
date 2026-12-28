@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import {readFileSync as read} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {pairCases} from '../scripts/pair-cases.mjs'
+import {library} from '../library/index.mjs'
+import {start} from '../start.mjs'
+import {boundaryCheck} from '../library/goals.mjs'
+const record=JSON.parse(read('docs/solve/worlds.json'))
+assert.equal(record.check.sha256,createHash('sha256').update(read('docs/solve/worlds.zip')).digest('hex'))
+for(const values of Object.values(JSON.parse(read('docs/solve/pair-tokens.json')))){
+ assert.deepEqual(values.map(x=>x.slice(0,2)),pairCases.map(x=>[x.name,x.expected]))
+}
+for(const query of ['check if the portal between maps is blocked','두 월드의 지면 높이가 서로 달라','두 맵의 접속 지점에서 캐릭터가 바닥으로 빠진다','두 맵이 만나는 통로가 막혔는지 검사해','두 구역의 출입구 높이가 맞는지 확인해줘','게임 월드 이음새에서 캐릭터가 빠져','verify doorway clearance between two zones','check if the floors of both worlds align','a gap between maps']){
+ assert.equal((await library(null,{action:'pick',query})).tool,'farshore_check_3d',query)
+ assert.equal((await library(null,{action:'search',query})).matches[0].tool,'farshore_check_3d')
+ const plan=await start(null,{goal:query,create:true})
+ assert.equal(plan.created,false)
+ assert.equal(plan.tool,'farshore_check_3d')
+}
+for(const q of ['portal blocked by firewall between worlds','월드 포털 로그인 권한 확인','check the portal between worlds','parking zone boundary check','경계 근처 도시 인구 통계 확인','two maps have frame drops when crossing zones','월드 경계에서 렉 걸려','check sitemap gaps','Unity world gap','inspect a blocked doorway'])assert(!boundaryCheck(q),q)
+console.log('PASS paired geometry routing, negative controls, fixtures and kit integrity')

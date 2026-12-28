@@ -1,3 +1,5 @@
+#pair-check{color:#102a30;padding:16px;gap:14px}
+#pair-check output{font:14px/1.5 monospace}
 :root{color-scheme:dark;background:#081c20;color:#f5f5e8;font:17px/1.5 system-ui,sans-serif;--mint:#8bf5d0}
 body{margin:auto;width:min(1090px,90%)}
 header,footer,nav,form{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}

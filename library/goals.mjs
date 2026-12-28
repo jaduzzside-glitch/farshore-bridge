@@ -21,6 +21,15 @@ export function unsupported(q){
 export function pageTask(q){
  return /스크롤|웹페이지|웹사이트|브라우저 페이지|\b(?:scroll\w*|website|webpage|page animations?|DOM)\b/i.test(q)&&!/three\.?js|webgl|3d|렌더러/i.test(q)
 }
+// Require both a game-world context and a physical passage problem.
+export function boundaryCheck(q){
+ if(unrelated.test(q)||unsupported(q)||/도로명|부동산|지도 앱|출입국|배송|로그인|네트워크|접속 오류|방화벽|권한|인증|network|firewall|authentication|login|credentials|permission|cors|blocked by|sitemap|site map|parking|road map|유니티|언리얼|\b(unity|unreal|godot|2d)\b/i.test(q))return false
+ const world=/월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
+ const seam=/경계|통로|출입구|입구|접합|이음|틈|단차|바닥|지면|지형 높이|포털|포탈|문턱|충돌|맞물|\b(seams?|boundar\w*|doorways?|portals?|ground level|headroom|gaps?|entrances?|floor[s]?|passages?|clearance)\b/i
+ const check=/검사|확인|검증|점검|비교|호환|막히|막혔|막혀|맞는|다르|달라|안 맞|떠 있|빠[지져진졌]|추락|벌어|\b(check|inspect|test|validate|compare|align\w*|verify|blocked|mismatch\w*|stuck|fall\w*|gap[s]?)\b/i
+ const portalOnly=/포털|포탈|portal/i.test(q)&&!/지면|단차|경계|입구|바닥|통로|막[히혔혀]|gap|floor|headroom|clearance|blocked|stuck/i.test(q)
+ return !portalOnly&&world.test(q)&&seam.test(q)&&check.test(q)&&!crossingLag(q)
+}
 export function crossingLag(q){
  const boundary=/(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
  return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈추|멈춤|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)

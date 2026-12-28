@@ -6,7 +6,7 @@
       "description": "Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김, check two farshore.json boundaries). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:ff8b93f11c9dec5f3ab2643e6508aa2223c9d41097d9939d54a6eaaee4aaf2c3"
+      "digest": "sha256:ddc595f6ba734895e3d66f3a072240fb47be7bb871306ede17e5fda13573f351"
     },
     {
       "name": "blender-threejs-glb",

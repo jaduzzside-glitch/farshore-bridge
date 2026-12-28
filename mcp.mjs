@@ -11,7 +11,7 @@ const project=process.argv[2] || process.env.FARSHORE_PROJECT
 const root=project ? await realpath(project) : null
 const check={
  name:'farshore_check_3d',
- description:'Check public/farshore.json locally, or pass a small public manifest as JSON text without project setup. Set pair=true to check public/farshore.json and public/neighbor.json locally for gaps, headroom and opposite sides. Returns first repair.',
+ description:'Check Three.js map boundaries, floor gaps and blocked corridors. Read public/farshore.json locally, or pass a small public manifest as JSON text without project setup. Set pair=true to check public/farshore.json and public/neighbor.json locally for gaps, headroom and opposite sides. Returns first repair.',
  annotations:{readOnlyHint:true,openWorldHint:false},
  inputSchema:{type:'object',additionalProperties:false,properties:{pair:{type:'boolean',description:'Check the two fixed local files. Omit manifest.'},manifest:{type:'string',maxLength:32768,description:'Optional public JSON text. Prefer the local file for large inputs.'}}}
 }
@@ -68,7 +68,7 @@ for await(const line of createInterface({input:process.stdin})){
  if(req?.jsonrpc!=='2.0'||typeof req.method!=='string'){send({id:null,error:{code:-32600,message:'Invalid request'}});continue}
  const {id,method,params}=req
  if(id===undefined) continue
- if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.8.1'}}})
+ if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.8.2'}}})
  else if(method==='ping')send({id,result:{}})
  else if(method==='tools/list')send({id,result:{tools:[buildTool,tuneTool,tool,check,kit]}})
  else if(method==='tools/call'&&[kit.name,buildTool.name,tuneTool.name].includes(params?.name)){

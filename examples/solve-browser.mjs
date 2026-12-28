@@ -25,6 +25,15 @@ try{
  }
  page.off('request',track)
  assert.deepEqual(sent,[])
+ for(const query of ['두 구역의 출입구 높이가 맞는지 확인해줘','FPS drops when crossing zones']){
+   await page.fill('#search',query)
+   assert.equal(await page.getAttribute('[data-copy]','data-copy'),'solve/worlds.json')
+ }
+ await page.press('#search','Enter')
+ await page.waitForURL('**/solve/worlds.html')
+ assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await page.goto(new URL('../index.html',start).href)
+ await page.waitForFunction(()=>!!document.querySelector('#search')?.oninput)
  await page.fill('#search','길찾기')
  await page.press('#search','Enter')
  await page.waitForURL('**/solve/path.html')
