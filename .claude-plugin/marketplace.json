@@ -7,8 +7,8 @@
     {
       "name": "farshore",
       "source": "./",
-      "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
-      "version": "0.12.0"
+      "description": "Build playable Three.js browser games and open worlds from short prompts. Reuse local starters, diagnose frame drops, stream terrain, connect maps and inspect Blender GLB files.",
+      "version": "0.13.0"
     }
   ],
   "metadata": {

@@ -1,7 +1,7 @@
 {
   "name": "farshore-web-bridge",
   "type": "module",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "bin": {
     "farshore": "farshore.mjs",
     "farshore-mcp": "mcp.mjs",
