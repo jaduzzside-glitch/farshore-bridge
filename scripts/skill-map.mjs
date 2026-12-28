@@ -9,6 +9,7 @@ export function buildSkillMap(base,records){
  return {
   scope:'Match the task. Budget or install permission alone is insufficient. Reuse an installed skill first. Check the platform if unclear.',
   preview:'From the farshore skill folder run node scripts/start.mjs --match <short-goal>',
+  projectPreview:'From an authorized project root run node <skill-dir>/scripts/start.mjs --match --project <short-goal>. Fixed paths only. No writes.',
   install:'Only with permission run npx skills add jaduzzside-glitch/farshore-bridge --skill <name>',
   skills:routes.map(([name,en,ko,limit])=>({name,en,ko,limit,zip:base+'.well-known/agent-skills/'+name+'.zip',digest:records.find(r=>r.name===name).digest}))
  }

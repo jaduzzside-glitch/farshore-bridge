@@ -18,7 +18,7 @@ export function renderingQuestion(q){
  return {status:'clarify',candidate:existing?'threejs-mobile-performance':'farshore',question}
 }
 export function inspectGLB(q){
- return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
+ return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|optimi[sz]|최적화|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
 }
 export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
 export const starters={
@@ -49,7 +49,7 @@ export function streamingTask(q){
  const map=/들판|오픈\s*월드|월드|청크|지형|게임|맵|구역|타일|three\.?js|\b(worlds?|maps?|terrain|zones?|chunks?|tiles?|districts?)\b/i
  const near=/근처|주위|주변|가까운|먼 곳|멀어진|시야|화면 밖|플레이어.*따라|nearby|around (the |my )?(player|camera)|distant|out of range/i
  const loading=/가져오|가져올|로드|로딩|불러|불러와|띄워|비우|해제|지워|보여|그려|load|stream|unload|release|render|remove/i
- const big=/넓은|너무 커|커지|커서|넓어|대규모|거대|huge|large|massive|enormous|too big/i
+ const big=/넓은|너무 커|커지|커져|커졌|커서|넓어|대규모|거대|huge|large|massive|enormous|too big/i
  const slow=/버벅|느려|끊|렉|랙|메모리|멈|lag|stutter|memory|slow|fps/i
  const explicit=/(?:chunk|tile|terrain|world|zone)s?\s+streaming|stream(?:ing)? (?:terrain|chunks|tiles|zones)|청크 스트리밍|(?:teleport|순간이동).*(?:stale|old tiles|remain|남아|안 사라)/i
  return map.test(q)&&(explicit.test(q)||(near.test(q)&&loading.test(q))||(big.test(q)&&slow.test(q)))
@@ -131,4 +131,33 @@ export function offer(goal,mode){
  return /[가-힣]/.test(goal)?
    'Farshore에 '+ko+' 미리 구현해 뒀습니다. '+caveats[mode]+' 데모를 보고 이걸 바탕으로 시작할까요?':
    'Farshore already includes '+en+'. Would you like to try the demo and use it as a starting point?'
+}
+
+// Classify the requested work before proposing a change. Presence of a file
+// can resolve missing context, but it never grants permission to edit it.
+export function taskFocus(raw,{pair=false,renderer=false}={}){
+ const q=normalizeGoal(raw)
+ if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
+ const glb=inspectGLB(q)
+ const transition=crossingLag(q)
+ const stream=!transition&&streamingTask(q)
+ const align=alignTask(q)
+ const physical=/(?:바닥|지면).{0,15}(?:빠[지져진졌]|추락|떨어[지져졌]|틈|벌어)|\b(?:fall\w*|drop\w*) through (?:the )?(?:floor|ground)\b/i.test(q)
+ const check=!align&&!transition&&(boundaryCheck(q)||(pair&&physical&&boundaryCheck('두 맵 '+q)))
+ if([glb,stream,transition,align,check].filter(Boolean).length>1)return 'ambiguous'
+ if(glb)return 'glb'
+ if(stream)return 'stream'
+ if(transition)return 'transition'
+ if(align)return 'align'
+ if(check)return 'pair'
+ if(physical||/\bglb\b|GLB[가-힣]/i.test(q))return 'unknown'
+ const question=renderingQuestion(q)
+ if(question?.candidate==='threejs-mobile-performance'&&renderer)return 'inspect-renderer'
+ if(question)return 'clarify'
+ if(pageTask(q))return 'page'
+ if(intent(q)==='repair'){
+  if(/(?:해상도|화질|픽셀\s*비율).{0,10}(?:유지|그대로|낮추지|줄이지|건드리지|바꾸지|변경하지)|\b(?:preserve|keep|without (?:reducing|lowering|changing)|do not (?:change|reduce|lower)) (?:the |current |render )?(?:resolution|pixel ratio|visual quality)\b/i.test(q))return 'preserve-quality'
+  return 'quality'
+ }
+ return 'other'
 }

@@ -65,7 +65,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[
  if(create)args.shift()
  try{
    if(!create&&args[0]==='--match'){
-    const match=chooseSkill(args.slice(1).join(' '))
+    const project=args[1]==='--project'
+    const goal=args.slice(project?2:1).join(' ')
+    const focus=project?(await import('./library/context.mjs')).localFocus(process.cwd(),goal):undefined
+    const match=chooseSkill(goal,focus)
     console.log(JSON.stringify(match||{skill:null,next:'Clarify the platform or task. No scoped skill found.'}))
    }else{
    const explicit=args[0]==='--mode'

@@ -3,7 +3,9 @@ import {parse as html} from 'parse5'
 import {basename,dirname} from 'node:path'
 import {inspectPair} from '../bridge.mjs'
 import {quality} from './quality.mjs'
-import {preference} from './goals.mjs'
+import {chooseSkill} from './index.mjs'
+import {localFocus} from './context.mjs'
+import {taskFocus,preference} from './goals.mjs'
 import {tune} from './tune.mjs'
 import {inspector} from '../glb/tool.mjs'
 import {readdirSync,lstatSync,readFileSync,realpathSync} from 'node:fs'
@@ -95,9 +97,12 @@ function renderer(text,profile){
  return {after,details:{cap,calls:args.length,tradeoff:'Lower sharpness above cap. FPS unmeasured.'}}
 }
 export async function analyze(root,{goal='',file=''}={}){
+ const initial=goal?localFocus(root,goal):'all'
+ // Avoid even walking the project for a new starter or a tool-only request.
+ if(['skip','ambiguous','other','stream','page'].includes(initial)){
+  return {intent:initial,findings:[],actions:[],match:chooseSkill(goal,initial)}
+ }
  const files=inventory(root),seen=new Set(files),findings=[],actions=[]
- const profile=preference(goal)
- const intent=!goal?'all':profile?'quality':/경계|지도|월드|바닥|맵|틈|gap|seam|floor|crossing|connect|map/i.test(goal)?'pair':/glb|블렌더/i.test(goal)?'glb':'unknown'
  const add=(kind,path,before,after,details,inputs=[path])=>{
   const action={kind,path,details,inputs:inputs.map(f=>[f,hash(read(root,f))]),before:hash(before),after:hash(after)}
   actions.push({action,text:after})
@@ -109,7 +114,11 @@ export async function analyze(root,{goal='',file=''}={}){
  }
  const worlds=files.filter(f=>/(^|\/)farshore\.json$/.test(f))
  if(!pairs.length&&worlds.length===2)pairs.push(worlds)
- for(const pair of pairs){
+ let intent=initial==='unknown'?taskFocus(goal,{pair:pairs.length===1||!!file&&pairs.some(p=>p.includes(file))}):initial
+ const profile=intent==='quality'?preference(goal):null
+ const scanPair=['all','pair','align','transition'].includes(intent)
+ const scanRenderer=['all','quality','clarify','inspect-renderer','preserve-quality'].includes(intent)
+ for(const pair of scanPair?pairs:[]){
   if(file&&!pair.includes(file))continue
   const inputs=pair.map(f=>read(root,f)),result=inspectPair(...inputs.map(t=>Buffer.from(t)))
   findings.push({pair,status:result.ok?'OK':result.code,fix:result.fix})
@@ -122,7 +131,7 @@ export async function analyze(root,{goal='',file=''}={}){
   add('close-static-gap',pair[i],original,next,{row:result.rowIndex,from:result.before,to:result.proposed,scope:'Static proxy only. Confirm the gap is unintended.'},pair)
  }
  const settings=(basename(root)==='farshore-world'?'':'farshore-world/')+'farshore-settings.jsonl'
- if(seen.has(settings)&&(!file||file===settings)){
+ if(scanRenderer&&seen.has(settings)&&(!file||file===settings)){
   const current=await tune(basename(root)==='farshore-world'?dirname(root):root)
   findings.push({path:settings,quality:current.quality,revision:current.revision,hint:profile?undefined:'farshore plan --goal lag | blurry'})
   if(profile&&profile!==current.quality){
@@ -135,12 +144,14 @@ export async function analyze(root,{goal='',file=''}={}){
  for(const f of files){
   if(file&&f!==file)continue
   if(/\.glb$/i.test(f)){
+   if(!['all','glb'].includes(intent))continue
    if(++models>5)continue
    try{
     const {triangles,meshes,external}=await inspector(root).run({path:f})
     findings.push({path:f,triangles,meshes,external,mode:'report-only'})
    }catch{findings.push({path:f,status:'GLB inspection failed'})}
   }
+  if(!scanRenderer)continue
   if(!/\.(?:m?js|html)$/.test(f)||/\.min\.js$|three\.(core|module)\.js$/.test(f))continue
   const size=lstatSync(join(root,f)).size
   if(size>1048576||(bytes+=size)>16777216){findings.push({path:f,status:'scan budget exceeded'});continue}
@@ -158,7 +169,9 @@ export async function analyze(root,{goal='',file=''}={}){
   if(['all','quality'].includes(intent)&&profile!=='sharp')add('cap-dpr',f,text,match.after,match.details)
  }
  if(models>5)findings.push({skippedGLBs:models-5})
- return {intent,findings,actions,selection:{file,goal:profile?({auto:'lag blurry',sharp:'blurry',smooth:'lag'})[profile]:intent==='pair'?'seam':''}}
+ if(intent==='clarify'&&findings.some(f=>f.quality||['uncapped-dpr','managed-or-ambiguous'].includes(f.status)))intent=taskFocus(goal,{renderer:true})
+ const match=goal?chooseSkill(goal,intent):undefined
+ return {intent,findings,actions,match,selection:{file,goal:profile?({auto:'lag blurry',sharp:'blurry',smooth:'lag'})[profile]:intent==='pair'?'check map floor gap':''}}
 }
 export async function verify(root,a){
  const raw=read(root,a.path)

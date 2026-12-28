@@ -1,5 +1,6 @@
 // Read-only routing. Inputs are data, never function names, shell commands or permissions.
-import {normalizeGoal,renderingQuestion,intent,unsupported,inspectGLB,streamingTask,boundaryCheck,alignTask,crossingLag,pageTask,preference} from './goals.mjs'
+import {localFocus} from './context.mjs'
+import {normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
 const allowed=['path','url','route','size','radius','tileMiB','budgetMiB']
 const skip=reason=>({status:'skip',reason})
 const ask=question=>({status:'clarify',question})
@@ -11,10 +12,12 @@ export async function route(root,args,entries){
  const korean=/[가-힣]/.test(goal)
  const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')
  if(!goal)return clarify()
- if(unsupported(goal))return skip(unsupported(goal))
- if(intent(goal)==='unrelated'||/유니티|언리얼|고도엔진|\b(?:unity|unreal|godot|roblox|2d)\b/i.test(goal))return skip('Outside the supported task scope.')
- const question=renderingQuestion(goal)
- if(question)return question
+ const focus=localFocus(root,goal)
+ if(focus==='skip')return skip(unsupported(goal)||'Outside the supported task scope.')
+ if(focus==='clarify')return renderingQuestion(goal)
+ if(focus==='ambiguous')return clarify()
+ if(focus==='preserve-quality')return {status:'preview',kind:'quality',tool:'farshore_library',result:{id:'quality',skill:'threejs-mobile-performance',next:'Keep resolution unchanged. Profile draw calls, frame gaps and loading.'}}
+ if(focus==='inspect-renderer')return {status:'preview',kind:'quality',tool:'farshore_library',result:{id:'quality',skill:'threejs-mobile-performance',next:'Inspect the existing Three.js renderer and measure blur and frame intervals before choosing a change.'}}
  const entry=id=>entries.get(id)
  const blocked=id=>({status:'disabled',selection:id})
  const selected=async(id,params,kind)=>{
@@ -23,12 +26,7 @@ export async function route(root,args,entries){
   return {status:'preview',kind,tool:entry(id).tool.name,result}
  }
  const need=(id,required,kind)=>entry(id)?{status:'needs_input',kind,tool:entry(id).tool.name,required}:blocked(id)
- const glb=inspectGLB(goal)
- const transition=crossingLag(goal)
- const stream=streamingTask(goal)&&!transition
- const check=boundaryCheck(goal)
- const align=alignTask(goal)
- if([glb,stream,check&&!align,align,transition].filter(Boolean).length>1)return clarify()
+ const glb=focus==='glb',transition=focus==='transition',stream=focus==='stream',check=focus==='pair',align=focus==='align'
  if(glb){
   if(!root||!inputs.path)return need('glb',[...(!root?['project directory']:[]),...(!inputs.path?['inputs.path (relative .glb)']:[])],'glb')
   return selected('glb',{path:inputs.path},'glb')

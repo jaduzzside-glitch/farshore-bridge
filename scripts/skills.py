@@ -25,7 +25,7 @@ starter = ['check.mjs','start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THR
            'docs/three.core.js','docs/three.module.js','docs/bridge.mjs',
            'docs/solve/catalog.json','docs/solve/city.mjs','docs/solve/city.LICENSE',
            'docs/solve/quality.mjs','docs/solve/quality.LICENSE']
-starter += ['library/'+x+'.mjs' for x in ('index','validate','find','goals','tune')]
+starter += ['library/'+x+'.mjs' for x in ('index','validate','find','goals','tune','context')]
 starter += ['docs/city/'+x for x in ('index.html','metro.glb','view.mjs','play.mjs','GLTFLoader.js','BufferGeometryUtils.js')]
 starter += ['docs/library/'+x for x in ('index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE')]
 starter += ['docs/'+side+'/'+x for side in ('pine','mesa') for x in ('index.html','farshore.json','local.json')]

@@ -71,14 +71,11 @@ async function execute(cmd,opts){
  const db=cmd==='diagnose'?null:load()
  if(cmd==='diagnose'||cmd==='plan'){
   if(cmd==='plan'&&db.plan){delete db.plan;save(db)}
-  const {intent,findings,actions,selection}=await analyze(root,opts)
+  const {intent,findings,actions,selection,match}=await analyze(root,opts)
   const candidates=actions.map(({action:a})=>({kind:a.kind,path:a.path,...a.details}))
   const result={status:cmd==='diagnose'?'diagnosed':actions.length===1?'planned':actions.length?'choose-file':'no-change',intent,
    findings:findings.slice(0,10),omitted:Math.max(0,findings.length-10),candidates:candidates.slice(0,10),count:actions.length}
-  if(cmd==='diagnose'&&opts.goal){
-   const {chooseSkill}=await import('./library/index.mjs')
-   result.match=chooseSkill(opts.goal)
-  }
+  if(opts.goal)result.match=match
   if(cmd==='plan'){
    delete db.plan
    if(actions.length===1){
@@ -97,7 +94,18 @@ async function execute(cmd,opts){
   result.next=actions.length>1?'farshore plan --file <relative-path>':actions.length?next(cmd==='plan'?'apply':'plan'):'No automatic edit. Check the goal, file and supported formats.'
   if(cmd==='plan'&&db.plan?.baseline)result.next+=' --url <same-url>'
   if(cmd==='diagnose'&&actions.length===1)result.next=next('plan')+(opts.goal?' --goal <same-goal>':'')+(opts.file?' --file <same-file>':'')
-  if(result.match&&!actions.length)result.next=result.match.question||'Review '+result.match.skill+' for this task. No automatic project edit.'
+  if(actions.length>1&&opts.goal)result.next+=' --goal <same-goal>'
+  if(result.match&&!actions.length){
+   const guidance={
+    'preserve-quality':'Keep resolution unchanged. Profile draw calls, frame gaps and loading before choosing a fix.',
+    stream:'Confirm independently loadable tiles. Supply route, tile size and memory budget to plan_world_streaming.',
+    transition:'Compare boundary and approach frame gaps in edge.report() on the same route before editing.',
+    align:'Preview alignZones with both entrance markers. Verify actual collisions separately.',
+    glb:findings.some(f=>Number.isFinite(f.triangles))?'Inspect mesh hotspots before changing the model.':'Supply a local GLB path to inspect_blender_glb.',
+    pair:findings.length?'Check the static pair report and test real collision both ways.':'Provide matching v1 boundary exports.'
+   }
+   result.next=result.match.question||result.match.scope||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'
+  }
   return result
  }
  if(cmd==='rollback')return undo(db)
@@ -139,7 +147,7 @@ async function main(){
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
  if(Object.keys(values).some(k=>k==='url'?!['plan','apply','verify'].includes(cmd):k==='id'?cmd!=='apply':!['plan','diagnose'].includes(cmd)))throw Error('Unexpected option')
- if(values.goal?.length>512||values.file==='')throw Error('Invalid selection')
+ if(values.goal?.length>512||(values.goal!==undefined&&!values.goal.trim())||values.file==='')throw Error('Invalid selection')
  const write=['apply','plan','rollback'].includes(cmd)
  if(cmd!=='diagnose')checkHome(write)
  if(write)writeFileSync(state+'.lock',String(process.pid),{flag:'wx',mode:0o600})

@@ -1,4 +1,4 @@
-import {intent,preference,renderingQuestion,normalizeGoal,unsupported,inspectGLB,streamingTask,alignTask,boundaryCheck,crossingLag,starterFor,base} from './goals.mjs'
+import {intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -46,19 +46,17 @@ export function find(catalog,query='',offset=0){
 }
 
 // Shared by the project CLI, portable skill and website. Return data, never execute it.
-export function matchSkill(catalog,raw){
+export function matchSkill(catalog,raw,focus=undefined){
  if(typeof raw!=='string'||raw.length>512)return null
  const q=normalizeGoal(raw)
- if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return null
- const question=renderingQuestion(q)
- if(question)return question
- const boundary=crossingLag(q)||alignTask(q)||boundaryCheck(q)
- const choices=[inspectGLB(q),streamingTask(q)&&!crossingLag(q),boundary]
- if(choices.filter(Boolean).length>1)return null
+ const task=focus??taskFocus(q)
+ if(['skip','ambiguous'].includes(task))return null
+ if(task==='clarify')return renderingQuestion(q)
  const result=(skill,guide,mode)=>({skill,...(mode?{mode}:{}),guide:base+'solve/'+guide+'.json'})
- if(choices[0])return {skill:'blender-threejs-glb',guide:base+'glb/'}
- if(choices[1])return result('threejs-world-streaming','threejs-world-streaming')
- if(boundary)return result('farshore','worlds')
+ if(task==='glb')return {skill:'blender-threejs-glb',guide:base+'glb/'}
+ if(task==='stream')return result('threejs-world-streaming','threejs-world-streaming')
+ if(['pair','align','transition'].includes(task))return result('farshore','worlds')
+ if(task==='inspect-renderer')return {...result('threejs-mobile-performance','quality'),scope:'Inspect existing rendering first. No inferred quality change.'}
  const [id]=find(catalog,q)
  if(id==='quality')return result('threejs-mobile-performance','quality')
  const mode=starterFor(q,id)

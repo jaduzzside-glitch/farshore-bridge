@@ -62,6 +62,9 @@ try{
  const floor=z=>JSON.stringify({v:1,rows:[[0,0,-.5,z,8,1,2,123]]})+'\n'
  put('public/farshore.json',floor(1.125));put('public/neighbor.json',floor(-1))
  assert.equal(run('diagnose').findings.find(x=>x.pair).status,'GAP')
+ assert.equal(run('plan','--goal','바닥에 자꾸 빠져').candidates[0].kind,'close-static-gap')
+ assert.equal(run('apply').status,'applied')
+ assert(run('rollback').originalBytes)
  assert.equal(run('plan').candidates[0].kind,'close-static-gap')
  put('public/neighbor.json',floor(-1)+' ')
  assert.equal(run('apply').status,'error')
@@ -75,6 +78,10 @@ try{
  mkdirSync(path('farshore-world'))
  const settings='farshore-world/farshore-settings.jsonl',original=JSON.stringify(initial('metro'))+'\n'
  put(settings,original)
+ for(const goal of ['맵 넘어갈 때만 끊겨','맵이 커져서 버벅여','유니티 게임 프레임 드랍','GLB 최적화','폰에서 렉 걸리는데 해상도는 유지해줘','fix lag without lowering resolution']){
+  assert.equal(run('plan','--goal',goal).status,'no-change',goal)
+  assert.equal(get(settings),original)
+ }
  assert.equal(run('plan','--goal','화질 올려줘').candidates[0].to,'sharp')
  assert.equal(run('apply').checks.revision,1)
  assert.equal(run('verify').checks.quality,'sharp')

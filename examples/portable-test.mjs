@@ -25,6 +25,7 @@ try{
    assert.deepEqual(readdirSync(cwd),[])
    const made=cli('--create','--mode',mode)
    assert(made.created&&made.mode===mode)
+   if(mode==='metro')assert.equal(cli('--match','--project','기존 게임 그래픽 개선해줘').skill,'threejs-mobile-performance')
    const path=join(cwd,made.folder)
    const files=readdirSync(path,{recursive:true,withFileTypes:true}).filter(f=>f.isFile())
    assert.equal(files.length,made.files)
