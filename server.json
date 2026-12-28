@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Create Three.js worlds, inspect GLB, plan streaming, tune visuals and check map connections.",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.13.1/farshore.mcpb",
-      "fileSha256": "6a0255adc571e53a36d4e4c9a9db1b069fcb676cd1ea1144dfe82e43ec33c816",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.14.0/farshore.mcpb",
+      "fileSha256": "09e72fd89425b90660b806cae795d972c912c3cbf145fa2659bfe2aeab288ef9",
       "transport": {
         "type": "stdio"
       }

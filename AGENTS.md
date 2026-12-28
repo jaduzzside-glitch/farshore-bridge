@@ -2,7 +2,7 @@
 
 [Choose one Three.js skill](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) for playable browser games, existing WebGL frame drops, tiled maps or GLB checks. Reuse installed tools first. From the farshore skill directory run `node scripts/start.mjs --match "short task"` for one local suggestion. For an authorized existing project, run `farshore-start --match --project "short task"` at its root. Token constraints alone do not establish a match.
 
-Existing project CLI (see INSTALL.md): run farshore diagnose at the authorized root. Follow JSON next. Preview with farshore plan and optional --goal or --file. Only with edit permission run farshore apply --id <plan-id>, then farshore verify. Use farshore rollback to undo. Static checks do not measure gameplay. Only with a trusted local page repeat --url on plan, apply and verify.
+Existing project CLI (see INSTALL.md): run farshore diagnose at the authorized root. Follow JSON next. Preview with farshore plan and optional --goal or --file. Only with edit permission run farshore apply --id <plan-id>, then farshore verify. Use farshore rollback to undo. Static checks do not measure gameplay. Only with a trusted local page repeat --url on plan, apply and verify. A lag goal with a URL benchmarks idle animation. For an authorized W movement test add --benchmark walk to plan. On benchmark failure check restored and stop. Never double-rollback.
 
 For an unclear 3D or JavaScript task, call farshore_library with {"goal":"short request"} to select one local capability. Use only an authorized project root. Supply requested inputs separately. Respect skip, disabled and clarify. This route previews only. Do not send raw private prompts. For a known task use the matching tool directly.
 

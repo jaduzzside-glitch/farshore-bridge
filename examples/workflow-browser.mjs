@@ -18,12 +18,26 @@ camera.position.z=3
 scene.add(new T.Mesh(new T.BoxGeometry(),new T.MeshNormalMaterial()))
 renderer.render(scene,camera)`
 writeFileSync(path,scene)
-let stale=false
+let stale=false,delay='0'
+const animation=`
+let previous=0,walk=false
+addEventListener('keydown',e=>{if(e.key==='w')walk=true})
+function draw(t){
+ if(t-previous>=window.delay(renderer.domElement.width)){
+  previous=t
+  if(walk)camera.position.x=Math.sin(t/1000)
+  scene.rotation.y=t/1000
+  renderer.render(scene,camera)
+ }
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)`
+
 const server=createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
  if(req.url==='/')return res.end('<script type="importmap">{"imports":{"three":"/three.module.js"}}</script><script type="module" src="/app.js"></script>')
  res.setHeader('Content-Type','text/javascript')
- if(req.url==='/app.js')return res.end(stale?scene:readFileSync(path))
+ if(req.url==='/app.js')return res.end(stale?scene:'window.delay=width=>'+delay+';\n'+readFileSync(path,'utf8'))
  if(['/three.module.js','/three.core.js'].includes(req.url))return res.end(readFileSync('node_modules/three/build'+req.url))
  res.writeHead(404).end()
 })
@@ -49,4 +63,40 @@ try{
  await assert.rejects(run('apply','--url',url),e=>e.stdout.includes('Restored original'))
  assert.equal(readFileSync(path,'utf8'),scene)
  console.log('PASS render and automatic recovery on stale preview')
+ stale=false
+ await assert.rejects(run('plan','--url',url,'--benchmark','idle'),e=>e.stdout.includes('animation stopped'))
+ const animated=scene+'\n'+animation
+ writeFileSync(path,animated)
+ const same=()=>assert.equal(readFileSync(path,'utf8'),animated)
+ const fails=async(cmd,expected)=>{
+  await assert.rejects(run(cmd,'--url',url),e=>{
+   const result=JSON.parse(e.stdout)
+   assert.equal(result.restored,true,e.stdout)
+   console.log(cmd,result.performance?.decision,result.performance?.drawFpsChangePct)
+   assert(expected.includes(result.performance.decision),e.stdout)
+   return true
+  })
+  same()
+ }
+ // Deliberately pace the animated fixture. This tests the decision, not real-world gains.
+ delay='width>500?125:0'
+ const walk=await run('plan','--goal','lag','--url',url,'--benchmark','walk')
+ assert.equal(walk.render.route,'walk')
+ const applied=await run('apply','--url',url,'--id',walk.id)
+ assert.equal(applied.checks.render.decision,'improved')
+ console.log('Controlled draw FPS',walk.render.drawFps,applied.checks.render.after.drawFps)
+ await assert.rejects(run('verify'),e=>e.stdout.includes('same --url'))
+ await assert.rejects(run('verify','--url',url+'wrong'),e=>e.stdout.includes('same --url'))
+ assert.notEqual(readFileSync(path,'utf8'),animated)
+ assert.equal((await run('verify','--url',url)).checks.render.decision,'improved')
+ delay='180'
+ await fails('verify',['regressed'])
+ delay='width>500?0:150'
+ assert.equal((await run('plan','--url',url,'--goal','lag')).render.route,'idle')
+ await fails('apply',['regressed'])
+ delay='100'
+ await run('plan','--url',url,'--benchmark','idle')
+ await fails('apply',['inconclusive','regressed'])
+ await assert.rejects(run('rollback'),e=>e.stdout.includes('No saved change'))
+ console.log('PASS measured apply, recheck, no gain and rollback')
 }finally{server.close();rmSync(root,{recursive:true,force:true})}

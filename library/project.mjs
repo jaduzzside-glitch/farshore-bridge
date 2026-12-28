@@ -84,9 +84,11 @@ function renderer(text,profile){
  const calls=all.filter(n=>n.type==='CallExpression'&&n.callee.type==='MemberExpression'&&src(n.callee)===id+'.setPixelRatio')
  if(!calls.length)return null
  if(calls.length>32)return {status:'many renderer changes'}
+ // Drawing loops commonly call Math.sin. Reject local bindings and assignments.
+ const mathCalls=new Set(all.filter(n=>n.type==='CallExpression'&&n.callee.type==='MemberExpression'&&!n.callee.computed).map(n=>n.callee.object))
  const args=calls.map(n=>n.arguments[0])
  if(calls.some(n=>n.arguments.length!==1)||args.some(a=>!['window.devicePixelRatio','globalThis.devicePixelRatio','devicePixelRatio'].includes(src(a)))||
-    all.some(n=>n.type==='Identifier'&&n.name==='Math')||
+    all.some(n=>n.type==='Identifier'&&n.name==='Math'&&!mathCalls.has(n))||
     all.some(n=>n.type==='Identifier'&&n.name===id&&n!==renderers[0].id&&
       !objects.has(n)))return {status:'managed-or-ambiguous'}
  // Use the existing quality policy's density ceiling, independent of canvas size.

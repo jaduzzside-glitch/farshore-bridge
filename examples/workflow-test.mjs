@@ -45,6 +45,12 @@ try{
  assert.equal(run('plan','--file','main.js').status,'planned')
  assert.equal(run('plan','--goal','check GLB').status,'no-change')
  assert.equal(run('apply').status,'error')
+ for(const code of ['const Math={};','function local(Math){}','Math.min=()=>1;']){
+  put('main.js',code+js)
+  assert.equal(run('diagnose','--file','main.js').count,0)
+ }
+ put('main.js',js+'Math.sin(0)')
+ assert.equal(run('diagnose','--file','main.js').count,1)
  put('main.js',js.replace('window.devicePixelRatio','Math.min(window.devicePixelRatio,2)'))
  put('other.mjs','// '+js.replaceAll('\n',' '))
  symlinkSync(path('other.mjs'),path('link.js'))

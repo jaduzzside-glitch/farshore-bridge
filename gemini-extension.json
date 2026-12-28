@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Build playable Three.js browser games and open worlds from short prompts. Reuse local starters, diagnose frame drops, stream terrain, connect maps and inspect Blender GLB files.",
   "mcpServers": {
     "farshore": {
