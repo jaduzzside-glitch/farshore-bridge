@@ -5,8 +5,10 @@
 Requires Node 22.13+ and npm. The CLI is available in this pinned source revision. The earlier v0.12.0 release assets predate these commands.
 
 ```sh
-npm install -g --ignore-scripts https://codeload.github.com/jaduzzside-glitch/farshore-bridge/tar.gz/40ea16dc4008713e2b555afc16469bbdfede848a
+npm install -g --ignore-scripts https://codeload.github.com/jaduzzside-glitch/farshore-bridge/tar.gz/49961686af2c02eab424399ecb538da44bc91ade
 ```
+
+To find one skill without reading the full catalog, use [the task map](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) or run `farshore-start --match "My Three.js game looks blurry"`. If the CLI is already installed, `farshore diagnose --goal "my game stutters"` also checks the current project. A match is a suggestion only. Resolve a clarification before choosing a skill.
 
 In a trusted project, start with `farshore diagnose`. Follow the JSON `next` field. Only run `farshore apply` after checking the candidate and having permission to edit. To bind an approval to one proposal use `farshore apply --id <plan-id>`.
 
