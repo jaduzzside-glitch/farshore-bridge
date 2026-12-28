@@ -1,5 +1,44 @@
 # Install Farshore for coding agents
 
+## Project CLI
+
+Requires Node 22.13+ and npm. The CLI is available in this pinned source revision. The earlier v0.12.0 release assets predate these commands.
+
+```sh
+npm install -g --ignore-scripts https://codeload.github.com/jaduzzside-glitch/farshore-bridge/tar.gz/40ea16dc4008713e2b555afc16469bbdfede848a
+```
+
+In a trusted project, start with `farshore diagnose`. Follow the JSON `next` field. Only run `farshore apply` after checking the candidate and having permission to edit. To bind an approval to one proposal use `farshore apply --id <plan-id>`.
+
+| Command | Result |
+| --- | --- |
+| `farshore diagnose` | Read-only findings and candidates |
+| `farshore plan` | Save one selected edit outside the project. Choose among candidates with `--file src/main.js` or narrow by `--goal "렉 걸려"` |
+| `farshore apply` | Recheck inputs, back up, replace one file, verify and restore on failed checks |
+| `farshore verify` | Independently recheck the latest applied file |
+| `farshore rollback` | Restore original bytes unless intervening edits would be lost |
+
+A new plan supersedes any pending plan. Keep up to eight originals per project under `~/.farshore-local`. The backups can contain private source. Keep them private. No analytics. Do not edit concurrently.
+
+### Optional render check
+
+Only use a trusted, running local page with local assets. This opens the page in a fresh Chromium or Chrome session and executes its JavaScript. Use the same URL each time. Static checks do not launch the application.
+
+```sh
+farshore plan --url http://127.0.0.1:8000/
+farshore apply --url http://127.0.0.1:8000/
+farshore verify --url http://127.0.0.1:8000/
+```
+
+The check looks for visible WebGL draw calls, stable CSS size and no uncaught page exceptions. For a DPR cap it also requires a smaller drawing buffer. It reports 60 idle animation intervals at 390×844 CSS pixels and DPR 3. Measure gameplay and visual quality on your own route. An independent verify failure leaves files intact so you can inspect them and run rollback.
+
+### Scope
+
+- JS, MJS or inline HTML module with a top-level Three.js WebGLRenderer and direct devicePixelRatio calls. Default cap 1.75, smooth cap 1.15. Lower resolution can soften details. Managed settings, TypeScript and ambiguous renderers are skipped.
+- Generated city settings use a goal such as `lag` or `blurry`. Run in the generated farshore-world directory or its parent.
+- Two Farshore v1 exports, either farshore.json with neighbor.json alongside it or exactly two farshore.json files. Only unintended single-floor gaps at z=0 up to 0.25 units can be closed. This edits proxy data and rechecks both orders. Validate live collisions separately.
+- Scan up to four nested directory levels, skipping hidden paths, links and common build and dependency folders. Inspect up to five GLBs. Use `--file` for one exact project-relative file. A no-change result does not certify performance or compatibility.
+
 **[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.12.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.

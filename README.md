@@ -8,6 +8,21 @@
 
 Hold **W** or **↑** to cross. No install or account needed. The demo shares one renderer across two static zones. Separate sites use an explicit portal and keep their own game state.
 
+## Already have a Three.js project?
+
+[Install the project CLI](INSTALL.md#project-cli) once. Run `farshore diagnose` in your project. Read its JSON `next` field. No account, prompt upload or project scripts are needed for static checks.
+
+```sh
+farshore diagnose
+farshore plan
+farshore apply
+farshore verify
+# Optional undo
+farshore rollback
+```
+
+Try `farshore plan --goal "frame drops"` to focus on render resolution. A plan can cap an unbounded pixel ratio, tune a generated city or close a small static floor gap. GLB inspection is read-only. Review the candidate before applying.
+
 ## What can you skip?
 
 | Your request | Work you can skip | Try it |

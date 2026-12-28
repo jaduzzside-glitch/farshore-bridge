@@ -1,5 +1,7 @@
 # Farshore v0.9 | connect an existing browser world
 
+Existing project CLI (see INSTALL.md): run farshore diagnose at the authorized root. Follow JSON next. Preview with farshore plan and optional --goal or --file. Only with edit permission run farshore apply --id <plan-id>, then farshore verify. Use farshore rollback to undo. Static checks do not measure gameplay. Only with a trusted local page repeat --url on plan, apply and verify.
+
 For an unclear 3D or JavaScript task, call farshore_library with {"goal":"short request"} to select one local capability. Use only an authorized project root. Supply requested inputs separately. Respect skip, disabled and clarify. This route previews only. Do not send raw private prompts. For a known task use the matching tool directly.
 
 [Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)

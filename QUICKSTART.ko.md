@@ -6,6 +6,21 @@
 
 휴대폰에서는 화면 아래 ↑를 길게 누르고, 키보드에서는 W를 누르세요. 숲과 협곡은 같은 사이트에서 렌더러 하나로 이어집니다. 서로 다른 사이트를 연결할 때는 사용자가 포털을 선택합니다.
 
+## 기존 프로젝트 자동 점검
+
+[CLI 설치](INSTALL.md#project-cli) 후 작업 폴더에서 실행하세요. 예전 v0.12.0 다운로드 파일에는 새 명령이 들어 있지 않습니다.
+
+```sh
+farshore diagnose
+farshore plan
+farshore apply
+farshore verify
+```
+
+`plan`에서 변경할 파일과 설정을 확인하고, 되돌릴 때만 `farshore rollback`을 실행하세요. 후보가 여러 개면 `farshore plan --file src/main.js`로 선택합니다. 생성한 도시가 끊기면 `farshore plan --goal "렉 걸려"`로 화질 조정을 제안받을 수 있습니다.
+
+기본 검사는 앱을 실행하지 않습니다. 실행 중인 신뢰할 수 있는 로컬 페이지가 있으면 plan, apply, verify에 같은 `--url http://127.0.0.1:8000/`을 붙여 실제 화면도 확인합니다. 프레임 속도 개선이나 캐릭터 충돌까지 보장하지는 않습니다.
+
 ## 내 도시로 바꾸기
 
 [도시 소스 ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip)을 빈 폴더에 풀고 그 위치에서 아래 명령을 실행하세요. Python 3와 WebGL2 브라우저가 있으면 됩니다.
