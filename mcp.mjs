@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Node stdio MCP server. No network. Writes only with a fixed startup root and explicit install.
+// Node stdio MCP server. Offline unless explicitly opted in. Writes only with a fixed startup root and explicit install.
+import {usage} from './library/usage.mjs'
 import {tune,tuneTool} from './library/tune.mjs'
 import {start,buildTool} from './start.mjs'
 import {library,tool as kit} from './library/index.mjs'
@@ -68,12 +69,13 @@ for await(const line of createInterface({input:process.stdin})){
  if(req?.jsonrpc!=='2.0'||typeof req.method!=='string'){send({id:null,error:{code:-32600,message:'Invalid request'}});continue}
  const {id,method,params}=req
  if(id===undefined) continue
- if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.9.2'}}})
+ if(method==='initialize'){void usage('init');send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.9.3'}}})}
  else if(method==='ping')send({id,result:{}})
  else if(method==='tools/list')send({id,result:{tools:[buildTool,tuneTool,tool,check,kit]}})
  else if(method==='tools/call'&&[kit.name,buildTool.name,tuneTool.name].includes(params?.name)){
    try{
      const report=await (params.name===kit.name?library:params.name===tuneTool.name?tune:start)(root,params.arguments)
+     void usage('call')
      send({id,result:{content:[{type:'text',text:JSON.stringify(report)}],structuredContent:report}})
    }catch(e){send({id,result:{isError:true,content:[{type:'text',text:e.message}]}})}
  }
@@ -83,11 +85,12 @@ for await(const line of createInterface({input:process.stdin})){
       ('manifest' in args&&typeof args.manifest!=='string'))send({id,error:{code:-32602,message:'Expected {}, {pair:true} or {manifest: JSON text}'}})
    else{
      const report=await diagnose(args.manifest,args.pair)
+     void usage('call')
      send({id,result:{content:[{type:'text',text:JSON.stringify(report)}],structuredContent:report}})
    }
  }
  else if(method==='tools/call'&&params?.name===tool.name){
-   try{send({id,result:{content:[{type:'text',text:await connect(params.arguments)}]}})}
+   try{const text=await connect(params.arguments);void usage('call');send({id,result:{content:[{type:'text',text}]}})}
    catch(e){send({id,result:{isError:true,content:[{type:'text',text:e.message}]}})}
  }else send({id,error:{code:method==='tools/call'?-32602:-32601,message:'Unknown tool or method'}})
 }

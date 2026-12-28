@@ -1,5 +1,10 @@
 # Install Farshore for coding agents
 
+**Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
+
+This sends initialization and completed tool calls (including previews and diagnostic findings) to https://farshore-worlds.jaduzzside.chatgpt.site/api/usage with UTC month, random monthly profile and random event ID. No tool name, project, prompt, result or account is sent. The host receives ordinary connection metadata including IP. A profile is shared across MCP instances using the same home folder. Delete ~/.farshore-usage after disabling to clear local IDs. The collector stores the UTC day, event type and IDs, purges prior months on next accepted activity or operator read, and reports aggregate counts only. Delivery is best effort. These counts cannot identify individual people or prove successful outcomes.
+
+
 [Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
 
 Use `measurePage()` to sample animation callback gaps while scrolling an existing page. In a continuously rendering Three.js view, `await probe(renderer)` compares normal, reduced and restored resolution. Pause other resolution controllers first. Repeat in a steady scene before changing image quality. Both functions are in the standalone threejs-mobile-performance skill.
@@ -26,7 +31,7 @@ Review the package first, then choose a single client.
 - Codex CLI — `codex plugin marketplace add jaduzzside-glitch/farshore-bridge` then `codex plugin add farshore@farshore-tools`
 - Claude Code — `/plugin marketplace add jaduzzside-glitch/farshore-bridge` then `/plugin install farshore@farshore-tools`
 - Gemini CLI — `gemini extensions install https://github.com/jaduzzside-glitch/farshore-bridge`
-- Antigravity — [download and extract the plugin](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.2/Farshore-Plugins-0.9.2.zip) and use the portable package or local MCP setup below.
+- Antigravity — [download and extract the plugin](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.3/Farshore-Plugins-0.9.3.zip) and use the portable package or local MCP setup below.
 
 ## Local installation
 From the root of a trusted checkout, choose one integration. Node 22.13+ must be on PATH. No API keys or dependency installation required for the tools.
@@ -45,10 +50,10 @@ Merge into the client's MCP settings. Replace both example paths. The project pa
 {"mcpServers":{"farshore":{"command":"node","args":["/absolute/path/to/mcp.mjs","/absolute/game"]}}}
 ```
 
-Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. Do not write files.” No network is used. For a project with public/farshore.json, run farshore_check_3d. Installation requires explicit install=true and a new farshore/ directory. Remove the plugin or MCP setting to disconnect. The adapter in a game remains yours.
+Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. Do not write files.” Offline by default. For a project with public/farshore.json, run farshore_check_3d. Installation requires explicit install=true and a new farshore/ directory. Remove the plugin or MCP setting to disconnect. The adapter in a game remains yours.
 
 ## MCP bundles
-[Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.2/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
+[Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.3/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
 
 ### Local tools · first run
 For a small public example with no project folder, invoke farshore_check_3d with `{"manifest":"{\"v\":1,\"rows\":[[0,0,0,0,1,1,1,0]]}"}`. Keep large or private geometry out of chat and use local file mode. Pass a page such as https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html to farshore_connect_3d. It resolves farshore.json alongside the page. Use a trailing slash for directories. Subpath support does not establish a return link automatically.

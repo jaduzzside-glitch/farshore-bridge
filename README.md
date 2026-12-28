@@ -1,5 +1,10 @@
 # Farshore · Blender to Three.js open world starter + offline MCP
 
+**Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
+
+This sends initialization and completed tool calls (including previews and diagnostic findings) to https://farshore-worlds.jaduzzside.chatgpt.site/api/usage with UTC month, random monthly profile and random event ID. No tool name, project, prompt, result or account is sent. The host receives ordinary connection metadata including IP. A profile is shared across MCP instances using the same home folder. Delete ~/.farshore-usage after disabling to clear local IDs. The collector stores the UTC day, event type and IDs, purges prior months on next accepted activity or operator read, and reports aggregate counts only. Delivery is best effort. These counts cannot identify individual people or prove successful outcomes.
+
+
 [Three.js open world chunk streaming](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html) · [Agent task and measured counts](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.json) · [Standalone skill](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip)
 
 For a large map that stutters as the player moves, check whether the terrain has separately loadable tiles first. Keep overlapping cells, unload distant terrain, cancel stale loads after teleport. The 20-stop synthetic route takes 66 loads vs 180 rebuilding all nine tiles at each stop. Measure your own FPS and memory. For a single model or a first-render stall, profile before choosing streaming.
@@ -75,7 +80,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.2/farshore-web-bridge-0.9.2.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.3/farshore-web-bridge-0.9.3.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -91,7 +96,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.2/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.3/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
