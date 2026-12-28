@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Stream Three.js open world chunks, align map entrances and diagnose frame drops.",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.1/farshore.mcpb",
-      "fileSha256": "78b25f09787edef886994291d6442f99f7989fb8eafdac24f05c87e005661617",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.2/farshore.mcpb",
+      "fileSha256": "5fcd19097b76d1db5627cc38224e9c23f6a9c44d592a6bc89bf77cef1a4ad4e5",
       "transport": {
         "type": "stdio"
       }

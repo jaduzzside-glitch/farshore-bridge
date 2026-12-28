@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask} from './goals.mjs'
+import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask,normalizeGoal,inspectGLB} from './goals.mjs'
 import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -38,9 +38,17 @@ async function status(dir,files){
  }
 }
 export async function library(root,args={}){
- const {action='search',query='',modules,offset=0}=args
+ const {action='search',modules,offset=0}=args
+ let {query=''}=args
  if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['pick','tasks','search','inspect','presets','plan','install','undo'].includes(action)||
     Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
+ if(action==='pick'||action==='search'){
+   query=normalizeGoal(query)
+   if(inspectGLB(query)){
+     const task={id:'glb',skill:'blender-threejs-glb',demo:base+'glb/',guide:base+'.well-known/agent-skills/blender-threejs-glb.zip',diagnose:'Inspect local GLB metadata before editing. Keep the file local. Verify the actual render separately.'}
+     return action==='pick'?task:{matches:[task],nextAction:'pick'}
+   }
+ }
  if(action==='tasks'){
    const tasks=JSON.parse(await source('../docs/solve/tasks.json'))
    const list=tasks.filter(t=>[t.id,t.title,t.ko].some(s=>s.toLowerCase().includes(query.toLowerCase())))

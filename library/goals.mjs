@@ -1,4 +1,12 @@
 // Local, deterministic routing. Never put the user's words into a URL or shell command.
+// Normalize search text only. Never rewrite an executable path or a URL.
+export function normalizeGoal(q){
+ return q.normalize('NFKC').replace(/([a-z])([A-Z])/g,'$1 $2')
+   .replace(/[_‐‑–—-]+/g,' ').replace(/\s+/g,' ').trim()
+}
+export function inspectGLB(q){
+ return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|too (?:large|big)|won't load|fails? to load|검사|진단|분석|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
+}
 export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
 export const starters={
  walk:['Walk a 3D village','골목 산책','city/?mode=walk'],

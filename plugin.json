@@ -1,6 +1,21 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
-  "version": "0.9.1",
-  "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets."
+  "version": "0.9.2",
+  "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
+  "author": {
+    "name": "Farshore contributors",
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge"
+  },
+  "license": "MIT",
+  "homepage": "https://jaduzzside-glitch.github.io/farshore-bridge/",
+  "repository": "https://github.com/jaduzzside-glitch/farshore-bridge",
+  "keywords": [
+    "threejs",
+    "open-world",
+    "chunk-streaming",
+    "blender",
+    "glb",
+    "frame-pacing"
+  ]
 }

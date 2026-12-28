@@ -68,7 +68,7 @@ for await(const line of createInterface({input:process.stdin})){
  if(req?.jsonrpc!=='2.0'||typeof req.method!=='string'){send({id:null,error:{code:-32600,message:'Invalid request'}});continue}
  const {id,method,params}=req
  if(id===undefined) continue
- if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.9.1'}}})
+ if(method==='initialize')send({id,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'farshore',version:'0.9.2'}}})
  else if(method==='ping')send({id,result:{}})
  else if(method==='tools/list')send({id,result:{tools:[buildTool,tuneTool,tool,check,kit]}})
  else if(method==='tools/call'&&[kit.name,buildTool.name,tuneTool.name].includes(params?.name)){
