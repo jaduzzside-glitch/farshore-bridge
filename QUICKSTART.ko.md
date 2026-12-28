@@ -1,4 +1,40 @@
-# Farshore 시작하기
+# Farshore로 첫 3D 월드 만들기
+
+빈 화면에서 시작할 때는 걷고 돌아볼 수 있는 도시를 가져오세요. 이미 만든 지도가 있다면 기존 장면을 유지하면서 두 지도의 바닥이 맞닿는지 먼저 검사할 수 있습니다.
+
+**[12초 영상](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/) · [숲에서 협곡까지 걷기](https://jaduzzside-glitch.github.io/farshore-bridge/pine/) · [도시 둘러보기](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=metro)**
+
+휴대폰에서는 화면 아래 ↑를 길게 누르고, 키보드에서는 W를 누르세요. 숲과 협곡은 같은 사이트에서 렌더러 하나로 이어집니다. 서로 다른 사이트를 연결할 때는 사용자가 포털을 선택합니다.
+
+## 내 도시로 바꾸기
+
+[도시 소스 ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip)을 빈 폴더에 풀고 그 위치에서 아래 명령을 실행하세요. Python 3와 WebGL2 브라우저가 있으면 됩니다.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+[내 컴퓨터에서 열기](http://127.0.0.1:8000/) · [야경, 마을, 수집 게임 등 예제 6종](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+
+## 기존 프로젝트에서 AI에게 맡기기
+
+[설치 안내](INSTALL.md)에 따라 MCP를 연결한 뒤 아래처럼 요청하세요. 한국어와 영어의 표현을 규칙으로 분류하므로 먼저 선택한 도구와 입력을 확인하세요.
+
+> 두 지도 사이에서 캐릭터가 떨어져. Farshore로 바닥이 끊긴 곳부터 찾아줘. 파일은 그대로 두고 문제가 있는 위치와 확인 방법을 알려줘.
+
+플러그인 없이도 저장소 루트에서 Node 22.13 이상으로 예제 경계를 검사할 수 있습니다.
+
+```sh
+node check.mjs --pair docs/pine/farshore.json docs/mesa/farshore.json
+```
+
+예제에서는 `"ok":true`가 나옵니다. 실제 프로젝트에서는 두 경로를 Farshore v1 경계 파일로 바꾸세요. 정적 바닥과 머리 위 공간만 검사하므로 캐릭터 충돌과 왕복 이동은 게임에서 확인해야 합니다.
+
+예제 원문 두 개를 AI에게 보낼 때와 로컬 명령 및 결과를 보낼 때의 입력량은 각각 **6,871토큰과 90토큰**입니다. 작은 지도 두 개에서는 각각 75토큰과 90토큰이었습니다. 설치와 재시도, 모델 답변은 제외한 [비교 결과](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html)입니다.
+
+[재현 사례나 검증 결과 공유하기](https://jaduzzside-glitch.github.io/farshore-bridge/community.html) · [출처 표기와 기여 절차](CONTRIBUTING.md)
+
+## 별도 사이트로 이동하는 포털 실습
 
 두 게임이 같은 렌더러나 계정을 공유할 필요가 없습니다. 경계 너머에 볼 수 있는 단순 지형을 가져오고, 플레이어가 건너기를 선택하면 다른 게임이 열립니다.
 

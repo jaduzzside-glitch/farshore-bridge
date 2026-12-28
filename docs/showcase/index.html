@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farshore · From city blocks to connected worlds</title>
+<style>
+*{box-sizing:border-box}
+body{background:#071f29;color:#effffb;font:17px/1.5 system-ui;margin:0}
+main{width:min(94%,1000px);margin:4vh auto}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+strong{font-size:26px;letter-spacing:-1px}
+a{color:#a1f9d7}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#021015}
+nav a{border:1px solid #56847d;padding:10px 18px;text-decoration:none;border-radius:32px;font-weight:650}
+nav a:first-child,nav a:hover{background:#a1f9d7;color:#08292d}
+p{max-width:76ch;color:#c1d9dc}
+</style>
+<main>
+<header><strong>Farshore</strong><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></header>
+<video controls muted playsinline preload="metadata" aria-label="Silent 12-second demo of Metro and the Pine to Mesa crossing" aria-describedby="summary" src="farshore.mp4"></video>
+<p id="summary">An aerial view of the Metro model cuts to a separate demo. The camera follows the road from Pine into Mesa without reloading. Both scenes use Farshore assets with custom camera moves and lighting.</p>
+<nav><a href="../pine/">Walk the crossing →</a><a href="../city/?mode=metro">Explore Metro</a><a href="../solve/threejs-game-starter.html">Get the source</a></nav>
+<p lang="ko">도시를 내려다본 뒤 별도의 숲과 협곡 연결 예제로 전환합니다. <a href="../pine/">직접 걷기</a>에서 ↑를 길게 누르면 경계를 넘어갑니다.</p>
+</main>
+<script>
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('video').play().catch(()=>{})
+</script>
+</html>

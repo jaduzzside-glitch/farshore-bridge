@@ -1,4 +1,36 @@
-# Farshore · Three.js open world game starter, Blender city generator and offline MCP
+# Farshore
+
+**Start with a playable Three.js world or connect maps you already have.** Let your coding agent check the seam locally before it edits your scene.
+
+[![Farshore · A forest road meets a canyon. Watch the 12-second demo.](docs/showcase/cover.jpg)](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/)
+
+**[Walk from forest to canyon](https://jaduzzside-glitch.github.io/farshore-bridge/pine/)** · [Watch 12s](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/) · [Six editable starters](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [한국어로 시작하기](QUICKSTART.ko.md)
+
+Hold **W** or **↑** to cross. No install or account needed. The demo shares one renderer across two static zones. Separate sites use an explicit portal and keep their own game state.
+
+## What can you skip?
+
+| Your request | Work you can skip | Try it |
+| --- | --- | --- |
+| “Give me a city I can walk around.” | Wiring up a camera, controls and a first map | [Play Metro](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=metro) · [Source ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip) |
+| “Will I fall through the join?” | Pasting two boundary files into chat to check floor coverage | [Test two maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) |
+| “My Blender export feels heavy.” | Uploading the model to count meshes and triangles | [Inspect a GLB locally](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) |
+
+**How much context does a floor check need?** On the bundled maps, the request and both compact exports took **6,871 input tokens**. The request, local command and report took **90**. Two tiny maps went from **75 to 90**. These counts exclude setup, retries and model replies. [Reproduce the comparison](#what-does-the-ai-need-to-read)
+
+Run the check from this repository with Node 22.13+.
+
+```sh
+node check.mjs --pair docs/pine/farshore.json docs/mesa/farshore.json
+```
+
+Expect `"ok":true` and 163 / 136 rows. The check covers static floor and headroom near the seam. Test collision in your game.
+
+**Found a crossing that fails?** [Share a minimal example or verify a fix](https://jaduzzside-glitch.github.io/farshore-bridge/community.html) so another project can test the same case. [Contribution guide and credit requirements](CONTRIBUTING.md)
+
+## For coding agents
+
+[Task index (JSON)](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [Install one skill](INSTALL.md) · [Choose a starter](#editable-starters)
 
 **[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.12.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
@@ -16,6 +48,9 @@ From the project folder, run the installed CLI or replace farshore-mcp with node
 farshore-mcp --goal "Load terrain near the player"
 farshore-mcp --goal "Inspect a GLB" '{"path":"assets/city.glb"}'
 ```
+
+<details>
+<summary>Tool selection, context measurements and MCP reference</summary>
 
 ### Load only the tools you need
 
@@ -45,7 +80,9 @@ Measured on the compact JSON tools array with o200k_base in 0.12.0. Reproduce wi
 
 A small gap at z=0 on a single full-width approach can include suggested z and depth values after an in-memory recheck. The original still fails until fixed. Review intended geometry and test collisions before changing a scene.
 
-[Community · Suggest a problem, verify a fix or pick a starter task](https://jaduzzside-glitch.github.io/farshore-bridge/community.html)
+</details>
+
+## Editable starters
 
 [Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Estimate open world streaming costs](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html#planner) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
 
