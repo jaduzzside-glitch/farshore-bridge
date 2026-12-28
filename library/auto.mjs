@@ -1,0 +1,63 @@
+// Read-only routing. Inputs are data, never function names, shell commands or permissions.
+import {normalizeGoal,intent,unsupported,inspectGLB,streamingTask,boundaryCheck,alignTask,crossingLag,pageTask,preference} from './goals.mjs'
+const allowed=['path','url','route','size','radius','tileMiB','budgetMiB']
+const skip=reason=>({status:'skip',reason})
+const ask=question=>({status:'clarify',question})
+export async function route(root,args,entries){
+ if(!args||typeof args.goal!=='string'||args.goal.length>512||Object.keys(args).some(k=>!['goal','inputs'].includes(k)))throw Error('Use goal and optional inputs only')
+ const goal=normalizeGoal(args.goal)
+ const inputs=args.inputs??{}
+ if(!goal||typeof inputs!=='object'||Array.isArray(inputs)||Object.keys(inputs).some(k=>!allowed.includes(k)))throw Error('Expected a short goal and read-only inputs')
+ const korean=/[가-힣]/.test(goal)
+ const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')
+ if(unsupported(goal))return skip(unsupported(goal))
+ if(intent(goal)==='unrelated'||/유니티|언리얼|고도엔진|\b(?:unity|unreal|godot|roblox|2d)\b/i.test(goal))return skip('Outside the supported task scope.')
+ const entry=id=>entries.get(id)
+ const blocked=id=>({status:'disabled',selection:id})
+ const selected=async(id,params,kind)=>{
+  if(!entry(id))return blocked(id)
+  const result=await entry(id).run(params)
+  return {status:'preview',kind,tool:entry(id).tool.name,result}
+ }
+ const need=(id,required,kind)=>entry(id)?{status:'needs_input',kind,tool:entry(id).tool.name,required}:blocked(id)
+ const glb=inspectGLB(goal)
+ const transition=crossingLag(goal)
+ const stream=streamingTask(goal)&&!transition
+ const check=boundaryCheck(goal)
+ const align=alignTask(goal)
+ if([glb,stream,check&&!align,align,transition].filter(Boolean).length>1)return clarify()
+ if(glb){
+  if(!root||!inputs.path)return need('glb',[...(!root?['project directory']:[]),...(!inputs.path?['inputs.path (relative .glb)']:[])],'glb')
+  return selected('glb',{path:inputs.path},'glb')
+ }
+ if(stream){
+  const keys=['route','size','radius','tileMiB','budgetMiB']
+  const missing=keys.filter(k=>!Object.hasOwn(inputs,k))
+  if(missing.length){
+   const info=need('stream',missing.map(k=>'inputs.'+k),'stream')
+   if(info.status==='disabled')return info
+   return {...info,next:'Confirm independent XZ tiles. Supply [x,z] stops, tile width, radius, resident MiB per tile and tile budget.',guide:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.json'}
+  }
+  return selected('stream',Object.fromEntries(keys.map(k=>[k,inputs[k]])),'stream')
+ }
+ if(check&&!align){
+  if(!root)return need('check',['project with public/farshore.json and public/neighbor.json'],'check')
+  return selected('check',{pair:true},'check')
+ }
+ const pick=await entry('library').run({action:'pick',query:goal})
+ if(transition||align)return {status:'preview',kind:transition?'transition':'align',tool:'farshore_library',result:pick}
+ if(pick.mode==='cross'&&inputs.url)return selected('connect',{url:inputs.url,install:false},'connect')
+ if(pick.id==='quality'&&root&&entry('tune')&&!pageTask(goal)&&preference(goal)){
+  try{return await selected('tune',{goal},'tune')}
+  catch(error){if(error.code!=='ENOENT')throw error}
+ }
+ if(pick.mode){
+  if(/기존|이미 만든|만들던|만들었던|이어서\s*(?:작업|진행|개발)|이어\s*(?:작업|개발)|\b(?:existing|resume|continue|already built|my current)\b/i.test(goal)){
+   if(pick.mode==='cross')return need('connect',['inputs.url (approved HTTPS world page)'],'connect')
+   return ask(korean?'기존 프로젝트에서 무엇을 바꾸고 싶으세요?':'What should change in your existing project?')
+  }
+  return selected('start',{goal,mode:pick.mode,create:false},pick.mode)
+ }
+ if(!pick.id)return clarify()
+ return {status:'preview',kind:pick.id,tool:'farshore_library',result:pick}
+}

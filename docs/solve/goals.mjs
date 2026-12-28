@@ -5,7 +5,7 @@ export function normalizeGoal(q){
    .replace(/[_‐‑–—-]+/g,' ').replace(/\s+/g,' ').trim()
 }
 export function inspectGLB(q){
- return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|too (?:large|big)|won't load|fails? to load|검사|진단|분석|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
+ return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
 }
 export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
 export const starters={
@@ -16,7 +16,7 @@ export const starters={
  cross:['Cross between worlds','월드 연결','pine/index.html'],
  island:['Shape an island','섬 만들기','library/']
 }
-const unrelated=/도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
+const unrelated=/우편\s*번호|배송지|산책\s*코스\s*(?:추천|알려)|(?:데이트|여행|관광)\s*코스|\b(?:postal code|zip code|checkout page|travel itinerary|walking tour recommendations?)\b|도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
 const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:통합|합쳐|포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|merge|stitch|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|maps?|scenes?)/i
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
@@ -31,10 +31,10 @@ export function pageTask(q){
 }
 export function streamingTask(q){
  if(unrelated.test(q)||unsupported(q)||/\b(video|audio|music|livestream|minecraft|unity|godot|unreal|2d|gis|sql|css)\b|동영상|음악|미니맵|상점 위치|지도 앱|유니티|언리얼|단일 모델|single (glb|mesh)|first render|첫 렌더/i.test(q))return false
- const map=/오픈\s*월드|월드|청크|지형|게임|맵|구역|타일|three\.?js|\b(worlds?|maps?|terrain|zones?|chunks?|tiles?|districts?)\b/i
+ const map=/들판|오픈\s*월드|월드|청크|지형|게임|맵|구역|타일|three\.?js|\b(worlds?|maps?|terrain|zones?|chunks?|tiles?|districts?)\b/i
  const near=/근처|주위|주변|가까운|먼 곳|멀어진|시야|화면 밖|플레이어.*따라|nearby|around (the |my )?(player|camera)|distant|out of range/i
- const loading=/로드|로딩|불러|불러와|띄워|비우|해제|지워|보여|그려|load|stream|unload|release|render|remove/i
- const big=/너무 커|커지|커서|넓어|대규모|거대|huge|large|massive|enormous|too big/i
+ const loading=/가져오|가져올|로드|로딩|불러|불러와|띄워|비우|해제|지워|보여|그려|load|stream|unload|release|render|remove/i
+ const big=/넓은|너무 커|커지|커서|넓어|대규모|거대|huge|large|massive|enormous|too big/i
  const slow=/버벅|느려|끊|렉|랙|메모리|멈|lag|stutter|memory|slow|fps/i
  const explicit=/(?:chunk|tile|terrain|world|zone)s?\s+streaming|stream(?:ing)? (?:terrain|chunks|tiles|zones)|청크 스트리밍|(?:teleport|순간이동).*(?:stale|old tiles|remain|남아|안 사라)/i
  return map.test(q)&&(explicit.test(q)||(near.test(q)&&loading.test(q))||(big.test(q)&&slow.test(q)))
@@ -51,7 +51,7 @@ export function boundaryCheck(q){
  if(unrelated.test(q)||unsupported(q)||/도로명|부동산|지도 앱|출입국|배송|로그인|네트워크|접속 오류|방화벽|권한|인증|network|firewall|authentication|login|credentials|permission|cors|blocked by|sitemap|site map|parking|road map|유니티|언리얼|\b(unity|unreal|godot|2d)\b/i.test(q))return false
  const world=/월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
  const seam=/경계|통로|출입구|입구|접합|이음|틈|단차|바닥|지면|지형 높이|포털|포탈|문턱|충돌|맞물|\b(seams?|boundar\w*|doorways?|portals?|ground level|headroom|gaps?|entrances?|floor[s]?|passages?|clearance)\b/i
- const check=/검사|확인|검증|점검|비교|호환|막히|막혔|막혀|맞는|다르|달라|안 맞|떠 있|빠[지져진졌]|추락|벌어|\b(check|inspect|test|validate|compare|align\w*|verify|blocked|mismatch\w*|stuck|fall\w*|gap[s]?)\b/i
+ const check=/검사|확인|검증|점검|비교|호환|막히|막혔|막혀|맞는|다르|달라|안 맞|떠 있|빠[지져진졌]|떨어[지져졌]|추락|벌어|\b(check|inspect|test|validate|compare|align\w*|verify|blocked|mismatch\w*|stuck|fall\w*|gap[s]?)\b/i
  const portalOnly=/포털|포탈|portal/i.test(q)&&!/지면|단차|경계|입구|바닥|통로|막[히혔혀]|gap|floor|headroom|clearance|blocked|stuck/i.test(q)
  return !portalOnly&&world.test(q)&&seam.test(q)&&check.test(q)&&!crossingLag(q)
 }
@@ -60,6 +60,7 @@ export function crossingLag(q){
  return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈추|멈춤|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){
+ if(unrelated.test(q))return false
  return !!preference(q)&&(/기존|지금|자꾸|고쳐|버벅|끊겨|렉\s*걸|랙\s*걸|\b(?:existing|fix|lags?|laggy|stutters?|blurry|my)\b/i.test(q)||!/(만들|생성|구축|build|make|create)/i.test(q))
 }
 export function intent(q){

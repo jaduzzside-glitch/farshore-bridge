@@ -15,19 +15,38 @@ export async function definitions(){
  for(const [id,load] of Object.entries(loaders))result[id]=(await load(null)).tool
  return result
 }
+const automatic={
+ name:'farshore_library',
+ description:'Send a short goal to select a local 3D or JS tool. Preview only. No writes. Omit inputs until requested.',
+ annotations:{readOnlyHint:true,openWorldHint:false,destructiveHint:false},
+ inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
+  goal:{type:'string',minLength:1,maxLength:512},inputs:{type:'object',description:'Only requested data, e.g. path, url or tile budget fields.'}
+ }}
+}
 export function selectTools(root,selection=''){
  const names=Object.keys(loaders)
- const chosen=selection.trim()?selection.split(',').map(k=>k.trim()):names
- if(chosen.some(k=>!Object.hasOwn(loaders,k)))throw Error('FARSHORE_TOOLS must be a comma-separated list of '+names.join(', '))
+ const compact=selection.trim()==='auto'
+ const chosen=compact||!selection.trim()?names:selection.split(',').map(k=>k.trim())
+ if(chosen.some(k=>!Object.hasOwn(loaders,k)))throw Error('FARSHORE_TOOLS must be auto or a comma-separated list of '+names.join(', '))
  const schemas=JSON.parse(readFileSync(new URL('./tool-list.json',import.meta.url)))
- return names.filter(id=>chosen.includes(id)).map(id=>{
+ const entries=new Map()
+ for(const id of names.filter(k=>chosen.includes(k))){
   const tool=schemas[id]
   let pending
-  return {tool,async run(args){
+  entries.set(id,{tool,async run(args){
    pending??=loaders[id](root)
    const entry=await pending
    if(entry.tool.name!==tool.name)throw Error('Mismatched tool metadata')
    return entry.run(args)
-  }}
+  }})
+ }
+ const dispatch=async args=>(await import('./auto.mjs')).route(root,args,entries)
+ if(compact)return [{tool:automatic,run:dispatch}]
+ return [...entries].map(([id,entry])=>{
+  if(id!=='library')return entry
+  const tool=entry.tool
+  tool.description='Pass goal alone for automatic local tool selection and read-only preview (3D, GLB, streaming, JS). Or use action with query for module search, installation and review.'
+  Object.assign(tool.inputSchema.properties,automatic.inputSchema.properties)
+  return {tool,run:args=>args&&Object.hasOwn(args,'goal')?dispatch(args):entry.run(args)}
  })
 }

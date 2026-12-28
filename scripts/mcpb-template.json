@@ -42,7 +42,7 @@
     "tools": {
       "type": "string",
       "title": "Optional tools",
-      "description": "Leave blank for all. Or enter comma-separated names: start, tune, connect, check, library, glb, stream. Restart after changes.",
+      "description": "Leave blank for all. Enter auto alone for one read-only goal router. Or enter comma-separated names: start, tune, connect, check, library, glb, stream. Restart after changes.",
       "required": false,
       "default": ""
     }

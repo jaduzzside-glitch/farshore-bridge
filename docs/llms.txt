@@ -1,5 +1,7 @@
 # Farshore
 
+For an unclear 3D or JavaScript task, call farshore_library with {"goal":"short request"} to select one local capability. Use only an authorized project root. Supply requested inputs separately. Respect skip, disabled and clarify. This route previews only. Do not send raw private prompts. For a known task use the matching tool directly.
+
 [Community · Suggest a problem, verify a fix or pick a starter task](https://jaduzzside-glitch.github.io/farshore-bridge/community.html)
 
 [Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Estimate open world streaming costs](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html#planner) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)

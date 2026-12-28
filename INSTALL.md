@@ -1,8 +1,21 @@
 # Install Farshore for coding agents
 
-**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.11.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.12.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.
+
+### Let the request choose a tool
+
+Send `{"goal":"Check for a floor gap between two maps"}` to **farshore_library**. The router chooses a local preview, diagnostic or module, asks for missing inputs, or declines an unrelated task. No remote model is called. Rules cover English and Korean and can misclassify ambiguous requests. Send short task summaries without secrets. For a GLB, supply a relative path in the configured project with `{"goal":"Inspect a GLB","inputs":{"path":"assets/city.glb"}}`.
+
+Use the default server for both routing and explicit edits. For one read-only entry alone enter `auto` in Optional tools or set `FARSHORE_TOOLS=auto` and restart. This mode exposes only farshore_library with goal and optional inputs. It cannot create, install or apply changes. The normal comma-separated selection still restricts what the router can call.
+
+From the project folder, run the installed CLI or replace farshore-mcp with node and the absolute path to mcp.mjs.
+
+```sh
+farshore-mcp --goal "Load terrain near the player"
+farshore-mcp --goal "Inspect a GLB" '{"path":"assets/city.glb"}'
+```
 
 ### Load only the tools you need
 
@@ -11,13 +24,14 @@ The default lists all seven tools and loads implementations on first use. To exp
 | Optional tools | Use case | Tool list tokens |
 | --- | --- | ---: |
 | blank | Full server | 1,375 |
+| auto | Automatic read-only selection | 118 |
 | start,tune | Build and adjust a scene | 564 |
 | connect,check | Connect maps and check seams | 229 |
 | glb | Inspect a local model | 129 |
 | stream | Estimate a tile budget | 267 |
 | library | Find and reuse modules | 194 |
 
-Measured on the compact JSON tools array with o200k_base in 0.11.0. Reproduce with `uv run scripts/tool-tokens.py` in the repository. Actual context cost depends on the client. This excludes tool calls, results and conversations. The download is the same for all selections.
+Measured on the compact JSON tools array with o200k_base in 0.12.0. Reproduce with `uv run scripts/tool-tokens.py` in the repository. Actual context cost depends on the client. This excludes tool calls, results and conversations. The download is the same for all selections.
 
 | Task | Tool |
 | --- | --- |
@@ -57,7 +71,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore-web-bridge-0.11.0.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/farshore-web-bridge-0.12.0.tgz farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
@@ -90,7 +104,7 @@ Review the package first, then choose a single client.
 - Codex CLI — `codex plugin marketplace add jaduzzside-glitch/farshore-bridge` then `codex plugin add farshore@farshore-tools`
 - Claude Code — `/plugin marketplace add jaduzzside-glitch/farshore-bridge` then `/plugin install farshore@farshore-tools`
 - Gemini CLI — `gemini extensions install https://github.com/jaduzzside-glitch/farshore-bridge`
-- Antigravity — [download and extract the plugin](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/Farshore-Plugins-0.11.0.zip) and use the portable package or local MCP setup below.
+- Antigravity — [download and extract the plugin](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/Farshore-Plugins-0.12.0.zip) and use the portable package or local MCP setup below.
 
 ## Local installation
 From the root of a trusted checkout, choose one integration. Node 22.13+ must be on PATH. No API keys or dependency installation required for the tools.
@@ -112,7 +126,7 @@ Merge into the client's MCP settings. Replace both example paths. The project pa
 Test with “Use farshore_connect_3d for https://example.org/ in dry-run mode. Do not write files.” Offline by default. For a project with public/farshore.json, run farshore_check_3d. Installation requires explicit install=true and a new farshore/ directory. Remove the plugin or MCP setting to disconnect. The adapter in a game remains yours.
 
 ## MCP bundles
-[Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
+[Download the Farshore MCPB](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.12.0/farshore.mcpb) for a client supporting MCP bundles. Verify its SHA-256 digest against server.json. The optional folder setting is the root of your game. No remote service or credentials are required by this bundle.
 
 ### Local tools · first run
 For a small public example with no project folder, invoke farshore_check_3d with `{"manifest":"{\"v\":1,\"rows\":[[0,0,0,0,1,1,1,0]]}"}`. Keep large or private geometry out of chat and use local file mode. Pass a page such as https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html to farshore_connect_3d. It resolves farshore.json alongside the page. Use a trailing slash for directories. Subpath support does not establish a return link automatically.

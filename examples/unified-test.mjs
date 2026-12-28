@@ -11,7 +11,9 @@ const requests=[['initialize',{protocolVersion:'2025-06-18'}],['tools/list'],
  call(tools[5],{path:'../metro.glb'}),
  call(tools[6],{route:[[0,0],[64,0]],size:64,radius:2,tileMiB:8,budgetMiB:100}),
  call(tools[0],{goal:'walk downtown',mode:'metro'}),
- call(tools[6],{route:[]})]
+ call(tools[6],{route:[]}),
+ call(tools[4],{goal:'Inspect this GLB',inputs:{path:'docs/city/metro.glb'}}),
+ call(tools[4],{goal:'city',action:'install',modules:['path']})]
 const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
 const invoke=(selected,...args)=>execFileSync(process.execPath,[join(root,'mcp.mjs'),...args],{input,encoding:'utf8',env:{...process.env,FARSHORE_TOOLS:selected,FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}}).trim().split('\n').map(line=>JSON.parse(line))
 const [init,list,glb,bad,stream,starter,invalid]=invoke('',root)
@@ -31,3 +33,11 @@ assert.deepEqual(subset[1].result.tools.map(t=>t.name),tools.slice(5))
 assert.deepEqual(subset[2].result,glb.result)
 assert.deepEqual(subset[4].result,stream.result)
 assert.equal(subset[5].error.code,-32602)
+
+const compact=invoke('auto',root)
+assert.equal(compact[1].result.tools.length,1)
+assert.equal(compact[1].result.tools[0].name,'farshore_library')
+assert.equal(compact[5].error.code,-32602)
+assert.equal(compact[7].result.structuredContent.result.triangles,45324)
+assert(compact[8].result.isError)
+assert.deepEqual(invoke('',root)[7].result,compact[7].result)

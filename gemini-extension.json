@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
   "mcpServers": {
     "farshore": {
