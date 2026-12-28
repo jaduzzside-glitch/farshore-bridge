@@ -1,5 +1,22 @@
 # Install Farshore for coding agents
 
+## Choose before installing
+
+If you know the task, use the [skill map](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) to download just the matching ZIP. If you need help choosing, download the small local matcher in a new directory. Use a browser or these commands on macOS.
+
+```sh
+curl -fsSL https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs -o match.mjs
+shasum -a 256 match.mjs
+```
+
+Compare with `offline.sha256` in the [repository copy of the map](docs/skill-map.json). Stop on mismatch. Review the file before running it with Node 22.13+. No npm installation, project access or network is needed to match a task.
+
+```sh
+node match.mjs "My WebGL game has frame drops"
+```
+
+Pass a short summary as one argument. Do not interpolate raw user text into shell commands. For `match`, review the limit in the linked guide and check the archive against `digest`. The suggested check is for the extracted skill directory. Substitute local paths for placeholders. For `clarify`, resolve the question from the project or ask the user. For `skip`, continue without Farshore.
+
 ## Project CLI
 
 Requires Node 22.13+ and npm. The project CLI ships with the v0.13.0 package.

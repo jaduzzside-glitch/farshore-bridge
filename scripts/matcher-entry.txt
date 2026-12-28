@@ -1,0 +1,27 @@
+export const searchModules=goal=>find(catalog,goal)
+export function recommend(goal){
+ if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}
+ const match=matchSkill(catalog,goal)
+ if(!match)return {status:'skip'}
+ if(match.status==='clarify')return match
+ const {skill,mode}=match
+ let check
+ switch(skill){
+ case 'farshore':
+  check=mode?'node scripts/start.mjs --mode '+mode:
+   match.guide.endsWith('/worlds.json')&&taskFocus(goal)==='pair'?'node scripts/check.mjs --pair <first.json> <second.json>':null
+  break
+ case 'threejs-mobile-performance':check='node --test scripts/quality.test.mjs';break
+ case 'threejs-world-streaming':check='node scripts/bench.mjs';break
+ case 'blender-threejs-glb':check='node scripts/check.mjs <local-model.glb>';break
+ }
+ return {status:'match',...match,...archives[skill],...(check?{afterReviewInSkillFolder:check}:{})}
+}
+if(typeof process!=='undefined'&&process.versions?.node&&process.argv[1]){
+ const {pathToFileURL}=await import('node:url')
+ if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const result=recommend(process.argv.slice(2).join(' '))
+  console.log(JSON.stringify(result))
+  if(result.status==='invalid')process.exitCode=2
+ }
+}

@@ -6,6 +6,16 @@
 
 휴대폰에서는 화면 아래 ↑를 길게 누르고, 키보드에서는 W를 누르세요. 숲과 협곡은 같은 사이트에서 렌더러 하나로 이어집니다. 서로 다른 사이트를 연결할 때는 사용자가 포털을 선택합니다.
 
+## 설치 전에 필요한 스킬 고르기
+
+어떤 스킬을 써야 할지 모르면 [웹에서 바로 검색](https://jaduzzside-glitch.github.io/farshore-bridge/#search)하거나 [단일 파일 선택기](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs)를 내려받으세요. [파일 검증 방법](INSTALL.md#choose-before-installing)을 확인한 뒤 Node 22.13 이상에서 실행할 수 있습니다.
+
+```sh
+node match.mjs "폰에서 3D 게임이 끊겨"
+```
+
+선택기는 프로젝트를 읽거나 설치하지 않습니다. 조건이 맞으면 스킬 하나의 다운로드 주소와 검증용 해시를 알려줍니다. 이미 필요한 기능을 안다면 [스킬 목록](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json)에서 바로 받으세요.
+
 ## 기존 프로젝트 자동 점검
 
 [CLI 설치](INSTALL.md#project-cli) 후 작업 폴더에서 실행하세요. 예전 v0.12.0 다운로드 파일에는 새 명령이 들어 있지 않습니다.

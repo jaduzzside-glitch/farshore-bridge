@@ -1,5 +1,4 @@
-import {starterFor,starters,boundaryCheck,crossingLag,alignTask,streamingTask,normalizeGoal,inspectGLB} from './solve/goals.mjs'
-import {find,matchSkill} from './solve/find.mjs'
+import {starterFor,starters,boundaryCheck,crossingLag,alignTask,streamingTask,normalizeGoal,inspectGLB,recommend,searchModules} from './match.mjs'
 const copy=document.querySelector('[data-copy]')
 if(copy)copy.onclick=async()=>{
  const url=new URL(copy.dataset.copy,location.href)
@@ -13,12 +12,12 @@ if(copy)copy.onclick=async()=>{
 }
 const search=document.querySelector('#search')
 if(search){
- const catalog=await (await fetch('./solve/catalog.json')).json()
  const section=document.querySelector('section')
  let hits,mode,guide
  function filter(){
    const query=normalizeGoal(search.value)
-   const match=matchSkill(catalog,search.value)
+   const result=recommend(search.value)
+   const match=result.skill||result.question?result:null
    const panel=document.querySelector('#skill-match')
    panel.hidden=!match
    if(match){
@@ -30,7 +29,7 @@ if(search){
     if(match.guide)panel.querySelector('#skill-guide').href=match.guide
    }
    guide=inspectGLB(query)?'glb':streamingTask(query)?'streaming':alignTask(query)?'align':boundaryCheck(query)||crossingLag(query)
-   hits=guide||match?.question||(!query&&search.value.trim())?[]:find(catalog,query)
+   hits=guide||match?.question||(!query&&search.value.trim())?[]:searchModules(query)
    mode=guide||(!match&&search.value)?null:starterFor(query,hits[0])
    for(const link of document.querySelectorAll('[data-start]'))link.hidden=!!search.value&&link.dataset.start!==mode
    for(const link of document.querySelectorAll("[data-zip]"))link.parentElement.hidden=!!search.value&&link.dataset.zip!==mode

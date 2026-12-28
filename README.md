@@ -12,7 +12,13 @@ Hold **W** or **↑** to cross. No install or account needed. The demo shares on
 
 [Small agent index with ZIP digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) · [Try a request locally in your browser](https://jaduzzside-glitch.github.io/farshore-bridge/#search)
 
-From this checkout or the unpacked farshore skill folder, preview one match with Node 22.13+. Use `scripts/start.mjs` in the skill folder. No installation or project changes during selection.
+**No install needed.** Save the [standalone matcher](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) in an empty folder. [Verify its SHA-256 and inspect it](INSTALL.md#choose-before-installing), then use Node 22.13+ to get one ZIP, its digest and the first check where applicable. The request stays local.
+
+```sh
+node match.mjs "Build a playable 3D web game. Save tokens."
+```
+
+Already have the repository? Use the command below. In the unpacked farshore skill, use `scripts/start.mjs` instead.
 
 ```sh
 node start.mjs --match "Build a playable 3D web game. Save tokens."

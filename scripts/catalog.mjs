@@ -42,3 +42,4 @@ execFileSync('python3',['scripts/skills.py',...(check?['--check']:[])],{stdio:'i
 const {definitions}=await import('../library/toolset.mjs')
 emit('library/tool-list.json',JSON.stringify(await definitions(),null,2)+'\n')
 await import('./discover.mjs')
+emit('llms.txt',read('docs/llms.txt'))

@@ -1,4 +1,4 @@
-# Farshore v0.9 | connect an existing browser world
+# Farshore | build, diagnose and connect browser worlds
 
 [Choose one Three.js skill](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) for playable browser games, existing WebGL frame drops, tiled maps or GLB checks. Reuse installed tools first. From the farshore skill directory run `node scripts/start.mjs --match "short task"` for one local suggestion. For an authorized existing project, run `farshore-start --match --project "short task"` at its root. Token constraints alone do not establish a match.
 

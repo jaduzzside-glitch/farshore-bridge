@@ -3,6 +3,7 @@ import {selectTools} from '../library/toolset.mjs'
 import {matchSkill} from '../library/find.mjs'
 import {readFileSync} from 'node:fs'
 const catalog=JSON.parse(readFileSync('docs/solve/catalog.json'))
+import {recommend} from '../docs/match.mjs'
 const cases=[
  ['브라우저로 돌아가는 3D 겜 렌더링 해줘','walk'],
  ['render a playable 3D browser game','walk'],
@@ -43,6 +44,10 @@ for(const [query,want] of cases){
   const got=['clarify','skip'].includes(r.status)?'no':r.kind
   const expected=({no:undefined,glb:'blender-threejs-glb',quality:'threejs-mobile-performance',stream:'threejs-world-streaming'})[want]??(want==='no'?undefined:'farshore')
   const suggestion=matchSkill(catalog,goal)
+  const first=recommend(goal)
+  assert.equal(first.skill,suggestion?.skill,goal)
+  assert.equal(first.mode,suggestion?.mode,goal)
+  assert.equal(first.status,suggestion?.status??(expected?'match':'skip'),goal)
   assert.equal(suggestion?.skill,expected,goal)
   if(['night','walk','collect','metro'].includes(want))assert.equal(suggestion.mode,want)
   if(want!==got)misses.push({goal,want,got})

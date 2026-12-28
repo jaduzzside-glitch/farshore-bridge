@@ -50,10 +50,12 @@ emit('solve/threejs-game-starter.html',page('solve/threejs-game-starter.html','T
 <select aria-label="Starter" id="mode">${Object.keys(kits).map(k=>`<option>${k}</option>`).join('')}</select>
 <button id="copy-command">Copy command · 명령 복사</button><pre id="command">${command}walk</pre>
 <script type="module" src="../starter-command.mjs"></script>`))
+import {publishMatcher} from './matcher.mjs'
 import {buildSkillMap} from './skill-map.mjs'
 const skillMap=buildSkillMap(base,JSON.parse(read('docs/.well-known/agent-skills/index.json')).skills)
+publishMatcher({base,rows,skillMap,emit})
 emit('skill-map.json',JSON.stringify(skillMap)+'\n')
-emit('start.json',JSON.stringify({base,quick,mcp,match:base+'skill-map.json',skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',streaming:base+'solve/threejs-world-streaming.json',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:tar,cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
+emit('start.json',JSON.stringify({base,quick,mcp,offline:skillMap.offline,match:base+'skill-map.json',skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',streaming:base+'solve/threejs-world-streaming.json',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:tar,cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
 const cards=rows.map(([id,r])=>`<a class="card" id="${id}" href="solve/${id}.html"><small>${id}.mjs ↗</small><strong>${escape(r.en)}</strong><span lang="ko">${escape(r.ko)}</span><small>${r.three?'Three.js':'JavaScript'} · ${r.bytes} B</small></a>`).join('\n')
 emit('index.html',page('','Three.js open world game starter · Blender city generator & mobile FPS tools','Search runnable JavaScript examples, download one MIT module or use the offline MCP toolkit. 중복 요청부터 3D 월드까지.',
 `<p class="label">OPEN SOURCE / WEB · MIT · ${rows.length} MODULES</p>
@@ -76,7 +78,7 @@ emit('index.html',page('','Three.js open world game starter · Blender city gene
 </form>
 <script type="module" src="pair.mjs"></script>
 <h2 id="skills">Three.js and WebGL skills for coding agents · AI 도구</h2>
-<p><a href="skill-map.json">Choose one skill · 작업별 선택 JSON</a></p>
+<p><a href="match.mjs" download>Offline skill matcher · 설치 없이 선택</a> · <a href="skill-map.json">Choose one skill · 작업별 선택 JSON</a></p>
 ${skillMap.skills.map(r=>'<p><a href="'+r.zip+'">'+r.en+' · '+r.ko+'</a><br>'+r.limit+'</p>').join('')}
 <p>Choose just the task you need. Each download includes its local tools. Review SKILL.md before running.</p>
 <nav><a href=".well-known/agent-skills/threejs-world-streaming.zip">World streaming ↓</a><a href=".well-known/agent-skills/farshore.zip">3D game starter ↓</a><a href=".well-known/agent-skills/threejs-mobile-performance.zip">Mobile FPS ↓</a><a href=".well-known/agent-skills/blender-threejs-glb.zip">GLB inspector ↓</a></nav>
