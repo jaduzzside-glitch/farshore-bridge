@@ -1,6 +1,6 @@
 # Install Farshore for coding agents
 
-[Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
+[Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Estimate open world streaming costs](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html#planner) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
 
 For a new browser game, preview one starter. Extract its ZIP in an empty directory and serve over HTTP. Includes local Three.js, assets and source. No plugin, API key or npm install required.
 

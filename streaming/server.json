@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jaduzzside-glitch/farshore-threejs-open-world-streaming",
+  "title": "Farshore Three.js Open World Streaming Planner",
+  "description": "Estimate tile loads, teleport bursts and memory budgets for Three.js open-world terrain.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
+    "source": "github"
+  },
+  "websiteUrl": "https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/streaming-v1.0.0/farshore-threejs-open-world-streaming.mcpb",
+      "fileSha256": "b5fcd8b8a78371b62e4417c890f9fe78010f43cc1a9603666300a1bb089a9d3e",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
