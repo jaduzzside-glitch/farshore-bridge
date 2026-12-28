@@ -1,7 +1,7 @@
 {
   "name": "farshore",
-  "version": "0.9.0",
-  "description": "Diagnose web scroll jank and Three.js lag, inspect Blender models or create an offline 3D game.",
+  "version": "0.9.1",
+  "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"

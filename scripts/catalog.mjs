@@ -36,7 +36,7 @@ for(const [id,r] of Object.entries(data)){
    {test:test.replace("from '../"+id+".mjs'","from './"+id+".mjs'"),run:'node --test '+id+'.test.mjs'}
  emit('docs/solve/'+id+'.json',JSON.stringify({id,...(id==='city'?{blender:base+'farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md',starter:base+'city.zip',demo:new URL('../city/',base).href,runStarter:'Inside farshore-city run python3 -m http.server 8000 --bind 127.0.0.1'}:{}),usage:r.usage,limit:r.limit,requires:r.three?'Three.js 0.179.1 / 0.180.0 / 0.181.2 / 0.188.0':'JavaScript ES modules',source:base+id+'.mjs',sha256:r.sha256,license:base+id+'.LICENSE',notice:base+'LICENSE.txt',...proof})+'\n')
 }
-emit('docs/solve/index.json',JSON.stringify({v:1,base,detail:'{id}.json',tasks:'tasks.json',worlds:{task:'Connect two Three.js worlds, check boundary gaps or diagnose transition stutter',detail:'worlds.json'},modules:Object.entries(data).map(([id,r])=>[id,r.en,r.ko])})+'\n')
-await import('./discover.mjs')
+emit('docs/solve/index.json',JSON.stringify({v:1,base,detail:'{id}.json',tasks:'tasks.json',streaming:{task:'Stream nearby chunks and cancel stale terrain loads in Three.js',detail:'threejs-world-streaming.json'},worlds:{task:'Connect two Three.js worlds, check boundary gaps or diagnose transition stutter',detail:'worlds.json'},modules:Object.entries(data).map(([id,r])=>[id,r.en,r.ko])})+'\n')
 const {execFileSync}=await import('node:child_process')
 execFileSync('python3',['scripts/skills.py',...(check?['--check']:[])],{stdio:'inherit'})
+await import('./discover.mjs')

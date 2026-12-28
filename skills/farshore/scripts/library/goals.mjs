@@ -21,6 +21,16 @@ export function unsupported(q){
 export function pageTask(q){
  return /스크롤|웹페이지|웹사이트|브라우저 페이지|\b(?:scroll\w*|website|webpage|page animations?|DOM)\b/i.test(q)&&!/three\.?js|webgl|3d|렌더러/i.test(q)
 }
+export function streamingTask(q){
+ if(unrelated.test(q)||unsupported(q)||/\b(video|audio|music|livestream|minecraft|unity|godot|unreal|2d|gis|sql|css)\b|동영상|음악|미니맵|상점 위치|지도 앱|유니티|언리얼|단일 모델|single (glb|mesh)|first render|첫 렌더/i.test(q))return false
+ const map=/오픈\s*월드|월드|청크|지형|게임|맵|구역|타일|three\.?js|\b(worlds?|maps?|terrain|zones?|chunks?|tiles?|districts?)\b/i
+ const near=/근처|주위|주변|가까운|먼 곳|멀어진|시야|화면 밖|플레이어.*따라|nearby|around (the |my )?(player|camera)|distant|out of range/i
+ const loading=/로드|로딩|불러|불러와|띄워|비우|해제|지워|보여|그려|load|stream|unload|release|render|remove/i
+ const big=/너무 커|커지|커서|넓어|대규모|거대|huge|large|massive|enormous|too big/i
+ const slow=/버벅|느려|끊|렉|랙|메모리|멈|lag|stutter|memory|slow|fps/i
+ const explicit=/(?:chunk|tile|terrain|world|zone)s?\s+streaming|stream(?:ing)? (?:terrain|chunks|tiles|zones)|청크 스트리밍|(?:teleport|순간이동).*(?:stale|old tiles|remain|남아|안 사라)/i
+ return map.test(q)&&(explicit.test(q)||(near.test(q)&&loading.test(q))||(big.test(q)&&slow.test(q)))
+}
 export function alignTask(q){
  if(unrelated.test(q)||unsupported(q)||crossingLag(q)||/유니티|언리얼|지도 앱|로드맵|\b(unity|unreal|godot|2d|sitemap|network|gis|uv|texture|css|login|parking)\b/i.test(q))return false
  const zones=/월드|맵|구역|장면|three\.?js|\b(maps?|worlds?|scenes?|zones?|districts?)\b/i

@@ -1,3 +1,4 @@
+import {streamGuide} from './stream-guide.mjs'
 import {worldGuide} from './world-guide.mjs'
 import {starters} from '../library/goals.mjs'
 import {readFileSync as read,writeFileSync as write} from 'node:fs'
@@ -21,14 +22,14 @@ function page(path,title,description,body){
 <main>${body}</main><footer><a href="${repo}/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="${root}solve/index.json">AI index</a><a href="${repo}/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
 <script type="module" src="${root}discover.mjs"></script></html>\n`
 }
-emit('start.json',JSON.stringify({base,skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:'https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.0/farshore-web-bridge-0.9.0.tgz',cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
+emit('start.json',JSON.stringify({base,skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',streaming:base+'solve/threejs-world-streaming.json',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:'https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.1/farshore-web-bridge-0.9.1.tgz',cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
 const cards=rows.map(([id,r])=>`<a class="card" id="${id}" href="solve/${id}.html"><small>${id}.mjs ↗</small><strong>${escape(r.en)}</strong><span lang="ko">${escape(r.ko)}</span><small>${r.three?'Three.js':'JavaScript'} · ${r.bytes} B</small></a>`).join('\n')
 emit('index.html',page('','Blender to Three.js open world starter & JavaScript modules','Search runnable JavaScript examples, download one MIT module or use the offline MCP toolkit. 중복 요청부터 3D 월드까지.',
 `<p class="label">OPEN SOURCE / WEB · MIT · ${rows.length} MODULES</p>
 <h1>Build a world. <em>Start here.</em></h1>
 <p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
 <form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
-<nav><a href="solve/worlds.html">맵 연결과 끊김 · World transitions →</a><a href="#pair">월드 경계 검사 · Check two maps ↓</a><a href="#skills">AI 스킬 · Agent skills ↓</a><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
+<nav><a href="solve/threejs-world-streaming.html">넓은 맵 최적화 · Chunk streaming →</a><a href="solve/worlds.html">맵 연결과 끊김 · World transitions →</a><a href="#pair">월드 경계 검사 · Check two maps ↓</a><a href="#skills">AI 스킬 · Agent skills ↓</a><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
 <nav class="starts">${Object.entries(starters).map(([key,[en,ko,path]])=>`<a data-start="${key}" href="${path}">${ko} · ${en} ↗</a>`).join('')}</nav>
 <p id="results"  aria-live="polite"></p><section>${cards}</section>
 <h2 id="pair">월드 경계 검사 · Check two maps</h2>
@@ -43,11 +44,11 @@ emit('index.html',page('','Blender to Three.js open world starter & JavaScript m
 <script type="module" src="pair.mjs"></script>
 <h2 id="skills">Standalone agent skills · AI 도구</h2>
 <p>Choose just the task you need. Each download includes its local tools. Review SKILL.md before running.</p>
-<nav><a href=".well-known/agent-skills/farshore.zip">3D game starter ↓</a><a href=".well-known/agent-skills/threejs-mobile-performance.zip">Mobile FPS ↓</a><a href=".well-known/agent-skills/blender-threejs-glb.zip">GLB inspector ↓</a></nav>
+<nav><a href=".well-known/agent-skills/threejs-world-streaming.zip">World streaming ↓</a><a href=".well-known/agent-skills/farshore.zip">3D game starter ↓</a><a href=".well-known/agent-skills/threejs-mobile-performance.zip">Mobile FPS ↓</a><a href=".well-known/agent-skills/blender-threejs-glb.zip">GLB inspector ↓</a></nav>
 <pre>npx skills add ${base} --list</pre>
 <a href=".well-known/agent-skills/index.json">Agent Skills index · SHA-256</a>
 <p>Missing a solution? <a href="${repo}/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p>`))
-const urls=[base,worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
+const urls=[base,streamGuide({page,emit,base,repo}),worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
 for(const [id,r] of rows){
  const file='solve/'+id+'.html'
  urls.push(base+file)

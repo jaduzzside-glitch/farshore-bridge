@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js World Streaming"
+  short_description: "Load nearby chunks and release stale terrain"
+  default_prompt: "Use $threejs-world-streaming to check whether my large Three.js map benefits from loading only nearby chunks."

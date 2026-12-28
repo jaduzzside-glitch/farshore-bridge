@@ -4,12 +4,12 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask} from './goals.mjs'
+import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask} from './goals.mjs'
 import {find} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 const ids=Object.keys(catalog)
-export const tool={name:'farshore_library',description:'Align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
+export const tool={name:'farshore_library',description:'Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
  action:{type:'string',enum:['pick','tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
@@ -50,6 +50,11 @@ export async function library(root,args={}){
    const list=validate(JSON.parse(await source('../docs/library/presets.json')))
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
    return {total:matches.length,presets:matches.slice(0,5)}
+ }
+ if((action==='pick'||action==='search')&&streamingTask(query)){
+   const task={id:'chunks',api:'worldStream',skill:'threejs-world-streaming',guide:base+'solve/threejs-world-streaming.json',demo:base+'solve/threejs-world-streaming.html',
+     diagnose:'Check for independent XZ cells first. Run node scripts/bench.mjs in the standalone skill. Compare 66 vs 180 loads on the example. Profile your own route before editing.'}
+   return action==='pick'?task:{matches:[task],nextAction:'pick'}
  }
  if((action==='pick'||action==='search')&&alignTask(query)){
    const task={id:'bridge',api:'alignZones',guide:base+'solve/worlds.json',demo:base+'solve/worlds.html#align-demo',

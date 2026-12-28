@@ -1,0 +1,48 @@
+import {readFileSync as read} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+export function streamGuide({page,emit,base,repo}){
+ const skill='threejs-world-streaming',dir='skills/'+skill+'/scripts/'
+ const prefix='solve/'+skill
+ const archive='.well-known/agent-skills/'+skill+'.zip'
+ const zip=read('docs/'+archive)
+ const fixture=JSON.parse(execFileSync(process.execPath,[dir+'bench.mjs'],{encoding:'utf8'}))
+ emit('solve/world-stream.mjs',read(dir+'world-stream.mjs'))
+ emit('solve/stream-bench.mjs',read(dir+'bench.mjs'))
+ const task={task:'Three.js open world chunk streaming around a moving player',skill,guide:base+prefix+'.html',
+   fit:'Independently loadable XZ cells. Use existing renderer and loader. First confirm that distant content is a bottleneck.',
+   skip:'Single GLB, first shader compilation, video, network latency alone or engine-managed streaming.',
+   archive:base+archive,bytes:zip.length,sha256:createHash('sha256').update(zip).digest('hex'),
+   run:['node scripts/bench.mjs','node scripts/test.mjs'],fixture,
+   limits:'Synthetic calls vs rebuilding the full 3x3 window at every stop. No FPS, money or user adoption claims. Measure real memory, frame intervals and resource ownership.',
+   source:repo+'/tree/main/skills/'+skill}
+ emit(prefix+'.json',JSON.stringify(task)+'\n')
+ emit(prefix+'.html',page(prefix+'.html','Three.js open world chunk streaming · Load nearby tiles','Keep nearby terrain, release distant objects and discard stale async loads after teleport. 맵이 커지니 버벅여 · 주변 구역만 불러오기.',
+ `<p class="label">THREE.JS / CHUNK STREAMING</p>
+<h1>Load the ground <em>around the player.</em></h1>
+<p>“맵이 커지니 버벅여.” 구역을 따로 불러올 수 있다면, 겹치는 구역은 유지하고 멀어진 구역은 정리하세요. 하나의 거대한 모델은 먼저 분할하거나 병목을 확인해야 합니다.</p>
+<nav><button id="compare">로딩 비교 실행 · Run locally</button><a href="../${archive}" download>Skill ZIP · ${zip.length} B ↓</a><button data-copy="${skill}.json">Copy for AI</button></nav>
+<h2>20 stops · 3 × 3 tiles · concurrency 2</h2>
+<section><div class="card"><small>Rebuild every window</small><strong>${fixture.rebuildEveryStop} loads</strong><span>9 cells at each of 20 positions</span></div>
+<div class="card"><small>Keep overlapping cells</small><strong>${fixture.loads} loads</strong><span>9 initial cells + 3 at each of 19 moves</span></div>
+<div class="card"><small>After disposal</small><strong>${fixture.remaining} attached</strong><span>Peak ${fixture.peak} attached cells. ${fixture.releases} released.</span></div></section>
+<pre id="actual" aria-live="polite">Run the same test here. No assets or sign-in required.</pre>
+<script type="module">
+import {benchmark} from './stream-bench.mjs'
+const button=document.querySelector('#compare'),out=document.querySelector('#actual')
+button.onclick=async()=>{
+ button.disabled=true
+ try{out.textContent=JSON.stringify(await benchmark(),null,2)}
+ catch{out.textContent='Check failed. Inspect the local test before integrating.'}
+ finally{button.disabled=false}
+}
+</script>
+<p>Simulated equal-cost tiles in a 41 × 41 grid. Each stop settles before the next. An existing loader with the same overlap policy can already match this result. This test counts calls. It cannot predict FPS or download size.</p>
+<h2>Use this when a large world slows down</h2>
+<p>Confirm a loadable XZ grid first. During movement keep overlapping cells. After teleport, abort old requests and release their late results without attaching them. Share one renderer and keep collision checks until new ground is ready.</p>
+<pre>node scripts/bench.mjs
+node scripts/test.mjs</pre>
+<p>Run after extracting the reviewed ZIP with Node 22+. Supply your own loader, synchronous attach and cleanup callbacks. Free only owned resources. Failed cells retry on re-entry. A loader ignoring abort still occupies a slot until it settles.</p>
+<nav><a href="${skill}.json">Agent JSON + SHA-256</a><a href="${task.source}">Integration example</a><a href="quality.html">Low FPS everywhere?</a><a href="worlds.html">Connecting two zones?</a></nav>`))
+ return base+prefix+'.html'
+}

@@ -2,11 +2,18 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
+      "name": "threejs-world-streaming",
+      "description": "Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.",
+      "type": "archive",
+      "url": "./threejs-world-streaming.zip",
+      "digest": "sha256:aab397746a4a0567caee6f39914a52a5548444622afea578a411a5171e74327c"
+    },
+    {
       "name": "farshore",
       "description": "Align two Three.js zones at their entrances (맵 입구 정렬). Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김, check two farshore.json boundaries). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:e9ec5b70ee456d5177dfdcae729e4cb8558bda80f38a24d9e12edeb70ee85251"
+      "digest": "sha256:3856bf12a9cc61b0fa6eeb1eb58126c5db5b527534fc114a32115d480a1127cb"
     },
     {
       "name": "blender-threejs-glb",

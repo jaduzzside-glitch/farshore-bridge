@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import {worldStream} from './world-stream.mjs'
+const tick=()=>new Promise(r=>setTimeout(r,0))
+const pending=[],shown=[],released=[],errors=[]
+const options={
+ load:(cell,signal)=>new Promise(resolve=>pending.push({cell,signal,resolve})),
+ attach:(cell,v)=>shown.push(v),release:v=>released.push(v),onError:e=>errors.push(e.message)
+}
+const s=worldStream(options)
+s.update(0,0)
+assert.equal(pending[0].cell.key,'0,0')
+s.update(1,1)
+assert.equal(pending.length,2)
+s.update(640,640)
+s.update(0,0)
+assert(pending.every(p=>p.signal.aborted))
+assert.equal(pending.length,2)
+pending[0].resolve('stale')
+await tick()
+assert.deepEqual(released,['stale'])
+assert.equal(pending[2].cell.key,'0,0')
+pending[2].resolve('new')
+await tick()
+assert.deepEqual(shown,['new'])
+s.dispose();s.dispose()
+for(const p of pending)p.resolve(p.cell.key)
+await tick()
+assert.equal(s.stats().active,0)
+assert.equal(released.length,pending.length)
+assert.deepEqual(shown,['new'])
+assert.throws(()=>s.update(0,0))
+const f=worldStream({...options,radius:0,load:async cell=>cell.key,attach:()=>{throw Error('attach')}})
+f.update(-1,-1);await tick()
+assert.equal(f.stats().failed,1)
+assert.equal(released.at(-1),'-1,-1')
+f.dispose()
+assert.deepEqual(errors,['attach'])
+console.log('PASS stale completions, teleport, bounded concurrency, attachment error and cleanup')
