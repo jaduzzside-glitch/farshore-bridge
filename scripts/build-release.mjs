@@ -20,7 +20,7 @@ run('npm',['pack','--silent','--ignore-scripts','--pack-destination',out,'--cach
 run('tar',['-xzf',join(out,name+'-'+version+'.tgz'),'--strip-components=1','-C',bundle])
 run('python3',['scripts/market-bundles.py',out])
 const request=JSON.stringify({id:1,jsonrpc:'2.0',method:'tools/list'})+'\n'
-const list=JSON.parse(run(process.execPath,[join(bundle,'mcp.mjs')],{input:request,env:{...process.env,FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}})).result.tools
+const list=JSON.parse(run(process.execPath,[join(bundle,'mcp.mjs')],{input:request,env:{...process.env,FARSHORE_TOOLS:'',FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}})).result.tools
 const tools=list.map(({name,description})=>({name,description}))
 save(join(bundle,'manifest.json'),{...json('scripts/mcpb-template.json'),version,description:registry.description,tools})
 copyFileSync('.claude-plugin/icon.png',join(bundle,'icon.png'))

@@ -39,4 +39,6 @@ for(const [id,r] of Object.entries(data)){
 emit('docs/solve/index.json',JSON.stringify({v:1,base,detail:'{id}.json',tasks:'tasks.json',streaming:{task:'Stream nearby chunks and cancel stale terrain loads in Three.js',detail:'threejs-world-streaming.json'},worlds:{task:'Connect two Three.js worlds, check boundary gaps or diagnose transition stutter',detail:'worlds.json'},modules:Object.entries(data).map(([id,r])=>[id,r.en,r.ko])})+'\n')
 const {execFileSync}=await import('node:child_process')
 execFileSync('python3',['scripts/skills.py',...(check?['--check']:[])],{stdio:'inherit'})
+const {definitions}=await import('../library/toolset.mjs')
+emit('library/tool-list.json',JSON.stringify(await definitions(),null,2)+'\n')
 await import('./discover.mjs')

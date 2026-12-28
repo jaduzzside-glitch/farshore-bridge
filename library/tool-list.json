@@ -1,0 +1,295 @@
+{
+  "start": {
+    "name": "farshore_start_3d",
+    "description": "Build a playable browser open world from a short goal. Walk a town on mobile, explore downtown at night, collect stars, edit an island or walk between two zones in one renderer with boundary frame timings. 오픈월드, 도시 산책, 별 줍기, 섬, 월드 연결. Bundled Three.js, no downloads. Preview returns a task-specific option, limitations and demo before any writes. Set create only for an authorized new project.",
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "goal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Short task in the user’s language, omit private details."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "walk",
+            "metro",
+            "night",
+            "collect",
+            "cross",
+            "island"
+          ],
+          "description": "Optional semantic match for any language. walk = village, metro = high rises, night = neon streets, collect = pickup game, island = terrain editor, cross = two connected scenes. Omit if unclear."
+        },
+        "create": {
+          "type": "boolean",
+          "default": false,
+          "description": "Create a fresh farshore-world folder in the configured project. Never overwrite."
+        }
+      }
+    }
+  },
+  "tune": {
+    "name": "farshore_tune_3d",
+    "description": "Fix rendering lag or blurry graphics (렉, 화질) in a generated city. Resume without reading scene code. {} returns settings. For requested edits send revision and set, e.g. {revision:0,set:{mode:\"night\",speed:8}}. Restore an earlier revision with restore. Reload the local root URL.",
+    "annotations": {
+      "openWorldHint": false,
+      "destructiveHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Optional lag or image quality complaint. Returns a proposed patch only."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quality": {
+              "enum": [
+                "auto",
+                "smooth",
+                "sharp"
+              ],
+              "description": "smooth for lag, sharp for blurry graphics, auto for both. Adaptive resolution only."
+            },
+            "mode": {
+              "enum": [
+                "walk",
+                "metro",
+                "night",
+                "collect"
+              ]
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12,
+              "description": "Meters per second"
+            },
+            "fov": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 100,
+              "description": "Vertical degrees"
+            },
+            "fog": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.08,
+              "description": "Fog density"
+            },
+            "stars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Collect mode target"
+            }
+          }
+        },
+        "restore": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "connect": {
+    "name": "farshore_connect_3d",
+    "description": "Preview a Three.js world adapter at z=0 with frame timing. Requires cooperating worlds. Install only on request.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Approved HTTPS page with farshore.json in the same directory. End directory URLs with /."
+        },
+        "install": {
+          "type": "boolean",
+          "description": "Create farshore/ under the configured project. Default false."
+        }
+      }
+    }
+  },
+  "check": {
+    "name": "farshore_check_3d",
+    "description": "Check public/farshore.json. Set pair=true to include public/neighbor.json for floor gaps, headroom and opposite sides. Small gaps may include a verified proxy fix.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pair": {
+          "type": "boolean",
+          "description": "Check the two fixed local files. Omit manifest."
+        },
+        "manifest": {
+          "type": "string",
+          "maxLength": 32768,
+          "description": "Optional public JSON text. Prefer the local file for large inputs."
+        }
+      }
+    }
+  },
+  "library": {
+    "name": "farshore_library",
+    "description": "Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "pick",
+            "tasks",
+            "search",
+            "inspect",
+            "presets",
+            "plan",
+            "install",
+            "undo"
+          ]
+        },
+        "query": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "coalesce",
+              "pool",
+              "latest",
+              "lru",
+              "chunks",
+              "terrain",
+              "camera",
+              "path",
+              "stream",
+              "ttl",
+              "debounce",
+              "city",
+              "quality"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "glb": {
+    "name": "inspect_blender_glb",
+    "description": "Inspect a local GLB before Three.js import or mobile optimization. Counts estimated triangles, mesh hotspots, image buffer bytes, external resources and decoder hints. Metadata only. No uploads.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Relative .glb path inside the configured directory, e.g. assets/city.glb"
+        }
+      }
+    }
+  },
+  "stream": {
+    "name": "plan_world_streaming",
+    "description": "Estimate open-world chunk loads, teleport bursts and resident tile memory for a Three.js XZ route. Compare a smaller radius under a tile budget. Local math only.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "size",
+        "radius",
+        "tileMiB",
+        "budgetMiB"
+      ],
+      "properties": {
+        "route": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "description": "Successive player [x,z] positions in world units",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Square tile side in world units"
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Number of neighbor rings"
+        },
+        "tileMiB": {
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 1000000000,
+          "description": "Estimated memory per loaded tile, not download size"
+        },
+        "budgetMiB": {
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 1000000000,
+          "description": "Memory allocated for resident tiles only"
+        }
+      }
+    }
+  }
+}

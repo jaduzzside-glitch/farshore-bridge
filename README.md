@@ -1,8 +1,23 @@
 # Farshore · Three.js open world game starter, Blender city generator and offline MCP
 
-**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.10.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.10.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.11.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.
+
+### Load only the tools you need
+
+The default lists all seven tools and loads implementations on first use. To expose a smaller list, set the bundle's **Optional tools** field or the server environment variable `FARSHORE_TOOLS`, then restart the server. Use comma-separated names from `start,tune,connect,check,library,glb,stream`. Clear the setting to restore all tools. An unknown name stops startup. This selects callable MCP tools, not a filesystem sandbox. A selected tool can still import its dependencies.
+
+| Optional tools | Use case | Tool list tokens |
+| --- | --- | ---: |
+| blank | Full server | 1,375 |
+| start,tune | Build and adjust a scene | 564 |
+| connect,check | Connect maps and check seams | 229 |
+| glb | Inspect a local model | 129 |
+| stream | Estimate a tile budget | 267 |
+| library | Find and reuse modules | 194 |
+
+Measured on the compact JSON tools array with o200k_base in 0.11.0. Reproduce with `uv run scripts/tool-tokens.py` in the repository. Actual context cost depends on the client. This excludes tool calls, results and conversations. The download is the same for all selections.
 
 | Task | Tool |
 | --- | --- |
@@ -44,7 +59,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.10.0/farshore-web-bridge-0.10.0.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore-web-bridge-0.11.0.tgz farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
@@ -126,7 +141,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.10.0/farshore-web-bridge-0.10.0.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore-web-bridge-0.11.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -142,7 +157,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.10.0/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.11.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.

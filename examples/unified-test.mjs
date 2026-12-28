@@ -13,8 +13,8 @@ const requests=[['initialize',{protocolVersion:'2025-06-18'}],['tools/list'],
  call(tools[0],{goal:'walk downtown',mode:'metro'}),
  call(tools[6],{route:[]})]
 const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
-const run=(...args)=>execFileSync(process.execPath,[join(root,'mcp.mjs'),...args],{input,encoding:'utf8',env:{...process.env,FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}}).trim().split('\n').map(line=>JSON.parse(line))
-const [init,list,glb,bad,stream,starter,invalid]=run(root)
+const invoke=(selected,...args)=>execFileSync(process.execPath,[join(root,'mcp.mjs'),...args],{input,encoding:'utf8',env:{...process.env,FARSHORE_TOOLS:selected,FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}}).trim().split('\n').map(line=>JSON.parse(line))
+const [init,list,glb,bad,stream,starter,invalid]=invoke('',root)
 assert.equal(init.result.serverInfo.version,version)
 assert.equal(init.result.protocolVersion,'2025-06-18')
 assert.deepEqual(list.result.tools.map(t=>t.name),tools)
@@ -23,5 +23,11 @@ assert(bad.result.isError)
 assert.equal(stream.result.structuredContent.smaller.loads,12)
 assert.equal(starter.result.structuredContent.created,false)
 assert.equal(invalid.error.code,-32602)
-assert(run()[2].result.isError)
+assert(invoke('')[2].result.isError)
 console.log('PASS',version,root,'seven tools, scope, GLB, streaming and starter')
+
+const subset=invoke('stream,glb',root)
+assert.deepEqual(subset[1].result.tools.map(t=>t.name),tools.slice(5))
+assert.deepEqual(subset[2].result,glb.result)
+assert.deepEqual(subset[4].result,stream.result)
+assert.equal(subset[5].error.code,-32602)

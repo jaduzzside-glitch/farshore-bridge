@@ -8,7 +8,7 @@
       "name": "farshore",
       "source": "./",
       "description": "Stream Three.js open world chunks, diagnose frame drops, align zones and inspect Blender GLB assets.",
-      "version": "0.10.0"
+      "version": "0.11.0"
     }
   ],
   "metadata": {

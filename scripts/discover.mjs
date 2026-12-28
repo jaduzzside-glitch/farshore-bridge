@@ -27,7 +27,7 @@ const kits=await (await import('./starter-zips.mjs')).bundles(process.argv.inclu
 const version=JSON.parse(read('package.json')).version
 const registry=JSON.parse(read('server.json'))
 assert.equal(registry.version,version)
-const mcp={name:registry.name,version,bundle:registry.packages[0].identifier,sha256:registry.packages[0].fileSha256}
+const mcp={name:registry.name,version,optionalTools:{env:'FARSHORE_TOOLS',choices:Object.keys(JSON.parse(read('library/tool-list.json'))),use:'Operator selects comma-separated aliases and restarts. Blank lists all. Implementations load on demand.'},bundle:registry.packages[0].identifier,sha256:registry.packages[0].fileSha256}
 const tar=repo+'/releases/download/v'+version+'/farshore-web-bridge-'+version+'.tgz'
 const command='npx --ignore-scripts --package='+tar+' farshore-start --create --mode '
 const quick=base+'solve/threejs-game-starter.json'

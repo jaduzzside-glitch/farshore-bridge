@@ -19,7 +19,8 @@
       ],
       "env": {
         "FARSHORE_PROJECT": "${user_config.project}",
-        "FARSHORE_USAGE": "${user_config.usage}"
+        "FARSHORE_USAGE": "${user_config.usage}",
+        "FARSHORE_TOOLS": "${user_config.tools}"
       }
     }
   },
@@ -35,6 +36,13 @@
       "type": "string",
       "title": "Optional monthly usage counts (off)",
       "description": "Enter 1 only to share initialization and completed call counts with Farshore. Random monthly profile and event IDs, UTC month, no inputs or results. Host sees IP. Clear to stop and restart. See README.",
+      "required": false,
+      "default": ""
+    },
+    "tools": {
+      "type": "string",
+      "title": "Optional tools",
+      "description": "Leave blank for all. Or enter comma-separated names: start, tune, connect, check, library, glb, stream. Restart after changes.",
       "required": false,
       "default": ""
     }
