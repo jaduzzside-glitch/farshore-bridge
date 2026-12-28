@@ -1,5 +1,7 @@
 # Build a world together
 
+[Community · Suggest a problem, verify a fix or pick a starter task](https://jaduzzside-glitch.github.io/farshore-bridge/community.html)
+
 ## No code required
 [Open the island editor](https://jaduzzside-glitch.github.io/farshore-bridge/library/). Change the seed or height to create a new landscape. Select the GitHub proposal button. Replace YOUR-GITHUB-ID with your handle, give the preset a unique lowercase id and submit the issue if you agree to share those numbers under MIT. Do not include private data. A public GitHub account is required only to submit.
 

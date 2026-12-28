@@ -10,6 +10,28 @@ try{
  await page.goto(new URL('../index.html',start).href)
  await page.waitForFunction(()=>!!document.querySelector('#search')?.oninput)
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await page.locator('main a[href="community.html"]').click()
+ await page.waitForFunction(()=>!document.querySelector('.brief')||!!document.querySelector('.brief').onclick)
+ assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ const tasks=await page.evaluate(async()=>await (await fetch('./solve/tasks.json')).json())
+ assert.equal(await page.locator('.brief').count(),tasks.length)
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}))
+ for(const task of tasks){
+  const card=page.locator('#'+task.id)
+  assert.equal(await card.locator('[download]').getAttribute('href'),task.test)
+  await card.locator('.brief').click()
+  const brief=await page.evaluate(()=>window.copied)
+  assert(brief.includes(task.test)&&brief.includes('node --test '+task.id+'.test.mjs'))
+  assert(task.accept.every(a=>brief.includes(a)))
+ }
+ await page.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error('denied')})
+ if(tasks.length){
+  await page.locator('.brief').first().click()
+  assert(await page.locator('details p').first().isVisible())
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ }
+ await page.goto(new URL('../index.html',start).href)
+ await page.waitForFunction(()=>!!document.querySelector('#search')?.oninput)
  await page.fill('#search','맵이 커지니 버벅여')
  assert.equal(await page.getAttribute('[data-copy]','data-copy'),'solve/threejs-world-streaming.json')
  await page.press('#search','Enter')

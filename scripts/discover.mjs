@@ -1,3 +1,4 @@
+import {board} from './community-board.mjs'
 import {streamGuide} from './stream-guide.mjs'
 import {worldGuide} from './world-guide.mjs'
 import {starters} from '../library/goals.mjs'
@@ -13,13 +14,13 @@ function emit(file,content){
 }
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function page(path,title,description,body){
- const root=path?'../':'./'
+ const root=path.includes('/')?'../':'./'
  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} · Farshore</title><meta name="description" content="${escape(description)}">
-<link rel="canonical" href="${base+path}"><link rel="alternate" type="application/json" href="${root}solve/${path?path.split('/')[1].replace('.html','.json'):'index.json'}">
+<link rel="canonical" href="${base+path}"><link rel="alternate" type="application/json" href="${root}solve/${path==='community.html'?'tasks.json':path?path.split('/')[1].replace('.html','.json'):'index.json'}">
 <link rel="stylesheet" href="${root}discover.css">
 <header><a class="brand" href="${root}">◢ Farshore</a><nav><a href="${root}pine/index.html">월드 연결 · Walk across</a><a href="${root}library/">Island editor</a><a href="${repo}">GitHub ↗</a></nav></header>
-<main>${body}</main><footer><a href="${repo}/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="${root}solve/index.json">AI index</a><a href="${repo}/blob/main/CONTRIBUTING.md">Contribute · 기여하기</a></footer>
+<main>${body}</main><footer><a href="${repo}/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="${root}solve/index.json">AI index</a><a href="${root}community.html">Contribute · 기여하기</a></footer>
 <script type="module" src="${root}discover.mjs"></script></html>\n`
 }
 const kits=await (await import('./starter-zips.mjs')).bundles(process.argv.includes('--check'))
@@ -52,7 +53,7 @@ emit('index.html',page('','Three.js open world game starter · Blender city gene
 `<p class="label">OPEN SOURCE / WEB · MIT · ${rows.length} MODULES</p>
 <h1>Build a world. <em>Start here.</em></h1>
 <p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
-<nav><a class="primary" href="solve/threejs-game-starter.html">Play &amp; download · 프로젝트 바로 받기</a><a href="solve/threejs-game-starter.json">AI quickstart JSON</a></nav>
+<nav><a class="primary" href="solve/threejs-game-starter.html">Play &amp; download · 프로젝트 바로 받기</a><a href="solve/threejs-game-starter.json">AI quickstart JSON</a><a href="community.html">참여하기 · Community</a></nav>
 <form action="solve/"><input aria-label="Search modules" id="search" name="q" placeholder="3D city, 오픈월드, 중복 요청…" maxlength="512" type="search"><button>Search ↗</button></form>
 <nav><a href="solve/threejs-world-streaming.html">넓은 맵 최적화 · Chunk streaming →</a><a href="solve/worlds.html">맵 연결과 끊김 · World transitions →</a><a href="#pair">월드 경계 검사 · Check two maps ↓</a><a href="#skills">AI 스킬 · Agent skills ↓</a><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="${repo}/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
 <nav class="starts">${Object.entries(starters).map(([key,[en,ko,path]])=>`<div class="starter"><a data-start="${key}" href="${path}">${ko} · ${en} ↗</a><a data-zip="${key}" href="${kits[key].zip}" download aria-label="${ko} ZIP">ZIP ↓</a></div>`).join('')}</nav>
@@ -73,7 +74,7 @@ emit('index.html',page('','Three.js open world game starter · Blender city gene
 <pre>npx skills add ${base} --list</pre>
 <a href=".well-known/agent-skills/index.json">Agent Skills index · SHA-256</a>
 <p>Missing a solution? <a href="${repo}/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p>`))
-const urls=[base,base+"solve/threejs-game-starter.html",streamGuide({page,emit,base,repo}),worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
+const urls=[base,board({base,repo,escape,page,emit}),base+"solve/threejs-game-starter.html",streamGuide({page,emit,base,repo}),worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
 for(const [id,r] of rows){
  const file='solve/'+id+'.html'
  urls.push(base+file)
