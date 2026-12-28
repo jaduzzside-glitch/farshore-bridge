@@ -1,9 +1,37 @@
 # Install Farshore for coding agents
 
+[Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
+
+For a new browser game, preview one starter. Extract its ZIP in an empty directory and serve over HTTP. Includes local Three.js, assets and source. No plugin, API key or npm install required.
+
+| Goal | Preview | Editable source |
+| --- | --- | --- |
+| Walkable 3D city with skyscrapers | [Downtown](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=metro) | [City ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip) |
+| Neon streets at night | [Night](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night) | [Night ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-night.zip) |
+| Village exploration on mobile | [Village](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=walk) | [Walk ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-walk.zip) |
+| Collect items in a 3D browser game | [Star hunt](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=collect) | [Game ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-collect.zip) |
+| Walk between two maps in one scene | [Connected zones](https://jaduzzside-glitch.github.io/farshore-bridge/pine/) | [Zones ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-cross.zip) |
+| Procedural terrain editor | [Island](https://jaduzzside-glitch.github.io/farshore-bridge/library/) | [Editor ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-island.zip) |
+
+```sh
+cd farshore-world && python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/ in a WebGL2 browser. Walking scenes have fixed footprints. No traffic, multiplayer or remote state sync.
+
+Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [Diagnose low FPS](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Stream terrain](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html) · [Align maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html)
+
+### Optional one-command creation
+
+With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
+
+```sh
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.3/farshore-web-bridge-0.9.3.tgz farshore-start --create --mode metro
+```
+
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
 
 This sends initialization and completed tool calls (including previews and diagnostic findings) to https://farshore-worlds.jaduzzside.chatgpt.site/api/usage with UTC month, random monthly profile and random event ID. No tool name, project, prompt, result or account is sent. The host receives ordinary connection metadata including IP. A profile is shared across MCP instances using the same home folder. Delete ~/.farshore-usage after disabling to clear local IDs. The collector stores the UTC day, event type and IDs, purges prior months on next accepted activity or operator read, and reports aggregate counts only. Delivery is best effort. These counts cannot identify individual people or prove successful outcomes.
-
 
 [Diagnose scroll jank and 3D lag](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Try the FPS test](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=night)
 

@@ -1,7 +1,7 @@
 import {starterFor,starters,boundaryCheck,crossingLag,alignTask,streamingTask,normalizeGoal,inspectGLB} from './solve/goals.mjs'
 import {find} from './solve/find.mjs'
 const copy=document.querySelector('[data-copy]')
-copy.onclick=async()=>{
+if(copy)copy.onclick=async()=>{
  const url=new URL(copy.dataset.copy,location.href)
  const choice=document.querySelector('[data-start]:not([hidden])')
  const mode=choice&&document.querySelector('#search')?.value?choice.dataset.start:null
@@ -20,7 +20,8 @@ if(search){
    hits=guide?[]:find(catalog,query)
    mode=guide?null:starterFor(query,hits[0])
    for(const link of document.querySelectorAll('[data-start]'))link.hidden=!!search.value&&link.dataset.start!==mode
-   copy.dataset.copy=guide==='glb'?'glb/':guide==='streaming'?'solve/threejs-world-streaming.json':guide?'solve/worlds.json':mode?'start.json':hits[0]&&search.value?'solve/'+hits[0]+'.json':search.value?'solve/index.json':'start.json'
+   for(const link of document.querySelectorAll("[data-zip]"))link.parentElement.hidden=!!search.value&&link.dataset.zip!==mode
+   copy.dataset.copy=guide==='glb'?'glb/':guide==='streaming'?'solve/threejs-world-streaming.json':guide?'solve/worlds.json':mode?'solve/threejs-game-starter.json':hits[0]&&search.value?'solve/'+hits[0]+'.json':search.value?'solve/index.json':'start.json'
    for(const card of section.children)card.hidden=!hits.includes(card.id)
    for(const id of hits)section.append(document.getElementById(id))
    document.querySelector('#results').textContent=guide==='streaming'?'▶ 주변 청크 로딩 · Stream nearby tiles':guide==='align'?'▶ 두 입구 정렬 · Align entrances':guide?'▶ 경계 검사와 끊김 진단 · Check two maps and frame drops':mode?'▶ '+starters[mode][1]+' · '+starters[mode][0]:search.value?(hits.length?hits.length+' results · 검색 결과':'No matches · 검색 결과가 없습니다'):''

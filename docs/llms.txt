@@ -1,5 +1,9 @@
 # Farshore
 
+[Play and download six editable Three.js projects](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [AI quickstart JSON with SHA-256](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json) · [Install one skill](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
+
+New Three.js browser game or open world? Select one mode from the JSON. With permission extract one ZIP in a fresh directory. Read only the listed entry file. Serve over HTTP and verify controls. Keep existing projects in place. [Inspect a Blender GLB locally](https://jaduzzside-glitch.github.io/farshore-bridge/glb/) · [Diagnose low FPS](https://jaduzzside-glitch.github.io/farshore-bridge/solve/quality.html) · [Stream terrain](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html) · [Align maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html)
+
 [Three.js open world chunk streaming](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.html) · [Agent task and measured counts](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.json) · [Standalone skill](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip)
 
 For a large map that stutters as the player moves, check whether the terrain has separately loadable tiles first. Keep overlapping cells, unload distant terrain, cancel stale loads after teleport. The 20-stop synthetic route takes 66 loads vs 180 rebuilding all nine tiles at each stop. Measure your own FPS and memory. For a single model or a first-render stall, profile before choosing streaming.
