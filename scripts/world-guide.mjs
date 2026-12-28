@@ -7,7 +7,7 @@ export function worldGuide({base,repo,page,emit}){
  files['a.json']=read('docs/pine/farshore.json','utf8')
  files['b.json']=read('docs/mesa/farshore.json','utf8')
  const command='node check.mjs --pair a.json b.json'
- files['README.txt']=['For two existing Three.js groups see '+url+'html#align-demo and import alignZones from ./bridge.mjs.','Node 22+. Run in this folder:',command,'Replace the sample paths with two local v1 boundary exports. Exit 0 means static proxy checks passed. Test collisions separately.',url+'html'].join('\n')
+ files['README.txt']=['node check.mjs --pair a.json b.json previews a short floor extension. Exit 1 means original still fails. No files written.','For two existing Three.js groups see '+url+'html#align-demo and import alignZones from ./bridge.mjs.','Node 22+. Run in this folder:',command,'Replace the sample paths with two local v1 boundary exports. Exit 0 means static proxy checks passed. Test collisions separately.',url+'html'].join('\n')
  // Compare contents in CI because DEFLATE can vary across zlib builds.
  const checking=process.argv.includes('--check')
  const zip=checking?read('docs/solve/worlds.zip'):execFileSync('python3',['-c',`import io,json,sys,zipfile
@@ -26,7 +26,7 @@ with zipfile.ZipFile('docs/solve/worlds.zip') as z:
  const tokens=JSON.parse(read('docs/solve/pair-tokens.json')).o200k_base
  const record={task:'Connect two Three.js worlds, check gaps and diagnose transition stutter',guide:url+'html',
    align:{entry:'bridge.mjs',use:'alignZones(THREE,a,b) then alignZones(THREE,a,b,{mount:true}) after approval. Each zone has root, gate and proxies. Keep b.root detached.',demo:url+'html#align-demo'},
-   check:{browser:base+'#pair',zip:url+'zip',bytes:zip.length,sha256:hash,run:command,requires:'Node 22+ from world-check/ or use browser. Two Farshore v1 exports.'},
+   check:{preview:'node check.mjs --pair a.json b.json',previewScope:'Single full-width floor gap at z=0 up to 0.25. Exit 1 until original passes. Static recheck only.',browser:base+'#pair',zip:url+'zip',bytes:zip.length,sha256:hash,run:command,requires:'Node 22+ from world-check/ or use browser. Two Farshore v1 exports.'},
    connect:{tool:'farshore_connect_3d',demo:base+'pine/index.html',portal:base+'pine/index.html?portal=1',scope:'Y up, common scale, x ±3.6, z=0, floor y=0. Continuous walking only for aligned same-origin static zones. Cross-origin links require a player action.'},
    measure:'Walk W then S. Run window.crossingReport() in demo. Compare frames.boundary to frames.approach. loadMs includes buildMs. No automatic resolution changes.',
    proof:base+'solve/pair-tokens.json'}
@@ -36,6 +36,10 @@ with zipfile.ZipFile('docs/solve/worlds.zip') as z:
 <h1>Walk between <em>two worlds.</em></h1>
 <p>두 맵 사이가 비거나 경계에서 끊기나요? 두 구역의 바닥과 통로를 먼저 확인하고, 실제로 걸으며 프레임 간격을 비교하세요.</p>
 <nav><a class="primary" href="../#pair">통로 검사 · Check maps</a><a href="../pine/index.html">Walk the demo →</a><button data-copy="worlds.json">Copy for AI</button></nav>
+<h2>바닥 틈 보정 미리보기 · Floor gap preview</h2>
+<p>두 맵 사이에서 캐릭터가 빠지면 <a href="worlds.zip">검사 도구 ZIP</a>을 풀고 world-check 폴더에서 두 파일의 경로를 지정하세요. Node 22 이상이 필요합니다.</p>
+<pre>node check.mjs --pair a.json b.json</pre>
+<p>One call locates a short seam gap, computes a candidate and rechecks both proxies in memory. For one full-width box ending within 0.25 units of z=0, the opposite edge stays fixed. Input numbers start at 1. rowIndex starts at 0. Compare z (column index 3) and depth (6). Exit 1 still means the original fails. No files changed. Skip intentional gaps and split floors. Test actual collisions in both directions.</p>
 <h2>Align existing Three.js groups</h2>
 <article id="align-demo">
 <button>3D 정렬 예제 열기 · Try alignment</button>

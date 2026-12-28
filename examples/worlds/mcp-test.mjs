@@ -14,7 +14,7 @@ try{
    return result.stdout.trim().split('\n').map(x=>JSON.parse(x).result)
  }
  const [init,list,dry,bad]=run(['initialize'],['tools/list'],call(false),call(true,'javascript:alert(1)'))
- assert(init.capabilities.tools&&list.tools.length===5&&list.tools.some(t=>t.name==='farshore_start_3d')&&bad.isError)
+ assert(init.capabilities.tools&&list.tools.length===7&&list.tools.some(t=>t.name==='farshore_start_3d')&&bad.isError)
  assert.match(dry.content[0].text,/Dry run/)
  assert.deepEqual(readdirSync(dir),[])
  const check=()=>run(['tools/call',{name:'farshore_check_3d',arguments:{}}])[0].structuredContent
@@ -40,6 +40,15 @@ try{
  assert.equal(pair().code,'SIDE')
  writeFileSync(neighbor,readFileSync('docs/mesa/farshore.json'))
  assert.deepEqual(pair().sides,[1,-1])
+ const shifted=JSON.parse(readFileSync(neighbor))
+ shifted.rows[2][3]-=.125
+ writeFileSync(neighbor,JSON.stringify(shifted))
+ const proposal=pair()
+ assert.equal(proposal.code,'GAP')
+ assert.equal(proposal.proxyRecheck,'OK')
+ assert.equal(proposal.input,2)
+ assert.equal(proposal.rowIndex,2)
+ assert.deepEqual(JSON.parse(readFileSync(neighbor)),shifted)
  const demo='https://jaduzzside-glitch.github.io/farshore-bridge/mesa/index.html'
  const inline=manifest=>['tools/call',{name:'farshore_check_3d',arguments:{manifest}}]
  const [preview,summary,invalid,oversize,credentials,query,fragment]=invoke([],call(false,demo),inline(json),inline('bad'),inline('가'.repeat(11000)),call(false,'https://me:pass@example.org/'),call(false,demo+'?token=1'),call(false,demo+'#private'))

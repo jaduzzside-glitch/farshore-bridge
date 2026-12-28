@@ -14,7 +14,7 @@ def write(root,file,body):
 for target in ['Claude','Antigravity','OpenAI']:
  root=out/'temp'/target
  root.mkdir()
- for f in ['README.md','LICENSE.txt','mcp.mjs','check.mjs','start.mjs','bridge.mjs','library','skills','docs']:
+ for f in ['README.md','LICENSE.txt','package.json','glb','streaming','mcp.mjs','check.mjs','start.mjs','bridge.mjs','library','skills','docs']:
   if (src/f).is_dir():shutil.copytree(src/f,root/f)
   else:shutil.copy2(src/f,root/f)
  if target=='Claude':

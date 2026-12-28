@@ -254,7 +254,33 @@ export function connect3D(T,scene,camera,anchor,{side,continuous=false,...option
 
 // Static proxy geometry only. Require the full demo path on each side of z=0.
 // Split at every floor edge so even thin gaps between adjacent tiles are detected.
-export function inspectPair(first,second){
+// Suggest only a bounded extension of a single full-width approach.
+// Keep the original failure and verify the proposal against both proxies.
+export function inspectPair(...inputs){
+ const result=checkPairGeometry(...inputs)
+ if(result.code!=='GAP')return result
+ const [lo,hi]=result.z
+ if(hi-lo>0.25||(lo!==0&&hi!==0))return result
+ const i=result.input-1
+ const data=JSON.parse(new TextDecoder().decode(inputs[i]))
+ const floors=data.rows.filter(([shape,x,y,z,w,h,d])=>
+  shape===0&&Math.abs(y+h/2)<=1e-6&&Math.abs(x)<3.6+w/2&&Math.abs(z)<2+d/2)
+ if(floors.length!==1)return result
+ const row=floors[0],rowIndex=data.rows.indexOf(row)
+ const [,x,,z,w,,depth]=row
+ if(w/2-Math.abs(x)<3.6)return result
+ const edge=z+Math.sign(z)*depth/2
+ row[3]=edge/2
+ row[6]=Math.abs(edge)
+ const candidate=[...inputs]
+ candidate[i]=new TextEncoder().encode(JSON.stringify(data))
+ if(!checkPairGeometry(...candidate).ok)return result
+ return {...result,rowIndex,
+  before:{z,depth},proposed:{z:row[3],depth:row[6]},proxyRecheck:'OK',
+  next:'Preview only. Verify the gap is unintended, then test scene collisions both ways.'}
+}
+
+function checkPairGeometry(first,second){
   const parts=[first,second].map(inspectBoundary)
   const eps=1e-6
   const fail=(input,code,fix,detail={})=>({ok:false,input,code,fix,...detail})

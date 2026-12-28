@@ -27,3 +27,30 @@ for(const query of ['Unity map entrance alignment','match UV coordinates on a te
  assert.notEqual((await library(null,{action:'pick',query})).api,'alignZones')
 }
 console.log('PASS paired geometry routing, negative controls, fixtures and kit integrity')
+
+import {inspectPair} from '../bridge.mjs'
+const encode=rows=>Buffer.from(JSON.stringify({v:1,rows}))
+const floor=(side,gap=0)=>[0,0,-.5,side*(1+gap),8,1,2,123]
+for(const side of [1,-1]){
+ for(const gap of [.001,.125,.25]){
+  const a=encode([floor(side,gap)]),b=encode([floor(-side)])
+  for(const pair of [[a,b],[b,a]]){
+   const r=inspectPair(...pair)
+   assert.equal(r.input,pair.indexOf(a)+1)
+   assert.equal(r.rowIndex,0)
+   assert.equal(r.proxyRecheck,'OK')
+   assert.equal(r.proposed.z,side*(2+gap)/2)
+   assert.equal(r.proposed.depth,2+gap)
+   assert.equal(inspectPair(...pair).code,'GAP')
+  }
+ }
+}
+const gap=floor(1,.125),other=encode([floor(-1)])
+for(const pair of [
+ [encode([gap]),encode([floor(1)])],[encode([floor(1,.251)]),other],
+ [encode([gap,gap]),other],[encode([gap]),Buffer.from('invalid')],
+ [encode([gap]),encode([floor(-1),[0,0,1,-1,1,1,1,123]])],
+ [encode([[0,-2,-.5,1.1,4,1,2,123],[0,2,-.5,1.1,4,1,2,123]]),other],
+ [encode([floor(1)]),other]
+])assert(!inspectPair(...pair).proposed)
+console.log('PASS seam preview, direction, ambiguity and incompatible neighbors')

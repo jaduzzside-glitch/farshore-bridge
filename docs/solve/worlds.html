@@ -7,6 +7,10 @@
 <h1>Walk between <em>two worlds.</em></h1>
 <p>두 맵 사이가 비거나 경계에서 끊기나요? 두 구역의 바닥과 통로를 먼저 확인하고, 실제로 걸으며 프레임 간격을 비교하세요.</p>
 <nav><a class="primary" href="../#pair">통로 검사 · Check maps</a><a href="../pine/index.html">Walk the demo →</a><button data-copy="worlds.json">Copy for AI</button></nav>
+<h2>바닥 틈 보정 미리보기 · Floor gap preview</h2>
+<p>두 맵 사이에서 캐릭터가 빠지면 <a href="worlds.zip">검사 도구 ZIP</a>을 풀고 world-check 폴더에서 두 파일의 경로를 지정하세요. Node 22 이상이 필요합니다.</p>
+<pre>node check.mjs --pair a.json b.json</pre>
+<p>One call locates a short seam gap, computes a candidate and rechecks both proxies in memory. For one full-width box ending within 0.25 units of z=0, the opposite edge stays fixed. Input numbers start at 1. rowIndex starts at 0. Compare z (column index 3) and depth (6). Exit 1 still means the original fails. No files changed. Skip intentional gaps and split floors. Test actual collisions in both directions.</p>
 <h2>Align existing Three.js groups</h2>
 <article id="align-demo">
 <button>3D 정렬 예제 열기 · Try alignment</button>
@@ -25,7 +29,7 @@ console.log(plan.ok ? plan.matrix.elements : plan)
 <p>Use the kit below with your own Three.js. A gate is an Object3D at floor level, +Y up, +Z inward. One gate unit represents one shared unit. Use uniform scale. The destination must be a detached Group. Select unmodified axis-aligned BoxGeometry proxies and horizontal PlaneGeometry floors in gate coordinates. Only listed proxies are checked. Keep real collision, streaming, lighting and state in your app.</p>
 <h2>01 · Check the floor and headroom</h2>
 <p>Use two v1 farshore.json exports. The checker tests flat box floors on opposite sides of z=0, a path from x −3.6 to +3.6, two units into each zone and two units of headroom. It uses conservative bounding boxes. Test slopes, collisions and moving objects in your game.</p>
-<nav><a href="worlds.zip" download>Offline test kit · 11389 bytes ↓</a><a href="worlds.json">JSON + SHA-256</a></nav>
+<nav><a href="worlds.zip" download>Offline test kit · 11838 bytes ↓</a><a href="worlds.json">JSON + SHA-256</a></nav>
 <pre>cd world-check
 node check.mjs --pair a.json b.json</pre>
 <p>Node 22+ · No package install. Try the included maps first. A failed check identifies the input (1 or 2), with a zero-based row or a gap location when available.</p>
@@ -44,7 +48,7 @@ minimal              75      90
 demo               6871      90
 reverse            6871      91
 same-side          7703      69
-floor-gap          6873      76
+floor-gap          6873     136
 low-beam           6891      73
 bad-scale          6871      70
 missing-floor      6851      60</pre>

@@ -1,0 +1,42 @@
+{
+  "manifest_version": "0.3",
+  "name": "farshore",
+  "display_name": "Farshore",
+  "author": {
+    "name": "Farshore contributors",
+    "url": "https://github.com/jaduzzside-glitch/farshore-bridge"
+  },
+  "homepage": "https://github.com/jaduzzside-glitch/farshore-bridge",
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/mcp.mjs"
+      ],
+      "env": {
+        "FARSHORE_PROJECT": "${user_config.project}",
+        "FARSHORE_USAGE": "${user_config.usage}"
+      }
+    }
+  },
+  "user_config": {
+    "project": {
+      "type": "directory",
+      "title": "Game folder",
+      "description": "Optional game directory for local GLB inspection, map diagnostics and authorized project changes. Leave empty for previews.",
+      "required": false,
+      "default": ""
+    },
+    "usage": {
+      "type": "string",
+      "title": "Optional monthly usage counts (off)",
+      "description": "Enter 1 only to share initialization and completed call counts with Farshore. Random monthly profile and event IDs, UTC month, no inputs or results. Host sees IP. Clear to stop and restart. See README.",
+      "required": false,
+      "default": ""
+    }
+  }
+}
