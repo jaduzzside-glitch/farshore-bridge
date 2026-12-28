@@ -115,6 +115,7 @@ export async function analyze(root,{goal='',file=''}={}){
  const worlds=files.filter(f=>/(^|\/)farshore\.json$/.test(f))
  if(!pairs.length&&worlds.length===2)pairs.push(worlds)
  let intent=initial==='unknown'?taskFocus(goal,{pair:pairs.length===1||!!file&&pairs.some(p=>p.includes(file))}):initial
+ if(intent==='asset'&&files.some(f=>(!file||file===f)&&/\.glb$/i.test(f)))intent='glb'
  const profile=intent==='quality'?preference(goal):null
  const scanPair=['all','pair','align','transition'].includes(intent)
  const scanRenderer=['all','quality','clarify','inspect-renderer','preserve-quality'].includes(intent)
@@ -147,8 +148,8 @@ export async function analyze(root,{goal='',file=''}={}){
    if(!['all','glb'].includes(intent))continue
    if(++models>5)continue
    try{
-    const {triangles,meshes,external}=await inspector(root).run({path:f})
-    findings.push({path:f,triangles,meshes,external,mode:'report-only'})
+    const {triangles,meshes,external,...detail}=await inspector(root).run({path:f})
+    findings.push({path:f,triangles,meshes,external,...(intent==='glb'?detail:{}),mode:'report-only'})
    }catch{findings.push({path:f,status:'GLB inspection failed'})}
   }
   if(!scanRenderer)continue

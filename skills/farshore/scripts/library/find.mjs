@@ -1,4 +1,4 @@
-import {intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
+import {assetQuestion,intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -51,12 +51,15 @@ export function matchSkill(catalog,raw,focus=undefined){
  const q=normalizeGoal(raw)
  const task=focus??taskFocus(q)
  if(['skip','ambiguous'].includes(task))return null
+ if(task==='asset')return assetQuestion(q)
  if(task==='clarify')return renderingQuestion(q)
  const result=(skill,guide,mode)=>({skill,...(mode?{mode}:{}),guide:base+'solve/'+guide+'.json'})
  if(task==='glb')return {skill:'blender-threejs-glb',guide:base+'glb/'}
  if(task==='stream')return result('threejs-world-streaming','threejs-world-streaming')
- if(['pair','align','transition'].includes(task))return result('farshore','worlds')
+ if(task==='transition')return {...result('farshore','worlds'),scope:'Compare approach and boundary p95ms, over50ms, loadMs and buildMs on the same round trip. Use edge.report() if integrated. Keep resolution unchanged.'}
+ if(['pair','align'].includes(task))return result('farshore','worlds')
  if(task==='inspect-renderer')return {...result('threejs-mobile-performance','quality'),scope:'Inspect existing rendering first. No inferred quality change.'}
+ if(task==='unknown')return null
  const [id]=find(catalog,q)
  if(id==='quality')return result('threejs-mobile-performance','quality')
  const mode=starterFor(q,id)

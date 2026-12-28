@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask,normalizeGoal,inspectGLB} from './goals.mjs'
+import {taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask,normalizeGoal,inspectGLB} from './goals.mjs'
 import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -45,6 +45,10 @@ export async function library(root,args={}){
     Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
  if(action==='pick'||action==='search'){
    query=normalizeGoal(query)
+   if(taskFocus(query)==='asset'){
+     const question=assetQuestion(query)
+     return action==='pick'?{id:null,nextAction:'clarify',...question}:{matches:[],nextAction:'clarify',...question}
+   }
    if(inspectGLB(query)){
      const task={id:'glb',skill:'blender-threejs-glb',demo:base+'glb/',guide:base+'.well-known/agent-skills/blender-threejs-glb.zip',diagnose:'Inspect local GLB metadata before editing. Keep the file local. Verify the actual render separately.'}
      return action==='pick'?task:{matches:[task],nextAction:'pick'}
@@ -60,7 +64,7 @@ export async function library(root,args={}){
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
    return {total:matches.length,presets:matches.slice(0,5)}
  }
- if((action==='pick'||action==='search')&&streamingTask(query)){
+ if((action==='pick'||action==='search')&&streamingTask(query)&&!crossingLag(query)){
    const task={id:'chunks',api:'worldStream',skill:'threejs-world-streaming',guide:base+'solve/threejs-world-streaming.json',demo:base+'solve/threejs-world-streaming.html',
      diagnose:'Check for independent XZ cells first. Run node scripts/bench.mjs in the standalone skill. Compare 66 vs 180 loads on the example. Profile your own route before editing.'}
    return action==='pick'?task:{matches:[task],nextAction:'pick'}

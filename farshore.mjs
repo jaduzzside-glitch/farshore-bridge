@@ -99,9 +99,8 @@ async function execute(cmd,opts){
    const guidance={
     'preserve-quality':'Keep resolution unchanged. Profile draw calls, frame gaps and loading before choosing a fix.',
     stream:'Confirm independently loadable tiles. Supply route, tile size and memory budget to plan_world_streaming.',
-    transition:'Compare boundary and approach frame gaps in edge.report() on the same route before editing.',
     align:'Preview alignZones with both entrance markers. Verify actual collisions separately.',
-    glb:findings.some(f=>Number.isFinite(f.triangles))?'Inspect mesh hotspots before changing the model.':'Supply a local GLB path to inspect_blender_glb.',
+    glb:findings.length===1&&findings[0].next?findings[0].next:findings.length?'Review individual metadata reports. Confirm timing in the renderer.':'Supply a local GLB path to inspect_blender_glb.',
     pair:findings.length?'Check the static pair report and test real collision both ways.':'Provide matching v1 boundary exports.'
    }
    result.next=result.match.question||result.match.scope||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'

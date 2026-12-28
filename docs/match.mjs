@@ -29,8 +29,14 @@ export function renderingQuestion(q){
  const question=existing?(ko?'기존 게임이 Three.js나 WebGL인가요? 화질과 프레임 중 어떤 문제인가요?':'Is the existing game WebGL or Three.js, and is the problem blur or frame rate?'):(ko?'브라우저에서 직접 조작하는 3D 게임인가요, 이미지나 영상인가요?':'Do you want a playable 3D browser game, a still image or a video?')
  return {status:'clarify',candidate:existing?'threejs-mobile-performance':'farshore',question}
 }
+export function assetQuestion(q){
+ return {status:'clarify',candidate:'blender-threejs-glb',question:/[가-힣]/.test(q)?'내보낸 GLB 파일이 있나요? 원본 .blend는 직접 검사할 수 없습니다.':'Is a GLB export available? The inspector cannot read a .blend file.'}
+}
+function heavyAsset(q){
+ return /블렌더|\bblender\b/i.test(q)&&/건물|메시|모델|에셋|장면|캐릭터|\b(?:models?|meshes|mesh|buildings?|assets?|scenes?|characters?)\b/i.test(q)&&/무거|용량.{0,8}(?:커|크|줄)|\b(?:too heavy|too large|too big|oversized)\b/i.test(q)
+}
 export function inspectGLB(q){
- return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|optimi[sz]|최적화|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
+ return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|optimi[sz]|최적화|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류|멈[추춤춰췄]|멎|끊[기겨김]|버벅|freez|froze|stutter|stall|hitch/i.test(q)&&!unrelated.test(q)
 }
 export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
 export const starters={
@@ -76,7 +82,7 @@ export function alignTask(q){
 // Require both a game-world context and a physical passage problem.
 export function boundaryCheck(q){
  if(unrelated.test(q)||unsupported(q)||/도로명|부동산|지도 앱|출입국|배송|로그인|네트워크|접속 오류|방화벽|권한|인증|network|firewall|authentication|login|credentials|permission|cors|blocked by|sitemap|site map|parking|road map|유니티|언리얼|\b(unity|unreal|godot|2d)\b/i.test(q))return false
- const world=/월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
+ const world=/도시\s*(?:두|2|끼리|사이|경계|연결)|(?:두|양쪽)\s*도시|\b(?:two cities|between cities|city boundary)\b|월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
  const seam=/경계|통로|출입구|입구|접합|이음|틈|단차|바닥|지면|지형 높이|포털|포탈|문턱|충돌|맞물|\b(seams?|boundar\w*|doorways?|portals?|ground level|headroom|gaps?|entrances?|floor[s]?|passages?|clearance)\b/i
  const check=/검사|확인|검증|점검|비교|호환|막히|막혔|막혀|맞는|다르|달라|안 맞|떠 있|빠[지져진졌]|떨어[지져졌]|추락|벌어|\b(check|inspect|test|validate|compare|align\w*|verify|blocked|mismatch\w*|stuck|fall\w*|gap[s]?)\b/i
  const portalOnly=/포털|포탈|portal/i.test(q)&&!/지면|단차|경계|입구|바닥|통로|막[히혔혀]|gap|floor|headroom|clearance|blocked|stuck/i.test(q)
@@ -84,7 +90,7 @@ export function boundaryCheck(q){
 }
 export function crossingLag(q){
  const boundary=/(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
- return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈추|멈춤|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
+ return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){
  if(unrelated.test(q))return false
@@ -151,6 +157,7 @@ export function taskFocus(raw,{pair=false,renderer=false}={}){
  const q=normalizeGoal(raw)
  if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
  const glb=inspectGLB(q)
+ if(!glb&&heavyAsset(q)&&!/\b(?:fbx|obj|usd[z]?|gltf|stl)\b/i.test(q))return 'asset'
  const transition=crossingLag(q)
  const stream=!transition&&streamingTask(q)
  const align=alignTask(q)
@@ -226,12 +233,15 @@ export function matchSkill(catalog,raw,focus=undefined){
  const q=normalizeGoal(raw)
  const task=focus??taskFocus(q)
  if(['skip','ambiguous'].includes(task))return null
+ if(task==='asset')return assetQuestion(q)
  if(task==='clarify')return renderingQuestion(q)
  const result=(skill,guide,mode)=>({skill,...(mode?{mode}:{}),guide:base+'solve/'+guide+'.json'})
  if(task==='glb')return {skill:'blender-threejs-glb',guide:base+'glb/'}
  if(task==='stream')return result('threejs-world-streaming','threejs-world-streaming')
- if(['pair','align','transition'].includes(task))return result('farshore','worlds')
+ if(task==='transition')return {...result('farshore','worlds'),scope:'Compare approach and boundary p95ms, over50ms, loadMs and buildMs on the same round trip. Use edge.report() if integrated. Keep resolution unchanged.'}
+ if(['pair','align'].includes(task))return result('farshore','worlds')
  if(task==='inspect-renderer')return {...result('threejs-mobile-performance','quality'),scope:'Inspect existing rendering first. No inferred quality change.'}
+ if(task==='unknown')return null
  const [id]=find(catalog,q)
  if(id==='quality')return result('threejs-mobile-performance','quality')
  const mode=starterFor(q,id)
@@ -241,7 +251,7 @@ export function matchSkill(catalog,raw,focus=undefined){
 }
 
 const catalog={"coalesce":{"tags":"dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기","en":"Share identical in-flight requests","ko":"중복 요청 한 번만 실행"},"pool":{"tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리","en":"Limit concurrent jobs in input order","ko":"동시 작업 수 제한"},"latest":{"tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","en":"Ignore stale search responses","ko":"마지막 검색 결과만 표시"},"lru":{"tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","en":"Evict least recently used entries","ko":"오래 안 쓴 캐시 항목 정리"},"chunks":{"tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","en":"Diff nearby world chunks","ko":"이동한 구역만 불러오고 해제"},"terrain":{"tags":"terrain island mountain ground 지형 산 섬 높이","en":"Seeded island with height queries","ko":"재현 가능한 섬과 지형 높이"},"camera":{"tags":"camera follow orbit zoom 카메라 회전 추적 줌","en":"Frame-rate independent orbit zoom","ko":"프레임 속도에 맞춘 궤도 카메라"},"path":{"tags":"pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색","en":"Find a shortest path around walls","ko":"장애물을 피하는 최단 경로 찾기"},"stream":{"tags":"unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소","en":"Cancel pending loads and release stale assets","ko":"비동기 구역 로딩 취소와 자원 해제"},"ttl":{"tags":"ttl expiry expiration time cache 만료 시간 유효기간 캐시","en":"Expire cached values after a timeout","ko":"유효 시간이 지난 캐시 만료"},"debounce":{"tags":"typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창","en":"Debounce bursts of search input","ko":"연속 입력이 멈춘 뒤 한 번 실행"},"city":{"tags":"blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape","en":"Blender to Three.js walkable open world city starter","ko":"블렌더 도시 생성과 3D 오픈월드 걷기"},"quality":{"tags":"scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질","en":"Diagnose scroll jank, low FPS or blurry 3D","ko":"스크롤 끊김과 3D 렉 진단·화질 조절"}}
-const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:1b530b19663ab0da42f9ae119cc0b68acb6f4d79a758097e16a7e8c2622d3b65","bytes":700860},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:3547fea080d2a1e29dd25fe584cbcacf389fedfae67eee1606c653645ab55cca","bytes":8650},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:aab397746a4a0567caee6f39914a52a5548444622afea578a411a5171e74327c","bytes":5764},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:965328678e1a8e6b67ffbb0d0e46cab142faf678d216d1b375605ad299f27b43","bytes":4537}}
+const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:81ecd514da30ef109237a4dc5be2d64c8eeedd46ff985b752a4c4b2aa79b83dc","bytes":701387},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:3547fea080d2a1e29dd25fe584cbcacf389fedfae67eee1606c653645ab55cca","bytes":8650},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:aab397746a4a0567caee6f39914a52a5548444622afea578a411a5171e74327c","bytes":5764},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:965328678e1a8e6b67ffbb0d0e46cab142faf678d216d1b375605ad299f27b43","bytes":4537}}
 export const searchModules=goal=>find(catalog,goal)
 export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}

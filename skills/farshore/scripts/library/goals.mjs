@@ -17,8 +17,14 @@ export function renderingQuestion(q){
  const question=existing?(ko?'기존 게임이 Three.js나 WebGL인가요? 화질과 프레임 중 어떤 문제인가요?':'Is the existing game WebGL or Three.js, and is the problem blur or frame rate?'):(ko?'브라우저에서 직접 조작하는 3D 게임인가요, 이미지나 영상인가요?':'Do you want a playable 3D browser game, a still image or a video?')
  return {status:'clarify',candidate:existing?'threejs-mobile-performance':'farshore',question}
 }
+export function assetQuestion(q){
+ return {status:'clarify',candidate:'blender-threejs-glb',question:/[가-힣]/.test(q)?'내보낸 GLB 파일이 있나요? 원본 .blend는 직접 검사할 수 없습니다.':'Is a GLB export available? The inspector cannot read a .blend file.'}
+}
+function heavyAsset(q){
+ return /블렌더|\bblender\b/i.test(q)&&/건물|메시|모델|에셋|장면|캐릭터|\b(?:models?|meshes|mesh|buildings?|assets?|scenes?|characters?)\b/i.test(q)&&/무거|용량.{0,8}(?:커|크|줄)|\b(?:too heavy|too large|too big|oversized)\b/i.test(q)
+}
 export function inspectGLB(q){
- return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|optimi[sz]|최적화|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류/i.test(q)&&!unrelated.test(q)
+ return /\bglb\b|GLB[가-힣]/i.test(q)&&/inspect|validat|diagnos|analy[sz]|texture|decoder|missing|triangles?|polycount|mesh cost|optimi[sz]|최적화|how (?:big|heavy)|too (?:large|big|heavy)|won't load|fails? to load|검사|진단|분석|무거|삼각형|폴리곤|용량|누락|텍스처|안 열|로딩 오류|멈[추춤춰췄]|멎|끊[기겨김]|버벅|freez|froze|stutter|stall|hitch/i.test(q)&&!unrelated.test(q)
 }
 export const base='https://jaduzzside-glitch.github.io/farshore-bridge/'
 export const starters={
@@ -64,7 +70,7 @@ export function alignTask(q){
 // Require both a game-world context and a physical passage problem.
 export function boundaryCheck(q){
  if(unrelated.test(q)||unsupported(q)||/도로명|부동산|지도 앱|출입국|배송|로그인|네트워크|접속 오류|방화벽|권한|인증|network|firewall|authentication|login|credentials|permission|cors|blocked by|sitemap|site map|parking|road map|유니티|언리얼|\b(unity|unreal|godot|2d)\b/i.test(q))return false
- const world=/월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
+ const world=/도시\s*(?:두|2|끼리|사이|경계|연결)|(?:두|양쪽)\s*도시|\b(?:two cities|between cities|city boundary)\b|월드|맵|(?:두|양쪽|게임|3d|다른|인접)\s*구역|3d\s*장면|farshore\.json|\b(maps?|worlds?|zones?|3d scenes?)\b/i
  const seam=/경계|통로|출입구|입구|접합|이음|틈|단차|바닥|지면|지형 높이|포털|포탈|문턱|충돌|맞물|\b(seams?|boundar\w*|doorways?|portals?|ground level|headroom|gaps?|entrances?|floor[s]?|passages?|clearance)\b/i
  const check=/검사|확인|검증|점검|비교|호환|막히|막혔|막혀|맞는|다르|달라|안 맞|떠 있|빠[지져진졌]|떨어[지져졌]|추락|벌어|\b(check|inspect|test|validate|compare|align\w*|verify|blocked|mismatch\w*|stuck|fall\w*|gap[s]?)\b/i
  const portalOnly=/포털|포탈|portal/i.test(q)&&!/지면|단차|경계|입구|바닥|통로|막[히혔혀]|gap|floor|headroom|clearance|blocked|stuck/i.test(q)
@@ -72,7 +78,7 @@ export function boundaryCheck(q){
 }
 export function crossingLag(q){
  const boundary=/(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
- return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈추|멈춤|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
+ return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){
  if(unrelated.test(q))return false
@@ -139,6 +145,7 @@ export function taskFocus(raw,{pair=false,renderer=false}={}){
  const q=normalizeGoal(raw)
  if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
  const glb=inspectGLB(q)
+ if(!glb&&heavyAsset(q)&&!/\b(?:fbx|obj|usd[z]?|gltf|stl)\b/i.test(q))return 'asset'
  const transition=crossingLag(q)
  const stream=!transition&&streamingTask(q)
  const align=alignTask(q)

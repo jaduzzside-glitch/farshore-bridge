@@ -29,7 +29,7 @@ export async function start(root,args){
  args={...args,goal:normalizeGoal(args.goal)}
  const result=await library(null,{action:'pick',query:args.goal})
  if(result.api==='worldStream'||result.id==='glb')return {created:false,...result}
- if(result.api!=='alignZones'&&result.tool!=='farshore_check_3d'&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
+ if(!(result.id==='bridge'&&result.diagnose)&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
    return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
  }
  const missing=unsupported(args.goal)

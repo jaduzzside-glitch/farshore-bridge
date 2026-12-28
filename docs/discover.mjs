@@ -1,4 +1,4 @@
-import {starterFor,starters,boundaryCheck,crossingLag,alignTask,streamingTask,normalizeGoal,inspectGLB,recommend,searchModules} from './match.mjs'
+import {starterFor,starters,taskFocus,normalizeGoal,recommend,searchModules} from './match.mjs'
 const copy=document.querySelector('[data-copy]')
 if(copy)copy.onclick=async()=>{
  const url=new URL(copy.dataset.copy,location.href)
@@ -28,8 +28,9 @@ if(search){
     if(match.skill)panel.querySelector('#skill-zip').href='.well-known/agent-skills/'+match.skill+'.zip'
     if(match.guide)panel.querySelector('#skill-guide').href=match.guide
    }
-   guide=inspectGLB(query)?'glb':streamingTask(query)?'streaming':alignTask(query)?'align':boundaryCheck(query)||crossingLag(query)
-   hits=guide||match?.question||(!query&&search.value.trim())?[]:searchModules(query)
+   const focus=taskFocus(query)
+   guide=({glb:'glb',stream:'streaming',align:'align',pair:true,transition:true})[focus]
+   hits=guide||(query&&focus==='skip')||focus==='ambiguous'||match?.question||(!query&&search.value.trim())?[]:searchModules(query)
    mode=guide||(!match&&search.value)?null:starterFor(query,hits[0])
    for(const link of document.querySelectorAll('[data-start]'))link.hidden=!!search.value&&link.dataset.start!==mode
    for(const link of document.querySelectorAll("[data-zip]"))link.parentElement.hidden=!!search.value&&link.dataset.zip!==mode

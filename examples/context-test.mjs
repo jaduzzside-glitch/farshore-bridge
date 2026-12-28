@@ -1,4 +1,4 @@
-import {mkdtempSync,rmSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
+import {copyFileSync,mkdtempSync,rmSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
@@ -12,6 +12,10 @@ try{
  mkdirSync(join(root,'public'))
  for(const [file,z] of [['farshore',1.1],['neighbor',-1]])writeFileSync(join(root,'public',file+'.json'),JSON.stringify({v:1,rows:[[0,0,-.5,z,8,1,2,10]]}))
  const cases=[
+ ['기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰',null],
+ ['도시 두 개 붙였는데 넘어가면 바닥으로 떨어져','close-static-gap'],
+ ['React Three Fiber에서 GLB 처음 띄울 때만 멈춰',null],
+ ['블렌더로 만든 건물이 너무 무거워',null],
  ['기존 게임 그래픽 개선해줘',null],
  ['맵이 커져서 렉 걸려. 근처만 로드해줘',null],
  ['맵 넘어갈 때만 끊겨',null],
@@ -60,5 +64,30 @@ try{
  assert.equal((await analyze(root,{goal:'inspect GLB'})).findings.length,0)
  writeFileSync(join(root,'package.json'),'{')
  assert.equal(cli('--project',graphics).status,'clarify')
+ const transition='기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰'
+ const gap='도시 두 개 붙였는데 넘어가면 바닥으로 떨어져'
+ const model='블렌더로 만든 건물이 너무 무거워'
+ const load='React Three Fiber에서 GLB 처음 띄울 때만 멈춰'
+ const diagnose=goal=>JSON.parse(execFileSync(process.execPath,[resolve('farshore.mjs'),'diagnose','--goal',goal],{cwd:root,encoding:'utf8'}))
+ assert.equal((await ask(transition)).kind,'transition')
+ assert.equal((await ask(gap)).result.code,'GAP')
+ assert.equal((await ask(load)).kind,'glb')
+ assert.equal((await ask(model)).status,'clarify')
+ assert.equal(diagnose(model).match.status,'clarify')
+ assert.equal(diagnose(transition).count,0)
+ assert.match(diagnose(transition).next,/p95ms/)
+ copyFileSync('docs/city/metro.glb',join(root,'city.glb'))
+ assert.equal((await router.run({goal:model,inputs:{path:'city.glb'}})).result.triangles,45324)
+ for(const goal of [model,load]){
+  const r=diagnose(goal)
+  assert.equal(r.intent,'glb')
+  assert.equal(r.count,0)
+  const [f]=r.findings
+  assert.equal(f.triangles,45324)
+  assert.equal(f.topMeshes[0].triangles,2220)
+  assert.equal(f.primitiveInstances,132)
+  assert.equal(f.imageViewBytes,0)
+  assert.match(r.next,/draw calls/)
+ }
  console.log('PASS CLI, MCP, scope restrictions and ambiguous input')
 }finally{rmSync(root,{recursive:true})}

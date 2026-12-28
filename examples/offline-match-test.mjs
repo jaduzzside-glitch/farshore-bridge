@@ -24,6 +24,22 @@ try{
   return match
  }
  for(const q of ['Unity city game','토큰 절약해줘. 스킬 설치 가능','render a still image of a city'])assert.deepEqual(run(q),{status:'skip'})
+ for(const q of ['기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰','맵 바뀔 때 화면이 멎어','game stalls between zones']){
+  const r=run(q)
+  assert.match(r.guide,/worlds.json$/)
+  assert.match(r.scope,/p95ms/)
+  assert.equal(r.mode,undefined)
+ }
+ for(const q of ['도시 두 개 붙였는데 넘어가면 바닥으로 떨어져','I fall through the floor between two cities']){
+  assert.match(run(q).afterReviewInSkillFolder,/--pair/)
+ }
+ for(const q of ['React Three Fiber에서 GLB 처음 띄울 때만 멈춰','GLB freezes on first render','GLB 불러올 때 끊겨'])assert.equal(run(q).skill,'blender-threejs-glb')
+ for(const q of ['블렌더로 만든 건물이 너무 무거워','My Blender model is too heavy']){
+  const r=run(q)
+  assert.equal(r.status,'clarify')
+  assert.match(r.question,/GLB/)
+ }
+ for(const q of ['유니티 맵 넘어갈 때 멈춰','Unity GLB freezes on load','Blender model is too heavy for a poster'])assert.equal(run(q).status,'skip')
  assert.equal(run('게임 그래픽 렌더링해줘').status,'clarify')
  assert.equal(run('x'.repeat(513),2).status,'invalid')
  assert.deepEqual(readdirSync(dir),['match.mjs'])
