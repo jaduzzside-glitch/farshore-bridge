@@ -1,7 +1,9 @@
 ---
 name: farshore
-description: Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김, check two farshore.json boundaries). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
+description: Align two Three.js zones at their entrances (맵 입구 정렬). Build or tune a playable Three.js browser prototype from an informal goal. Choose a town walk, night street, star hunt, island editor or two connected worlds with frame drop diagnostics (월드 통합, 맵 전환 끊김, check two farshore.json boundaries). Handles 웹 오픈월드, 도심 산책, 별 줍기, 맵 연결, 렉 and 화질. For an existing unrelated game, keep its engine and code.
 ---
+
+[Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
 
 Before joining two existing Farshore corridors, run `node scripts/check.mjs --pair first.json second.json` from the skill folder. Use local v1 boundary exports only. No game launch or network. Input numbers start at 1 and rowIndex starts at 0. Inspect the flagged row before editing. GAP returns a coordinate. This checks static proxies at z=0 across x ±3.6 with two units of approach, y=0 floor and two units of headroom. Bounding boxes are conservative. Verify actual collisions and frame timing in both directions.
 

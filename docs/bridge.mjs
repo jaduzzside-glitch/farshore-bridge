@@ -297,3 +297,93 @@ export function inspectPair(first,second){
   if(sides[0]===sides[1])return fail(2,'SIDE','Align the second world on the opposite side of z=0. Check the spawn and heading too.',{expectedSide:-sides[0]})
   return {ok:true,sides,rows:parts.map(p=>p.count),scope:'Static proxies only. x ±3.6, z ±2, y 0..2.',next:'Test collisions and both directions. Check edge.report() for stalls. Keep explicit links across origins.'}
 }
+
+// Fit two authored, static zones using doorway markers. Read local transforms
+// directly so a dry run never updates the live scene or its matrix caches.
+export function alignZones(T,a,b,{mount=false}={}){
+  const fail=(code,fix,detail={})=>({ok:false,code,fix,...detail})
+  if(typeof mount!=='boolean'||!a?.root?.isObject3D||!b?.root?.isGroup||b.root.parent)
+    return fail('ROOT','Use a host Object3D and a detached destination Group.')
+  for(let p=a.root;p;p=p.parent)if(p===b.root)return fail('CYCLE','Choose two independent zone roots.')
+  const local=o=>o.matrixAutoUpdate?new T.Matrix4().compose(o.position,o.quaternion,o.scale):o.matrix.clone()
+  function relative(o,root){
+    const m=new T.Matrix4()
+    for(let p=o;p!==root;p=p.parent){
+      if(!p?.isObject3D||!p.matrixWorldAutoUpdate)return null
+      m.premultiply(local(p))
+    }
+    return m
+  }
+  function upright(m){
+    if(!m||!m.elements.every(Number.isFinite)||m.determinant()<=0)return false
+    const [x,y,z]=[0,1,2].map(i=>new T.Vector3().setFromMatrixColumn(m,i))
+    const s=y.length()
+    return s>0&&Math.abs(y.y/s-1)<1e-10&&Math.abs(x.length()/s-1)<1e-6&&
+      Math.abs(z.length()/s-1)<1e-6&&Math.abs(x.y)+Math.abs(z.y)<s*1e-6&&
+      Math.abs(x.dot(z))<s*s*1e-6
+  }
+  if(!upright(relative(a.root,null))||!upright(relative(b.root,null)))
+    return fail('ROOT_TRANSFORM','Use upright roots with positive uniform scale and automatic world matrices.')
+  const turn=new T.Matrix4().makeRotationY(Math.PI)
+  const frames=[],inputs=[]
+  for(const [i,{root,gate,proxies}] of [a,b].entries()){
+    const input=i+1
+    const frame=relative(gate,root)
+    if(!upright(frame))return fail('GATE','Place a Y-up marker under the zone root. Use uniform scale and point +Z inward.',{input})
+    if(!Array.isArray(proxies)||!proxies.length||proxies.length>256)
+      return fail('COUNT','Select 1 to 256 static box or floor plane proxies.',{input})
+    frames.push(frame)
+    const toSeam=frame.clone().invert()
+    if(i)toSeam.premultiply(turn)
+    const rows=[]
+    for(const [rowIndex,obj] of proxies.entries()){
+      const detail={input,rowIndex}
+      const m=relative(obj,root)
+      const g=obj?.geometry,plane=g?.type==='PlaneGeometry'
+      if(!m||!obj.isMesh||obj.isInstancedMesh||obj.isSkinnedMesh||(!plane&&g?.type!=='BoxGeometry')||
+         !g.attributes.position||g.attributes.position.count>4096)
+        return fail('PROXY','Select a static BoxGeometry or horizontal PlaneGeometry in this root.',detail)
+      m.premultiply(toSeam)
+      // A diagonal floor AABB can conceal a hole. Require axis-aligned proxies.
+      const axes=new Set()
+      for(let j=0;j<3;j++){
+        const axis=new T.Vector3().setFromMatrixColumn(m,j).normalize()
+        const aligned=axis.toArray().findIndex(n=>Math.abs(n)>1-1e-12)
+        if(aligned<0||axes.has(aligned))return fail('AXES','Align proxy axes with the gate. Use simple collision boxes for diagonal artwork.',detail)
+        axes.add(aligned)
+      }
+      const bounds=new T.Box3().setFromBufferAttribute(g.attributes.position).applyMatrix4(m)
+      const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
+      if(plane){
+        if(size.y>1e-6)return fail('PLANE','Use a horizontal floor plane. Model walls with boxes.',detail)
+        size.y=.01
+        center.y-=.005
+      }
+      rows.push([0,...[...center,...size].map(v=>Number(v.toFixed(8))),0])
+    }
+    inputs.push(new TextEncoder().encode(JSON.stringify({v:1,rows})))
+  }
+  const report=inspectPair(...inputs)
+  if(!report.ok)return report
+  if(report.sides[0]!==1)return fail('FACING','Both markers must point +Z into their own zone.')
+  // Parent the incoming root through a reversible transform instead of baking
+  // coordinates into its meshes, materials, animation tracks or camera.
+  const matrix=frames[0].clone().multiply(turn).multiply(frames[1].clone().invert()).multiply(local(b.root).invert())
+  const result={ok:true,matrix,rows:report.rows,scope:report.scope}
+  if(!mount)return result
+  const wrapper=new T.Group()
+  wrapper.matrixAutoUpdate=false
+  wrapper.matrix.copy(matrix)
+  const incoming=b.root,host=a.root
+  wrapper.add(incoming)
+  host.add(wrapper)
+  let active=true
+  return {...result,undo(){
+    if(!active)return false
+    if(incoming.parent!==wrapper||wrapper.parent!==host||wrapper.children.length!==1)return false
+    wrapper.remove(incoming)
+    host.remove(wrapper)
+    active=false
+    return true
+  }}
+}

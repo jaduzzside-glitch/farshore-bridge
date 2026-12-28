@@ -1,4 +1,4 @@
-import {starterFor,starters,boundaryCheck,crossingLag} from './solve/goals.mjs'
+import {starterFor,starters,boundaryCheck,crossingLag,alignTask} from './solve/goals.mjs'
 import {find} from './solve/find.mjs'
 const copy=document.querySelector('[data-copy]')
 copy.onclick=async()=>{
@@ -15,16 +15,16 @@ if(search){
  const section=document.querySelector('section')
  let hits,mode,guide
  function filter(){
-   guide=boundaryCheck(search.value)||crossingLag(search.value)
+   guide=alignTask(search.value)?'align':boundaryCheck(search.value)||crossingLag(search.value)
    hits=guide?[]:find(catalog,search.value)
    mode=guide?null:starterFor(search.value,hits[0])
    for(const link of document.querySelectorAll('[data-start]'))link.hidden=!!search.value&&link.dataset.start!==mode
    copy.dataset.copy=guide?'solve/worlds.json':mode?'start.json':hits[0]&&search.value?'solve/'+hits[0]+'.json':search.value?'solve/index.json':'start.json'
    for(const card of section.children)card.hidden=!hits.includes(card.id)
    for(const id of hits)section.append(document.getElementById(id))
-   document.querySelector('#results').textContent=guide?'▶ 경계 검사와 끊김 진단 · Check two maps and frame drops':mode?'▶ '+starters[mode][1]+' · '+starters[mode][0]:search.value?(hits.length?hits.length+' results · 검색 결과':'No matches · 검색 결과가 없습니다'):''
+   document.querySelector('#results').textContent=guide==='align'?'▶ 두 입구 정렬 · Align entrances':guide?'▶ 경계 검사와 끊김 진단 · Check two maps and frame drops':mode?'▶ '+starters[mode][1]+' · '+starters[mode][0]:search.value?(hits.length?hits.length+' results · 검색 결과':'No matches · 검색 결과가 없습니다'):''
  }
  search.oninput=filter
- search.form.onsubmit=e=>{e.preventDefault();if(guide)location.assign('solve/worlds.html');else if(mode)location.assign(starters[mode][2]);else if(hits.length)document.getElementById(hits[0]).click()}
+ search.form.onsubmit=e=>{e.preventDefault();if(guide)location.assign('solve/worlds.html'+(guide==='align'?'#align-demo':''));else if(mode)location.assign(starters[mode][2]);else if(hits.length)document.getElementById(hits[0]).click()}
  filter()
 }

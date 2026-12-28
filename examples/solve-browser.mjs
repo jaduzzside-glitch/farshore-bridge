@@ -29,8 +29,16 @@ try{
    await page.fill('#search',query)
    assert.equal(await page.getAttribute('[data-copy]','data-copy'),'solve/worlds.json')
  }
+ await page.fill('#search','두 구역 입구를 맞춰줘')
  await page.press('#search','Enter')
- await page.waitForURL('**/solve/worlds.html')
+ await page.waitForURL('**/solve/worlds.html#align-demo')
+ await page.waitForFunction(()=>!!document.querySelector('#align-demo button')?.onclick)
+ await page.click('#align-demo button')
+ for(const [action,result] of [['fit','Joined'],['wall','OBSTRUCTION'],['fit','Joined'],['reset','Separate']]){
+   await page.click('#align-demo [data-'+action+']')
+   assert((await page.textContent('#align-demo output')).includes(result))
+   assert.equal(await page.locator('#align-demo canvas').count(),1)
+ }
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await page.goto(new URL('../index.html',start).href)
  await page.waitForFunction(()=>!!document.querySelector('#search')?.oninput)

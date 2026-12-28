@@ -21,6 +21,13 @@ export function unsupported(q){
 export function pageTask(q){
  return /스크롤|웹페이지|웹사이트|브라우저 페이지|\b(?:scroll\w*|website|webpage|page animations?|DOM)\b/i.test(q)&&!/three\.?js|webgl|3d|렌더러/i.test(q)
 }
+export function alignTask(q){
+ if(unrelated.test(q)||unsupported(q)||crossingLag(q)||/유니티|언리얼|지도 앱|로드맵|\b(unity|unreal|godot|2d|sitemap|network|gis|uv|texture|css|login|parking)\b/i.test(q))return false
+ const zones=/월드|맵|구역|장면|three\.?js|\b(maps?|worlds?|scenes?|zones?|districts?)\b/i
+ const gates=/입구|출구|통로|기준점|원점|좌표|축척|배율|\b(doors?|doorways?|gates?|entrances?|origins?|coordinates?|scales?|anchors?)\b/i
+ const fit=/정렬|맞춰|맞추|맞게|이어|붙여|연결|\b(align|snap|fit|join|match|stitch|connect|line up)\b/i
+ return zones.test(q)&&gates.test(q)&&fit.test(q)
+}
 // Require both a game-world context and a physical passage problem.
 export function boundaryCheck(q){
  if(unrelated.test(q)||unsupported(q)||/도로명|부동산|지도 앱|출입국|배송|로그인|네트워크|접속 오류|방화벽|권한|인증|network|firewall|authentication|login|credentials|permission|cors|blocked by|sitemap|site map|parking|road map|유니티|언리얼|\b(unity|unreal|godot|2d)\b/i.test(q))return false

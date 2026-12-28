@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
-  "description": "Connect Three.js worlds, check map seams and measure frame drops in browser games.",
-  "version": "0.8.2",
+  "description": "Align Three.js zones by their entrances, check map seams and measure frame drops.",
+  "version": "0.9.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.8.2/farshore.mcpb",
-      "fileSha256": "1823d64927cdf3b36f93672ec6504d1303927cd292f2aec841ca39a05dd60f8c",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.9.0/farshore.mcpb",
+      "fileSha256": "12ad53ec443495f19bc8f1b38be1dba0f90d85d03b1e30d6cc21513c3907fafe",
       "transport": {
         "type": "stdio"
       }

@@ -1,5 +1,7 @@
 # Farshore 0.8
 
+[Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
+
 [Connect two Three.js worlds and diagnose frame drops](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) · [Agent task JSON](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · [Offline check with sample maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.zip)
 
 Check two existing v1 boundary exports locally before integration. Run `node check.mjs --pair first.json second.json` in this repository or use `scripts/check.mjs` inside the [standalone skill](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip). MCP `farshore_check_3d` with `{"pair":true}` reads public/farshore.json and public/neighbor.json under the configured root. Prefer CLI paths for private files. Checks static proxy floor coverage and headroom within x ±3.6, z ±2, y 0..2. Input numbers start at 1 and rowIndex at 0. Validate physics in the actual game.

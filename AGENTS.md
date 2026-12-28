@@ -1,4 +1,6 @@
-# Farshore v0.8 | connect an existing browser world
+# Farshore v0.9 | connect an existing browser world
+
+[Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
 
 [Connect two Three.js worlds and diagnose frame drops](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) · [Agent task JSON](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · [Offline check with sample maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.zip)
 
