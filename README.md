@@ -35,6 +35,10 @@ farshore rollback
 
 Try `farshore plan --goal "frame drops"` to focus on render resolution. A plan can cap an unbounded pixel ratio, tune a generated city or close a small static floor gap. GLB inspection is read-only. Review the candidate before applying.
 
+For a short follow-up, start in the project folder with `farshore-start --match --project "Improve my game graphics"`. For an actual check, use `farshore diagnose --goal "stutters between zones"`. A zone transition should trigger boundary diagnostics before changing resolution.
+
+Six local diagnostic requests on a mixed project returned **689 JSON output tokens** versus 1,093 at revision `4996168` with o200k_base. This internal fixture excludes installation, model input, retries and development time. Reproduce with `uv run scripts/context-tokens.py` and optionally pass a trusted earlier CLI file as a second implementation. [See the six cases](scripts/context-tokens.py).
+
 ## What can you skip?
 
 | Your request | Work you can skip | Try it |

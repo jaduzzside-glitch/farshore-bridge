@@ -21,6 +21,15 @@ farshore verify
 
 기본 검사는 앱을 실행하지 않습니다. 실행 중인 신뢰할 수 있는 로컬 페이지가 있으면 plan, apply, verify에 같은 `--url http://127.0.0.1:8000/`을 붙여 실제 화면도 확인합니다. 프레임 속도 개선이나 캐릭터 충돌까지 보장하지는 않습니다.
 
+요청이 짧아도 프로젝트에서 알 수 있는 내용은 먼저 확인합니다. 작업 권한이 있는 폴더에서 아래처럼 실행하세요.
+
+```sh
+farshore-start --match --project "기존 게임 그래픽 개선해줘"
+farshore diagnose --goal "맵 넘어갈 때만 끊겨"
+```
+
+첫 명령은 프로젝트 설정에서 적합한 스킬을 찾습니다. 두 번째는 월드 전환에 필요한 진단을 안내합니다. 이 경우 해상도 변경은 제안하지 않습니다. 실제 이동 중 끊김은 게임을 실행해 따로 측정해야 합니다.
+
 ## 내 도시로 바꾸기
 
 [도시 소스 ZIP](https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip)을 빈 폴더에 풀고 그 위치에서 아래 명령을 실행하세요. Python 3와 WebGL2 브라우저가 있으면 됩니다.

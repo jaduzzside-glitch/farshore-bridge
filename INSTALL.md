@@ -5,10 +5,19 @@
 Requires Node 22.13+ and npm. The CLI is available in this pinned source revision. The earlier v0.12.0 release assets predate these commands.
 
 ```sh
-npm install -g --ignore-scripts https://codeload.github.com/jaduzzside-glitch/farshore-bridge/tar.gz/49961686af2c02eab424399ecb538da44bc91ade
+npm install -g --ignore-scripts https://codeload.github.com/jaduzzside-glitch/farshore-bridge/tar.gz/42ca9af2b18fa7c91e1ea99cd09e4eb99b067075
 ```
 
 To find one skill without reading the full catalog, use [the task map](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) or run `farshore-start --match "My Three.js game looks blurry"`. If the CLI is already installed, `farshore diagnose --goal "my game stutters"` also checks the current project. A match is a suggestion only. Resolve a clarification before choosing a skill.
+
+When a short request refers to an existing project, use its authorized root. These previews run locally without executing the project.
+
+```sh
+farshore-start --match --project "Improve my game graphics"
+farshore diagnose --goal "My character falls through the floor"
+```
+
+The first command checks fixed paths for a Three.js dependency, generated city settings, or a pair of public boundary exports only when the wording needs context. The second can inspect supported source files and boundary data. The MCP goal router uses the fixed paths in its configured project. A Three.js dependency is a reason to inspect the existing renderer, not proof of the cause of a performance issue.
 
 In a trusted project, start with `farshore diagnose`. Follow the JSON `next` field. Only run `farshore apply` after checking the candidate and having permission to edit. To bind an approval to one proposal use `farshore apply --id <plan-id>`.
 
