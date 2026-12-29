@@ -10,6 +10,12 @@ Hold **W** or **↑** to cross. No install or account needed. The demo shares on
 
 **Stalls when entering another area?** [Measure one round trip](INSTALL.md#crossing-diagnosis) with the existing CLI. Compare gate wait, draw calls and frame intervals without lowering resolution. Try `farshore feedback learn crossing` for three local examples.
 
+## Try one request
+
+From this repository run `node start.mjs --try "Update distant NPCs less often"`. In the standalone skill use `node scripts/start.mjs` with the same arguments. With MCP use `farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}})` instead.
+
+For a supported world task this checks one bundled example and returns code, its limits and a project check. Here the three cells get 11, 3 and 0 updates over 11 ticks. This measures callback counts only. For other tasks the CLI returns a match or asks for context. No files change.
+
 ## Which skill fits this request?
 
 [Small agent index with ZIP digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) · [Try a request locally in your browser](https://jaduzzside-glitch.github.io/farshore-bridge/#search)

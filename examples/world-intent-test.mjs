@@ -16,6 +16,8 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['Show positions of NPCs in neighboring zones','npcSimulation'],
+ ['옆 구역 NPC 위치 보여줘','npcSimulation'],
  ['옆구역 엔피씬 좌표만 읽음 더 간소하니까','npcSimulation'],
  ['옆 구역 NPC는 좌표만 읽고 싶어','npcSimulation'],
  ['Track distant NPC positions only','npcSimulation'],
@@ -84,6 +86,14 @@ for(const goal of ['NPC 최적화','Optimize NPCs']){
 const goal=original[0][0]
 const cli=(...args)=>JSON.parse(execFileSync(process.execPath,args,{encoding:'utf8',stdio:'pipe'}))
 assert.equal(cli('start.mjs','--match','--project',goal).api,'simulation')
+for(const goal of ['옆 구역 NPC 한 명 좌표만 필요해','Show the position of a single NPC']){
+ for(const r of [recommend(goal),cli('start.mjs','--try','--project',goal),await start(null,{goal}),await library(null,{action:'pick',query:goal}),await compact.run({goal,inputs:{example:true}}),await full.run({goal})]){
+  assert.equal(r.status,'skip')
+  assert(!r.skill&&!r.code&&r.next)
+ }
+}
+assert.equal(cli('start.mjs','--try','NPC 최적화').status,'clarify')
+assert.equal(cli('start.mjs','--try','웹 3D 게임 만들어줘').mode,'walk')
 const cases=new Map([...original,...variants].map(([q,api])=>[api,q]))
 assert.equal(cases.size,10)
 for(const [api,query] of cases){
@@ -91,6 +101,8 @@ for(const [api,query] of cases){
  assert.equal(match.afterReviewInSkillFolder,'node scripts/start.mjs --example '+api)
  assert.equal(match.example,'farshore-start --example '+api)
  const sample=cli('start.mjs','--example',api)
+ assert(sample.fixture&&sample.skipIf)
+ assert.deepEqual(cli('start.mjs','--try',query),{...sample,verify:match.verify})
  assert.equal(sample.verified,true)
  for(const tool of [full,compact]){
   const response=await tool.run({goal:query,inputs:{example:true}})

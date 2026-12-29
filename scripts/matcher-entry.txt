@@ -3,7 +3,7 @@ export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}
  const match=matchSkill(catalog,goal)
  if(!match)return {status:'skip'}
- if(match.status==='clarify')return match
+ if(match.status==='clarify'||match.status==='skip')return match
  if(match.cli)return {status:'match',...match}
  const {skill,mode}=match
  let check

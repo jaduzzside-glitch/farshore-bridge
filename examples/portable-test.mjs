@@ -18,6 +18,9 @@ try{
    }
    if(mode==='walk'){
     const sample=cli('--example','simulation')
+    const trial=cli('--try','Update distant NPCs less often')
+    assert.equal(trial.code,sample.code)
+    assert(trial.verified&&trial.skipIf&&trial.fixture&&trial.verify)
     assert.deepEqual(sample.result,[11,3,0])
     if(!process.env.FARSHORE_SKILL){
      const replay=spawnSync(process.execPath,['--input-type=module','-e',sample.code],{cwd:root,encoding:'utf8',env:{}})

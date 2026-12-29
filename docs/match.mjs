@@ -205,8 +205,11 @@ function worldTask(q){
  if(actor){
   if(/배경 군중|익명 군중|행인|엑스트라|군중.{0,12}(?:집단|묶어)|\b(?:ambient crowd|background (?:crowds?|extras|pedestrians)|anonymous crowds?)\b/i.test(q)
      &&/묶|단체|대표|그룹|개별|생성|표현|필요할|상호작용|promot|aggregate|group|individual|on demand|materiali[sz]e/i.test(q))return 'ambientCrowd'
+  if(/좌표|위치|\b(?:positions?|coordinates?)\b/i.test(q)&&
+     /(?:npc|엔피씨|엔피시)\s*(?:한|1)\s*명|\b(?:one|single|1) npc\b/i.test(q)&&
+     !/패킷|전송|packet|send|저장|기억|복원|유지|변경|동기화|퀘스트|충돌|순찰|save|persist|restore|keep|sync|quest|collision|patrol/i.test(q))return 'direct'
   if(/인접|옆\s*(?:구역|맵|동네)|주변|멀리|원거리|먼\s|거리별|adjacent|neighbor|neighbour|distant|nearby|offscreen/i.test(q)
-     &&/좌표|위치만|벡터|이동량|정밀도|간소화|positions? only|only (?:read |track )?(?:npc )?positions?|coordinates?|motion only|level of detail/i.test(q))return 'npcSimulation'
+     &&/좌표|위치만|위치.{0,8}(?:보여|읽어|알려)|벡터|이동량|정밀도|간소화|positions? only|(?:show|read|track|display|get)\b.{0,46}\bpositions?\b|only (?:read |track )?(?:npc )?positions?|coordinates?|motion only|level of detail/i.test(q))return 'npcSimulation'
   if(/순찰|patrol/i.test(q))return 'patrol'
   const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther|near (?:the )?(?:camera|player)|주변만|가까운/i.test(q)
   const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|틱|\b(?:lag|fps|frame rate|cpu|simulate|process|tick|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
@@ -233,6 +236,7 @@ const worldHints={
 export function worldPreview(focus,query){
  if(!focus?.startsWith('world:'))return
  const api=focus.slice(6)
+ if(api==='direct')return {status:'skip',next:'Read the known actor directly in its own coordinate space. If already using worldMemory, use memory.at(id,t).'}
  if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'NPC 이동·행동 계산이 느린가요, 화면에 그리는 과정이 느린가요?':'Is the bottleneck NPC simulation or drawing the characters?'}
  if(!Object.hasOwn(worldHints,api))return
  const id=api==='worldMemory'?'world-memory':'world-runtime'
@@ -347,13 +351,13 @@ export function matchSkill(catalog,raw,focus=undefined){
 }
 
 const catalog={"coalesce":{"tags":"dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기","en":"Share identical in-flight requests","ko":"중복 요청 한 번만 실행"},"pool":{"tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리","en":"Limit concurrent jobs in input order","ko":"동시 작업 수 제한"},"latest":{"tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","en":"Ignore stale search responses","ko":"마지막 검색 결과만 표시"},"lru":{"tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","en":"Evict least recently used entries","ko":"오래 안 쓴 캐시 항목 정리"},"chunks":{"tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","en":"Diff nearby world chunks","ko":"이동한 구역만 불러오고 해제"},"terrain":{"tags":"terrain island mountain ground 지형 산 섬 높이","en":"Seeded island with height queries","ko":"재현 가능한 섬과 지형 높이"},"camera":{"tags":"camera follow orbit zoom 카메라 회전 추적 줌","en":"Frame-rate independent orbit zoom","ko":"프레임 속도에 맞춘 궤도 카메라"},"path":{"tags":"pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색","en":"Find a shortest path around walls","ko":"장애물을 피하는 최단 경로 찾기"},"stream":{"tags":"unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소","en":"Cancel pending loads and release stale assets","ko":"비동기 구역 로딩 취소와 자원 해제"},"ttl":{"tags":"ttl expiry expiration time cache 만료 시간 유효기간 캐시","en":"Expire cached values after a timeout","ko":"유효 시간이 지난 캐시 만료"},"debounce":{"tags":"typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창","en":"Debounce bursts of search input","ko":"연속 입력이 멈춘 뒤 한 번 실행"},"city":{"tags":"blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape","en":"Blender to Three.js walkable open world city starter","ko":"블렌더 도시 생성과 3D 오픈월드 걷기"},"quality":{"tags":"scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질","en":"Diagnose scroll jank, low FPS or blurry 3D","ko":"스크롤 끊김과 3D 렉 진단·화질 조절"}}
-const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:3410a6f5aafb7912b76acc39c0b417c562033b0e6fef4b5c0f824e6842265a94","bytes":727177},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:401352006a8d80d328235dfd9943a26b71e29c3621f980eb083faee0f452898a","bytes":8788},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:3514212fb44b6572e5a78db9d72a58efcd7ab8300a171543967299be77e09b20","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:c4abdbc0ffc9f816d41132880389e97fbe82b369ea021a85832003bc5a1a3688","bytes":4703}}
+const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:8b2b7c421cb48c7951ecaf4215e2e5e6cb7b4d1316f9b9ee0cecb1f998b482ef","bytes":726290},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:401352006a8d80d328235dfd9943a26b71e29c3621f980eb083faee0f452898a","bytes":8788},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:3514212fb44b6572e5a78db9d72a58efcd7ab8300a171543967299be77e09b20","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:c4abdbc0ffc9f816d41132880389e97fbe82b369ea021a85832003bc5a1a3688","bytes":4703}}
 export const searchModules=goal=>find(catalog,goal)
 export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}
  const match=matchSkill(catalog,goal)
  if(!match)return {status:'skip'}
- if(match.status==='clarify')return match
+ if(match.status==='clarify'||match.status==='skip')return match
  if(match.cli)return {status:'match',...match}
  const {skill,mode}=match
  let check

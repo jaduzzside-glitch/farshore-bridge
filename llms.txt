@@ -1,6 +1,6 @@
 # Farshore · Reuse tested Three.js code
 Describe one problem. Return one suitable API, its limits and a check. Preserve existing projects.
-MCP: farshore_library({"goal":"Update distant NPCs less often"}). For a matched world API repeat with "inputs":{"example":true}.
+MCP: farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}}). Check fixture and skipIf before reuse.
 CLI: farshore-start --match "<goal>". Run the returned example locally. Ask before installing or editing.
 No tool installed? [Choose one skill and verify its hash](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json).
 [Setup](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [World state and crossings](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · [Reusable modules](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json) · [Contribute](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json)

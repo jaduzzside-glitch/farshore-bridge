@@ -10,10 +10,10 @@
     },
     {
       "name": "farshore",
-      "description": "Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Schedule distant NPCs, preserve quests and doors across zones, replay NPC positions or sync nearby changes. NPC 최적화, 월드 기억, 퀘스트 유지, 상태 동기화. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.",
+      "description": "Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:3410a6f5aafb7912b76acc39c0b417c562033b0e6fef4b5c0f824e6842265a94"
+      "digest": "sha256:8b2b7c421cb48c7951ecaf4215e2e5e6cb7b4d1316f9b9ee0cecb1f998b482ef"
     },
     {
       "name": "blender-threejs-glb",

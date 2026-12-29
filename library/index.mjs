@@ -67,6 +67,7 @@ export async function library(root,args={}){
    return action==='pick'?{id:null,nextAction:'clarify',...question}:{matches:[],nextAction:'clarify',...question}
   }
   const task=worldPreview(focus,query)??preview(focus)
+  if(task?.status==='skip')return action==='pick'?task:{matches:[],...task}
   if(task?.question)return action==='pick'?{id:null,nextAction:'clarify',...task}:{matches:[],nextAction:'clarify',...task}
   if(task&&(action==='pick'||focus!=='transition')){
    return action==='pick'?task:{matches:[task],nextAction:'pick'}

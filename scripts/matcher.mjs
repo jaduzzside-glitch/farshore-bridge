@@ -28,7 +28,7 @@ export function publishMatcher({base,rows,skillMap,emit}){
  skillMap.offline={url,sha256,bytes,usage:'Node 22.13+ in a fresh folder. Check the hash and review before running node match.mjs "short task". No install or project access.'}
  const lines=['# Farshore · Reuse tested Three.js code',
   'Describe one problem. Return one suitable API, its limits and a check. Preserve existing projects.',
-  'MCP: farshore_library({"goal":"Update distant NPCs less often"}). For a matched world API repeat with "inputs":{"example":true}.',
+  'MCP: farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}}). Check fixture and skipIf before reuse.',
   'CLI: farshore-start --match "<goal>". Run the returned example locally. Ask before installing or editing.',
   'No tool installed? [Choose one skill and verify its hash]('+base+'skill-map.json).',
   '[Setup]('+base+'start.json) · [World state and crossings]('+base+'solve/worlds.json) · [Reusable modules]('+base+'solve/index.json) · [Contribute]('+base+'solve/tasks.json)','']

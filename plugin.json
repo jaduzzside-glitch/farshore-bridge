@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
   "version": "0.19.0",
-  "description": "Build Three.js browser games, connect maps, diagnose frame drops, stream terrain and inspect Blender GLBs. Replay shared fixes and draft feedback locally.",
+  "description": "Build a Three.js game or fix an existing world. Describe NPC lag or a quest reset to get one locally checked code example and when to skip it.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"

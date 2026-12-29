@@ -193,8 +193,11 @@ function worldTask(q){
  if(actor){
   if(/배경 군중|익명 군중|행인|엑스트라|군중.{0,12}(?:집단|묶어)|\b(?:ambient crowd|background (?:crowds?|extras|pedestrians)|anonymous crowds?)\b/i.test(q)
      &&/묶|단체|대표|그룹|개별|생성|표현|필요할|상호작용|promot|aggregate|group|individual|on demand|materiali[sz]e/i.test(q))return 'ambientCrowd'
+  if(/좌표|위치|\b(?:positions?|coordinates?)\b/i.test(q)&&
+     /(?:npc|엔피씨|엔피시)\s*(?:한|1)\s*명|\b(?:one|single|1) npc\b/i.test(q)&&
+     !/패킷|전송|packet|send|저장|기억|복원|유지|변경|동기화|퀘스트|충돌|순찰|save|persist|restore|keep|sync|quest|collision|patrol/i.test(q))return 'direct'
   if(/인접|옆\s*(?:구역|맵|동네)|주변|멀리|원거리|먼\s|거리별|adjacent|neighbor|neighbour|distant|nearby|offscreen/i.test(q)
-     &&/좌표|위치만|벡터|이동량|정밀도|간소화|positions? only|only (?:read |track )?(?:npc )?positions?|coordinates?|motion only|level of detail/i.test(q))return 'npcSimulation'
+     &&/좌표|위치만|위치.{0,8}(?:보여|읽어|알려)|벡터|이동량|정밀도|간소화|positions? only|(?:show|read|track|display|get)\b.{0,46}\bpositions?\b|only (?:read |track )?(?:npc )?positions?|coordinates?|motion only|level of detail/i.test(q))return 'npcSimulation'
   if(/순찰|patrol/i.test(q))return 'patrol'
   const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther|near (?:the )?(?:camera|player)|주변만|가까운/i.test(q)
   const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|틱|\b(?:lag|fps|frame rate|cpu|simulate|process|tick|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
@@ -221,6 +224,7 @@ const worldHints={
 export function worldPreview(focus,query){
  if(!focus?.startsWith('world:'))return
  const api=focus.slice(6)
+ if(api==='direct')return {status:'skip',next:'Read the known actor directly in its own coordinate space. If already using worldMemory, use memory.at(id,t).'}
  if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'NPC 이동·행동 계산이 느린가요, 화면에 그리는 과정이 느린가요?':'Is the bottleneck NPC simulation or drawing the characters?'}
  if(!Object.hasOwn(worldHints,api))return
  const id=api==='worldMemory'?'world-memory':'world-runtime'

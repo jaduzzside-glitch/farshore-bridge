@@ -18,7 +18,7 @@ export async function route(root,args,entries){
  const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')
  if(!goal)return clarify()
  let focus=localFocus(root,goal)
- if(focus==='world:ask')return worldPreview(focus,goal)
+ if(focus==='world:ask'||focus==='world:direct')return worldPreview(focus,goal)
  if(Object.hasOwn(inputs,'example')){
   if(inputs.example!==true||Object.keys(inputs).length!==1)throw Error('Use inputs.example=true alone')
   if(!entries.has('library'))return {status:'disabled',selection:'library'}

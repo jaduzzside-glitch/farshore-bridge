@@ -39,7 +39,7 @@ export async function start(root,args){
  if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
  args={...args,goal:normalizeGoal(args.goal)}
  const result=await library(null,{action:'pick',query:args.goal})
- if(result.status==='clarify')return {created:false,...result}
+ if(result.status==='clarify'||result.status==='skip')return {created:false,...result}
  if(result.id==='world-memory'||result.id==='world-runtime'||result.api==='worldStream'||result.id==='glb')return {created:false,...result}
  if(!(result.id==='bridge'&&result.diagnose)&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
    return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
@@ -87,11 +87,16 @@ export async function runStartCli(entry){
    console.log(JSON.stringify(worldExample(args[1])))
    return
   }
-  if(!create&&args[0]==='--match'){
+  if(!create&&['--match','--try'].includes(args[0])){
    const project=args[1]==='--project'
    const goal=args.slice(project?2:1).join(' ')
    const focus=project?(await import('./library/context.mjs')).localFocus(process.cwd(),goal):undefined
    const match=chooseSkill(goal,focus)
+   if(args[0]==='--try'&&match?.example&&match.api){
+    const {worldExample}=await import('./library/world-examples.mjs')
+    console.log(JSON.stringify({...worldExample(match.api),verify:match.verify}))
+    return
+   }
    console.log(JSON.stringify(match||{skill:null,next:'Clarify the platform or task. No scoped skill found.'}))
    return
   }
