@@ -26,7 +26,7 @@ save(join(bundle,'manifest.json'),{...json('scripts/mcpb-template.json'),version
 copyFileSync('.claude-plugin/icon.png',join(bundle,'icon.png'))
 run(process.env.MCPB_BIN||'mcpb',['pack',bundle,archive])
 run('unzip',['-q',archive,'-d',join(tmp,'unpacked')])
-for(const folder of ['bundle','Claude','Antigravity','OpenAI','unpacked']){
+for(const folder of ['bundle','Claude','Antigravity','OpenAI','Gemini','unpacked']){
  run(process.execPath,['examples/unified-test.mjs',join(tmp,folder)],{stdio:'inherit'})
 }
 const sha256=createHash('sha256').update(readFileSync(archive)).digest('hex')

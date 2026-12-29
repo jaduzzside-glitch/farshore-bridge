@@ -1,0 +1,108 @@
+[
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "stream",
+      "stops": 20,
+      "radius": 1,
+      "tileMiB": 8,
+      "budgetMiB": 100
+    },
+    "expected": {
+      "rebuild": 180,
+      "reuse": 66,
+      "saved": 114,
+      "residentMiB": 72,
+      "fits": true
+    }
+  },
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "gap",
+      "gapMm": 125
+    },
+    "expected": {
+      "before": "GAP",
+      "after": "OK"
+    }
+  },
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "frames",
+      "route": "idle",
+      "method": "cap-dpr",
+      "before": [
+        [
+          50,
+          20,
+          0,
+          180,
+          3600
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ]
+      ],
+      "after": [
+        [
+          50,
+          20,
+          0,
+          180,
+          3600
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ],
+        [
+          50,
+          20,
+          0,
+          60,
+          1200
+        ]
+      ]
+    },
+    "expected": {
+      "decision": "inconclusive",
+      "votes": 0,
+      "drawFpsChangePct": 0,
+      "p95ChangePct": 0,
+      "stallDelta": 0
+    }
+  }
+]

@@ -7,8 +7,8 @@
     {
       "name": "farshore",
       "source": "./",
-      "description": "Build playable Three.js browser games and open worlds from short prompts. Reuse local starters, diagnose frame drops, stream terrain, connect maps and inspect Blender GLB files.",
-      "version": "0.15.0"
+      "description": "Build Three.js browser games, connect maps, diagnose frame drops, stream terrain and inspect Blender GLBs. Replay shared fixes and draft feedback locally.",
+      "version": "0.15.1"
     }
   ],
   "metadata": {

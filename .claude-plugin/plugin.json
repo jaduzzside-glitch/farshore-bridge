@@ -1,7 +1,7 @@
 {
   "name": "farshore",
-  "version": "0.15.0",
-  "description": "Build playable Three.js browser games and open worlds from short prompts. Reuse local starters, diagnose frame drops, stream terrain, connect maps and inspect Blender GLB files.",
+  "version": "0.15.1",
+  "description": "Build Three.js browser games, connect maps, diagnose frame drops, stream terrain and inspect Blender GLBs. Replay shared fixes and draft feedback locally.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"

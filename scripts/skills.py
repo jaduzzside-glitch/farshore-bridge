@@ -25,6 +25,7 @@ starter = ['check.mjs','start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THR
            'docs/three.core.js','docs/three.module.js','docs/bridge.mjs',
            'docs/solve/catalog.json','docs/solve/city.mjs','docs/solve/city.LICENSE',
            'docs/solve/quality.mjs','docs/solve/quality.LICENSE']
+starter += ['library/feedback.mjs','library/performance.mjs','streaming/plan.mjs','docs/solve/solutions.json']
 starter += ['library/'+x+'.mjs' for x in ('index','validate','find','goals','tune','context')]
 starter += ['docs/city/'+x for x in ('index.html','metro.glb','view.mjs','play.mjs','GLTFLoader.js','BufferGeometryUtils.js')]
 starter += ['docs/library/'+x for x in ('index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE')]
@@ -41,6 +42,8 @@ for name in starter.copy():
         if not target.exists() or gzip.decompress(target.read_bytes()) != data:
             emit(target, gzip.compress(data,mtime=0))
         continue
+    if name == 'library/feedback.mjs':
+        data=data.replace(b'../bridge.mjs',b'../docs/bridge.mjs')
     if name == 'check.mjs':
         data=data.replace(b'./bridge.mjs',b'./docs/bridge.mjs')
     if name == 'start.mjs':
@@ -55,6 +58,7 @@ for name in starter.copy():
 emit(Path('skills/blender-threejs-glb/scripts/LICENSE.txt'), Path('LICENSE.txt').read_bytes())
 for f in ['world-stream.mjs','chunks.mjs','LICENSE.txt']:
     emit(Path('skills/threejs-world-streaming/scripts')/f, Path(f if f=='LICENSE.txt' else 'library/'+f).read_bytes())
+starter.append('feedback.mjs')
 skills = {'threejs-world-streaming':['world-stream.mjs','chunks.mjs','bench.mjs','test.mjs','LICENSE.txt'],'farshore': starter, 'blender-threejs-glb': ['check.mjs','read.mjs','LICENSE.txt'],
           'threejs-mobile-performance':['quality.mjs','quality.test.mjs','scroll.mjs','LICENSE.txt']}
 index = {'$schema':'https://schemas.agentskills.io/discovery/0.2.0/schema.json','skills':[]}

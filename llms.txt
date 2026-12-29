@@ -8,7 +8,7 @@ For a known task, download only the matching skill. Check its digest before use.
 
 Already connected? Call farshore_library with a short goal for a read-only preview. In a trusted project with the CLI installed use farshore diagnose --goal "short task".
 
-Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) locally and verify SHA-256 c82e783f5463c165d4c6ba6c69417aa153db97de21897df22ad559fee7e57f5b. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.
+Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) locally and verify SHA-256 9521417e225353099544976baab6a376ad38f49c0b8bdc41bb74dd8ad8f67521. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.
 
 - [Skill details and SHA-256 digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json)
 - [MCP and project entry points](https://jaduzzside-glitch.github.io/farshore-bridge/start.json)
