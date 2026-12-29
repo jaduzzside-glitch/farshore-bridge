@@ -16,6 +16,8 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['틱 줄인 뒤 퀘스트 보상 중복 지급 검증해줘','compareSchedules'],
+ ['Check for duplicate quest rewards after tick throttling','compareSchedules'],
  ['멀리 있는 NPC 연산 줄여도 퀘스트가 안 깨지는지 검증해줘','compareSchedules'],
  ['Verify distant NPC updates do not miss quest events','compareSchedules'],
  ['Show positions of NPCs in neighboring zones','npcSimulation'],

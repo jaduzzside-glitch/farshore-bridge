@@ -79,14 +79,20 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
 }
 
 // Compare two isolated, deterministic replays. Only expose the first differing
-// field name, never the game's values. Each step supplies a flat snapshot.
-export function compareSchedules(ticks,reference,candidate){
+// field name or event index. Keep event IDs local to each tick.
+export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],requireEvents=false}={}){
  requireValue(tick(ticks)&&ticks>0&&typeof reference==='function'&&typeof candidate==='function'&&reference!==candidate,'Expected two separate runs')
+ const validIds=ids=>Array.isArray(ids)&&Array.from(ids).every(id=>typeof id==='string'&&id.trim().length>0)
+ requireValue(validIds(requiredFacts)&&typeof requireEvents==='boolean','Invalid replay requirements')
+ let trace=requireEvents?true:undefined
  function sample(step,t){
-  const {calls,facts}=step(t)
+  const {calls,facts,events}=step(t)
   requireValue(tick(calls)&&facts&&[Object.prototype,null].includes(Object.getPrototypeOf(facts))
    &&Object.keys(facts).length>0&&Object.values(facts).every(v=>v===null||finite(v)||typeof v==='boolean'||typeof v==='string'),'Expected calls and named scalar facts')
-  return {calls,facts:{...facts}}
+  requireValue(requiredFacts.every(key=>Object.prototype.propertyIsEnumerable.call(facts,key)),'Missing required fact at tick '+t)
+  trace??=events!==undefined
+  requireValue(trace?validIds(events):events===undefined,'Expected consistent event arrays from tick zero at tick '+t)
+  return {calls,facts:{...facts},events:trace?[...events]:[]}
  }
  let before=0,after=0,firstMismatch=null
  for(let t=0;t<ticks;t++){
@@ -94,6 +100,11 @@ export function compareSchedules(ticks,reference,candidate){
   before+=a.calls
   after+=b.calls
   requireValue(tick(before)&&tick(after),'Call count overflow')
+  if(!firstMismatch){
+   for(let i=0;i<Math.max(a.events.length,b.events.length);i++){
+    if(a.events[i]!==b.events[i]){firstMismatch={t,eventIndex:i};break}
+   }
+  }
   if(!firstMismatch){
    for(const key of new Set([...Object.keys(a.facts),...Object.keys(b.facts)])){
     if(!Object.hasOwn(a.facts,key)||!Object.hasOwn(b.facts,key)||a.facts[key]!==b.facts[key]){

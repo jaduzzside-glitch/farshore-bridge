@@ -13,7 +13,7 @@
       "description": "Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:3687ae621077da84939e62ca76f8283dd354959aa740e740f1192fd65c0ab8ce"
+      "digest": "sha256:4901e2b19c081dc0c07031187d2005f353b231f75296c81223f3703a2999c589"
     },
     {
       "name": "blender-threejs-glb",

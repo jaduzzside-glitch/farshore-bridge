@@ -15,3 +15,26 @@ test('a transient discrepancy fails even if the final states agree',()=>{
  for(const facts of [{},{x:NaN},{x:[]},false])assert.throws(()=>compareSchedules(1,step,()=>({calls:1,facts})))
  assert.throws(()=>compareSchedules(0,step,step))
 })
+
+test('quest flags can match despite lost, duplicated, reordered or late rewards',()=>{
+ const run=(calls,events,when=1)=>t=>({calls,facts:{done:t>=1},events:t===when?events:[]})
+ const reward='private-reward'
+ const baseline=run(3,[reward,'door'])
+ for(const [events,index,when] of [[[reward],1,1],[[reward,reward,'door'],1,1],[['door',reward],0,1],[[reward,'door'],0,2]]){
+  const report=compareSchedules(3,baseline,run(1,events,when))
+  assert.deepEqual(report,{before:9,after:3,firstMismatch:{t:1,eventIndex:index},verdict:'mismatch'})
+  assert(!JSON.stringify(report).includes(reward))
+ }
+ assert.equal(compareSchedules(3,baseline,run(1,[reward,'door']),{requireEvents:true}).verdict,'fewer-calls')
+})
+test('incomplete observations cannot silently pass as equivalent',()=>{
+ const plain=()=>({calls:3,facts:{done:true}})
+ const reduced=()=>({calls:1,facts:{done:true}})
+ const traced=()=>({...plain(),events:[]})
+ for(const opts of [{requiredFacts:['quest']},{requireEvents:true},{requiredFacts:'a'},{requireEvents:'yes'}])
+  assert.throws(()=>compareSchedules(1,plain,reduced,opts))
+ assert.throws(()=>compareSchedules(1,traced,reduced))
+ assert.throws(()=>compareSchedules(2,traced,t=>t?reduced():traced()))
+ for(const events of [null,'id',[''],['   '],[42],Array(1)])
+  assert.throws(()=>compareSchedules(1,traced,()=>({...reduced(),events})))
+})

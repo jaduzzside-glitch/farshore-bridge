@@ -28,6 +28,8 @@ node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 
 직접 비교할 때는 `farshore-web-bridge/world-runtime`의 `compareSchedules`에 틱 수와 독립적인 실행 함수 두 개를 전달하세요. 입력과 난수 시드를 맞추고 각 함수는 0부터 시작하는 틱을 받아 `{calls, facts: {quest, doorOpen}}` 형식으로 반환합니다. 상태 값은 참·거짓, 문자열, 유한한 숫자 또는 null입니다. 호출 수보다 먼저 `firstMismatch`를 확인하세요. 등록한 상태만 검사하며 긴급 사건은 게임에서 지정합니다.
 
+보상을 두 번 주는 경우도 15회 호출하고 완료 상태까지 같지만 6틱의 두 번째 사건에서 불일치합니다. 네 번째 인수로 `{requiredFacts:['quest'],requireEvents:true}`를 주고 양쪽에서 매 틱 `events`에 사건 ID를 순서대로 담아 반환하세요. 사건이 없으면 `[]`를 씁니다. 필수 관측값이 없으면 검사를 중단합니다. 실제로 보상을 지급하지 말고 지급 요청만 기록하세요. 기준 실행 자체의 오류까지 검증하지는 않습니다.
+
 독립 스킬에서는 같은 인수를 `node scripts/start.mjs`에 전달하세요. MCP에서는 `farshore_library({"goal":"멀리 있는 몹들 틱 낮춰줘","inputs":{"example":true}})`를 호출하세요.
 
 [맵을 넘어 퀘스트와 문 상태 유지하기](README.md#world-memory) · [기존 장면 연결하기](README.md#connect-two-threejs-scenes) · [구역 이동 중 끊김 측정하기](INSTALL.md#crossing-diagnosis)

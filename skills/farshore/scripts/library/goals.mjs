@@ -190,8 +190,8 @@ function worldTask(q){
   if(actor&&/미세|흔들|jitter|noise|tolerance/i.test(q))return 'visualSample'
   if(/유실|누락|손실|복구|주변|근처|변경|변화|예산|\b(?:loss|lost|missing|recover|nearby|changed|changes|delta|bandwidth|budget)\b/i.test(q))return 'deliveries'
  }
- if(actor&&/최적화|줄여|줄이|줄인|틱|업데이트|연산|schedul|optimi[sz]|tick|updates?|throttl|culling/i.test(q)
-    &&/검증|비교|깨지|누락|놓치|verify|compare|miss(?:ed)?|breaks?|regression/i.test(q)
+ if((actor||quest&&/보상|rewards?/i.test(q))&&/최적화|줄여|줄이|줄인|틱|업데이트|연산|schedul|optimi[sz]|tick|updates?|throttl|culling/i.test(q)
+    &&/검증|비교|깨지|누락|중복|놓치|duplicate|verify|compare|miss(?:ed)?|breaks?|regression/i.test(q)
     &&(quest||/사건|이벤트|충돌|상태|events?|collision|state/i.test(q)))return 'compareSchedules'
  if(actor){
   if(/배경 군중|익명 군중|행인|엑스트라|군중.{0,12}(?:집단|묶어)|\b(?:ambient crowd|background (?:crowds?|extras|pedestrians)|anonymous crowds?)\b/i.test(q)
@@ -213,7 +213,7 @@ function worldTask(q){
 }
 
 const worldHints={
- compareSchedules:['Run isolated baseline and candidate steps with identical inputs. Compare calls and named facts each tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
+ compareSchedules:['Run isolated baseline and candidate steps with identical inputs. Require key facts and ordered events each tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
  npcSimulation:['Keep full updates in detail and read adjacent XYZ via view.at(id,t). Pass urgent cells explicitly.','Compare positions at return and test an offscreen collision.'],
  ambientCrowd:['Use one lane per interchangeable crowd. Promote an interacting slot before assigning a quest.','Check the promoted ID and remaining population after reload.'],
  worldMemory:['Use stable IDs in private zones. Carry selected quest facts in a separate journey.','Leave and return. Check the door or quest and isolate equal IDs.'],

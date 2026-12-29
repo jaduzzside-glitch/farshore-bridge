@@ -5,7 +5,7 @@ import {deepStrictEqual} from 'node:assert'
 
 // Explain what the checked values mean and when the extra machinery loses.
 const criteria={
- compareSchedules:['Quest event at tick 6, visit at 10. Compare distance alone and explicit wake against full updates.','Only selected facts are checked. Replay isolated worlds with identical inputs and seeds.'],
+ compareSchedules:['Quest event at tick 6, visit at 10. Compare distance alone, duplicate rewards and correct wake.','Only supplied facts and ordered events are checked. Replay isolated worlds with identical inputs and seeds.'],
  npcSimulation:['Adjacent X at ticks 0,5 and authoritative X at entry 6','Read a few known actors directly. Sparse updates can be smaller.'],
  ambientCrowd:['Remaining walkers and same position after promotion','Use individual actors for unique histories or obstacle avoidance.'],
  worldMemory:['Same gate ID keeps independent open flags in two zones','Keep existing saves if IDs are already scoped.'],
@@ -27,15 +27,21 @@ const examples={
    let quest=false
    return t=>{
     const party=[zones[t===10?2:0]]
-    const urgent=mode==='wake'&&t===6?[zones[2]]:[]
+    const events=[]
+    const urgent=mode!=='distance'&&mode!=='full'&&t===6?[zones[2]]:[]
     const calls=step(t,mode==='full'?zones:party,({x})=>{
-     if(t===6&&x===2)quest=true
+     if(t===6&&x===2){
+      quest=true
+      events.push('reward')
+      if(mode==='duplicate')events.push('reward')
+     }
     },urgent)
-    return {calls,facts:{quest}}
+    return {calls,facts:{quest},events}
    }
   }
-  return ['distance','wake'].map(mode=>compareSchedules(11,run('full'),run(mode)))
- },[{before:33,after:14,firstMismatch:{t:6,key:'quest'},verdict:'mismatch'},
+  return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true}))
+ },[{before:33,after:14,firstMismatch:{t:6,eventIndex:0},verdict:'mismatch'},
+    {before:33,after:15,firstMismatch:{t:6,eventIndex:1},verdict:'mismatch'},
     {before:33,after:15,firstMismatch:null,verdict:'fewer-calls'}]],
  npcSimulation:[['worldGrid','npcSimulation'],({worldGrid,npcSimulation})=>{
   const grid=worldGrid('lane',{size:10})

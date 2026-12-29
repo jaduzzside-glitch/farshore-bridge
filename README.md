@@ -28,6 +28,8 @@ Flag urgent events explicitly so the affected zones wake up. If you only need on
 
 For your own test, import `compareSchedules` from `farshore-web-bridge/world-runtime`. Pass a tick count and two independent step functions with identical inputs and random seeds. Each receives tick t starting at zero and returns `{calls, facts: {quest, doorOpen}}`. Use named boolean, string, finite number or null values. Check `firstMismatch` before comparing calls. Only supplied facts are checked. The host supplies urgent events.
 
+The duplicate reward run also makes 15 calls and sets the correct quest flag, yet fails at tick 6, event index 1. To check side effects pass `{requiredFacts:['quest'],requireEvents:true}` as the fourth argument. Both runs must return `events` every tick, using an ordered array of stable event IDs or `[]`. Missing observations raise an error. Record intended effects without issuing real rewards. Matching traces show agreement with the reference only.
+
 For the standalone skill, use `node scripts/start.mjs` with the same arguments. In MCP, call `farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}})`.
 
 [Keep quests and doors across maps](#world-memory) · [Connect existing scenes](#connect-two-threejs-scenes) · [Measure crossing stalls](INSTALL.md#crossing-diagnosis)
