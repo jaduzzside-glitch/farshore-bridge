@@ -13,6 +13,8 @@ Before joining two existing Farshore corridors, run `node scripts/check.mjs --pa
 
 For NPC movement, object changes or quest memory across local zones, use `scripts/docs/library/world-memory.mjs`. Create one worldMemory(scope) per zone and a separate shared journey. Record npc(id,tick,action,xyz,velocity) and object(id,patch). Use at(id,tick) for predicted positions. A memoryReader(scope) accepts changes(reader.cursor) from the matching writer. Skip unchanged revisions. Test a turn, a correction and a return trip. Keep private world state off links.
 
+For large local worlds use `scripts/docs/library/world-runtime.mjs` with its sibling world-memory.mjs. Use worldGrid for isolated cells, simulation for visible and urgent work, and deliveries with acknowledged subscriptions for byte budgets. Keep collision and quest state exact. Use timeline only for explicitly requested local history. Movement proposals require a trusted host and swept collision checks.
+
 For zone transition hitches, keep the existing scene. In the cross starter walk both directions and inspect window.crossingReport(). Compare boundary gaps against approach and loading. Report loadMs separately from buildMs. Same-origin static corridors reuse one canvas. Independent sites use explicit links. Never promise gameplay state transfer.
 
 Use the bundled Node 22+ script. No MCP configuration, account, package install or network is needed after this skill is installed. Resolve START to the absolute path of scripts/start.mjs beside this file. Run in the user's intended project directory. Do not copy the whole skill into the game or read the asset files into model context.

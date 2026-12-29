@@ -13,6 +13,7 @@ a{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);white-space:no
 <footer hidden><button>←</button> <button>↑</button> <button>↓</button> <button>→</button> <button>↶</button> <button>↷</button>
 <small>↑ 길게 눌러 이동 · ↶ ↷ 회전 · Enter 건너기</small></footer>
 <script type="module">
+import {worldGrid} from './library/world-runtime.mjs'
 import {worldMemory} from './library/world-memory.mjs'
 import * as T from './three.module.js'
 import {relief,connect3D,capture} from './bridge.mjs'
@@ -39,12 +40,12 @@ const edge=connect3D(T,scene,camera,exit,{side,url:target,continuous,path:'./far
 window.crossingReport=()=>edge.report()
 // Zone state stays local. Only the journey knows both sides of this corridor.
 const session=crypto.getRandomValues(new Uint32Array(4)).join('-')
-const zones=new Map([1,-1].map(id=>[id,worldMemory(session+'/'+id)]))
+const zones=worldGrid(session,{size:64})
 const journey=worldMemory(session+'/journey')
 let active
 function enter(zone){
  if(active===zone)return
- const local=zones.get(zone)
+ const local=zones.cell(0,zone)
  const visits=(local.read('object','gate')?.visits??0)+1
  local.object('gate',{visits})
  journey.object('traveler',{from:active??zone,zone,visits})

@@ -13,7 +13,7 @@
       "description": "Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:dfa5ec20ff1853af4c3129c9571c60fbe6f00ebe6a6318f8edbf015755a8eb48"
+      "digest": "sha256:44d2073b92efd048472839e429da68fb996dd5b5a02069fb795aba01ff115f99"
     },
     {
       "name": "blender-threejs-glb",

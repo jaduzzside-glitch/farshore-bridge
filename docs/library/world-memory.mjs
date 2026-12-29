@@ -111,7 +111,8 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
    if(changed&&kind==='npc')seen.delete(id)
    return changed
   },
-  npc(id,at,action,position,velocity=[0,0,0]){
+  npc(id,at,action,position,velocity=[0,0,0],tolerance=0){
+   check(Number.isFinite(tolerance)&&tolerance>=0,'Invalid tolerance')
    check([position,velocity].every(v=>Array.isArray(v)&&v.length===3),'Expected two XYZ vectors')
    const [x,y,z]=position,[vx,vy,vz]=velocity
    const next=motion({at,action,x,y,z,vx,vy,vz})
@@ -119,7 +120,7 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
    if(old)check(at>=(seen.get(id)??old.at),'Stale NPC tick')
    if(old&&old.action===action&&old.vx===vx&&old.vy===vy&&old.vz===vz){
     const expected=predict(old,at)
-    if(axes.every(k=>expected[k]===next[k])){seen.set(id,at);return false}
+    if(Math.hypot(expected.x-x,expected.y-y,expected.z-z)<=tolerance){seen.set(id,at);return false}
    }
    const changed=commit('npc',id,next)
    seen.set(id,at)

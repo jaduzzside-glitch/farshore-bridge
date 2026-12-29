@@ -9,7 +9,7 @@ function emit(path,content){
 }
 import {syncReleaseMetadata} from './release-metadata.mjs'
 syncReleaseMetadata(emit)
-emit('docs/library/world-memory.mjs',read('library/world-memory.mjs'))
+for(const name of ['world-memory','world-runtime'])emit('docs/library/'+name+'.mjs',read('library/'+name+'.mjs'))
 emit('docs/glb/read.mjs',read('skills/blender-threejs-glb/scripts/read.mjs'))
 emit('skills/threejs-mobile-performance/scripts/quality.mjs',read('library/quality.mjs'))
 emit('skills/threejs-mobile-performance/scripts/quality.test.mjs',read('library/tests/quality.test.mjs','utf8').replace("from '../quality.mjs'","from './quality.mjs'"))

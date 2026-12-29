@@ -4,11 +4,11 @@ import {readFileSync as read} from 'node:fs'
 export function worldGuide({base,repo,page,emit}){
  const path='solve/worlds.html',url=base+'solve/worlds.'
  const files=Object.fromEntries(['bridge.mjs','check.mjs','LICENSE.txt'].map(file=>[file,read(file,'utf8')]))
- files['world-memory.mjs']=read('library/world-memory.mjs','utf8')
+ for(const name of ['world-memory.mjs','world-runtime.mjs'])files[name]=read('library/'+name,'utf8')
  files['a.json']=read('docs/pine/farshore.json','utf8')
  files['b.json']=read('docs/mesa/farshore.json','utf8')
  const command='node check.mjs --pair a.json b.json'
- files['README.txt']=['For local NPCs and shared journey state import {worldMemory,memoryReader} from ./world-memory.mjs. Use separate scopes. See https://github.com/jaduzzside-glitch/farshore-bridge#world-memory','node check.mjs --pair a.json b.json previews a short floor extension. Exit 1 means original still fails. No files written.','For two existing Three.js groups see '+url+'html#align-demo and import alignZones from ./bridge.mjs.','Node 22+. Run in this folder:',command,'Replace the sample paths with two local v1 boundary exports. Exit 0 means static proxy checks passed. Test collisions separately.',url+'html'].join('\n')
+ files['README.txt']=['For local NPCs and shared journey state import {worldMemory,memoryReader} from ./world-memory.mjs. Use separate scopes. For selective sync import worldGrid and deliveries from ./world-runtime.mjs. See https://github.com/jaduzzside-glitch/farshore-bridge#world-memory','node check.mjs --pair a.json b.json previews a short floor extension. Exit 1 means original still fails. No files written.','For two existing Three.js groups see '+url+'html#align-demo and import alignZones from ./bridge.mjs.','Node 22+. Run in this folder:',command,'Replace the sample paths with two local v1 boundary exports. Exit 0 means static proxy checks passed. Test collisions separately.',url+'html'].join('\n')
  // Compare contents in CI because DEFLATE can vary across zlib builds.
  const checking=process.argv.includes('--check')
  const zip=checking?read('docs/solve/worlds.zip'):execFileSync('python3',['-c',`import io,json,sys,zipfile
@@ -26,7 +26,7 @@ with zipfile.ZipFile('docs/solve/worlds.zip') as z:
  const hash=createHash('sha256').update(zip).digest('hex')
  const tokens=JSON.parse(read('docs/solve/pair-tokens.json')).o200k_base
  const record={task:'Connect two Three.js worlds, check gaps and diagnose transition stutter',guide:url+'html',
-   memory:{entry:'world-memory.mjs',guide:repo+'#world-memory',use:'One local writer per scope. Keep NPCs and objects local. Share selected quest facts via a separate journey.'},
+   memory:{entry:'world-memory.mjs',runtime:'world-runtime.mjs',guide:repo+'#world-memory',use:'One local writer per scope. Keep NPCs and objects local. Share selected quest facts via a separate journey.'},
    align:{entry:'bridge.mjs',use:'alignZones(THREE,a,b) then alignZones(THREE,a,b,{mount:true}) after approval. Each zone has root, gate and proxies. For different units set unitsPerMeter per unscaled gate (1 for metres, 100 for centimetres). Keep b.root detached.',demo:url+'html#align-demo'},
    check:{preview:'node check.mjs --pair a.json b.json',previewScope:'Single full-width floor gap at z=0 up to 0.25. Exit 1 until original passes. Static recheck only.',browser:base+'#pair',zip:url+'zip',bytes:zip.length,sha256:hash,run:command,requires:'Node 22+ from world-check/ or use browser. Two Farshore v1 exports.'},
    connect:{tool:'farshore_connect_3d',demo:base+'pine/index.html',portal:base+'pine/index.html?portal=1',scope:'Y up, common scale, x ±3.6, z=0, floor y=0. Continuous walking only for aligned same-origin static zones. Cross-origin links require a player action.'},

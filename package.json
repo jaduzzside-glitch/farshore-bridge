@@ -17,6 +17,7 @@
     "./latest": "./library/latest.mjs",
     "./lru": "./library/lru.mjs",
     "./stream-plan": "./streaming/plan.mjs",
+    "./world-runtime": "./library/world-runtime.mjs",
     "./world-memory": "./library/world-memory.mjs",
     "./world-stream": "./library/world-stream.mjs",
     "./chunks": "./library/chunks.mjs",
@@ -76,7 +77,7 @@
     "docs/solve/quality.LICENSE"
   ],
   "scripts": {
-    "test": "node scripts/verify-plugins.mjs && node examples/discovery-test.mjs && node examples/offline-match-test.mjs && node examples/context-test.mjs && node examples/workflow-test.mjs && node examples/auto-test.mjs && node examples/toolset-test.mjs && node scripts/verify-contribution.mjs && node examples/contribution-test.mjs && node examples/unified-test.mjs && node examples/world-memory.mjs && node streaming/test.mjs && node examples/usage-test.mjs && node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/pair-test.mjs && node examples/align-test.mjs && node examples/seam-load-test.mjs && node examples/world-guide-test.mjs && node examples/intent-variants.mjs && node examples/stream-skill-test.mjs && node examples/library-test.mjs && node scripts/community.mjs && node scripts/evaluate.mjs && node examples/play-test.mjs && node examples/start-test.mjs && node examples/glb-test.mjs && node examples/portable-test.mjs && node --test skills/threejs-mobile-performance/scripts/quality.test.mjs",
+    "test": "node scripts/verify-plugins.mjs && node examples/discovery-test.mjs && node examples/offline-match-test.mjs && node examples/context-test.mjs && node examples/workflow-test.mjs && node examples/auto-test.mjs && node examples/toolset-test.mjs && node scripts/verify-contribution.mjs && node examples/contribution-test.mjs && node examples/unified-test.mjs && node examples/world-memory.mjs && node examples/world-runtime.mjs && node streaming/test.mjs && node examples/usage-test.mjs && node scripts/catalog.mjs --check && node --test library/tests/*.test.mjs && node examples/solve-test.mjs && node examples/worlds/mcp-test.mjs && node examples/pair-test.mjs && node examples/align-test.mjs && node examples/seam-load-test.mjs && node examples/world-guide-test.mjs && node examples/intent-variants.mjs && node examples/stream-skill-test.mjs && node examples/library-test.mjs && node scripts/community.mjs && node scripts/evaluate.mjs && node examples/play-test.mjs && node examples/start-test.mjs && node examples/glb-test.mjs && node examples/portable-test.mjs && node --test skills/threejs-mobile-performance/scripts/quality.test.mjs",
     "test:worlds": "node examples/workflow-browser.mjs && node examples/worlds/test.mjs && node examples/worlds/continuous.mjs && node examples/crossing-study.mjs && node examples/library-browser.mjs && node examples/solve-browser.mjs && node examples/starter-download-test.mjs && node examples/glb-browser.mjs && node examples/scroll-browser.mjs",
     "demo": "node examples/worlds/server.mjs",
     "build:demo": "node scripts/demo.mjs",

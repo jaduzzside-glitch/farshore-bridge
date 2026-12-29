@@ -327,6 +327,30 @@ console.log(forest.at('guide', 12).x) // 12
 - Save `forest.snapshot()` locally if needed. Resume with `worldMemory(saved.scope, {checkpoint: saved})` from the latest trusted save. Resume with the correct simulation clock. Use a new scope for resets and forks. No automatic persistence, networking, authentication or cross-site transfer.
 - From a checkout run `node examples/world-memory.mjs` to verify a synthetic turn, stop and door unlock against every tick. The sample assumes a shared clock. Noisy movement can require an update every tick.
 
+### Selective simulation and sync
+
+Use `farshore-web-bridge/world-runtime` for independently simulated cells. From this checkout, run `node examples/world-runtime.mjs` to compare initial plus recovery bytes and verify a patrol across a change of observer. The example measures encoded state and callback counts. Measure frame times and transport costs in your game.
+
+```js
+import {worldGrid, subscriptions, deliveries} from 'farshore-web-bridge/world-runtime'
+const grid = worldGrid(crypto.randomUUID(), {size:64})
+grid.cell(10, 5).object('gate', {open:true})
+const nearby = grid.nearby(10, 5, 1) // existing cells in the agreed area
+const client = subscriptions()
+for (const {scope} of nearby) client.reader(scope)
+const {packets, deferred} = deliveries(nearby, client.cursors(), {budget:8192})
+for (const packet of packets) client.receive(packet)
+console.log(client.reader(nearby[0].scope).read('object', 'gate'), deferred)
+```
+
+1. Assign each entity a stable home cell using world XZ coordinates. Handle migration and unload explicitly. Use a unique session per world. Keep shared quest facts in a separate journey. Only pass authorized cells to deliveries. Forget obsolete subscriptions with `client.forget(scope)`.
+2. `visualSample(memory,id,t,action,xyz,velocity,{distance,error,limit,refresh,critical})` skips position noise within the smaller of distance × error and limit, in world units. Default tolerance is zero. Use exact observations for collisions and decisions. Velocity and action changes always propagate.
+3. `simulation(grid,{radius,interval,start})` returns a synchronous scheduler. Call it once per tick with `(tick, observersXZ, run, urgentXZ)`. The callback receives memory, t, elapsed, precise, scope, cell x/z and distance in rings. The central and urgent cells update every call. Other nearby cells run at intervals. Supply urgent cells for any offscreen event that cannot wait. Use elapsed time on wake.
+4. Sample `patrol(a,b,oneWayTicks)(elapsed)` or `accelerate(position,velocity,acceleration,elapsed)` for uninterrupted motion. Use `bounce(velocity,normal,restitution)` after detecting contact. These helpers do not detect obstacles or reconstruct unobserved collisions.
+5. Feed the receiver's last accepted cursors into each delivery. Use `priority: entry => score` for important cells. Higher scores go first. Budget covers the UTF-8 JSON array only. Retry deferred cells with enough bytes and rotate priorities to avoid starvation. Packets are atomic. Lost acknowledgments may cause retries. A gap requests a snapshot on the next pass.
+6. Call `timeline(memory,{stride:64,keep:4,onEvict}).record(t)` on a retained timeline at the end of every tick. Use `history.at(t).npc(id)` or `history.at(t).read('object',id)`. Archive evicted segments synchronously and append `history.save()` to query trusted saved segments with `replay(segments,t)`. Store the simulation clock too. This reproduces sampled state, including any visual approximation. It cannot recover events between samples.
+7. One trusted `movementHost(memory,{speed,canTraverse})` assigns straight moves via `issue(owner,id,from,to)`. A worker returns `proposeMove(job,direction)`. The host calls `accept(authenticatedOwner,proposal,currentTick)` at the assigned end tick and commits an idle endpoint only on success. Implement synchronous swept collision and game rules in `canTraverse(id,start,end,from,to)`. Reissue after external changes. Cancel outstanding assignments when ownership changes. Provide authentication, networking and authoritative time in your game. No connection is opened by this library.
+
 ## Connect two Three.js scenes
 ### Continuous same-origin corridors
 

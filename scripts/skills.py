@@ -22,7 +22,7 @@ def emit(path, data):
 
 # Keep input paths explicit. Never collect developer working directories.
 starter = ['check.mjs','start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THREE-LICENSE.txt',
-           'docs/three.core.js','docs/three.module.js','docs/bridge.mjs','docs/library/world-memory.mjs',
+           'docs/three.core.js','docs/three.module.js','docs/bridge.mjs','docs/library/world-memory.mjs','docs/library/world-runtime.mjs',
            'docs/solve/catalog.json','docs/solve/city.mjs','docs/solve/city.LICENSE',
            'docs/solve/quality.mjs','docs/solve/quality.LICENSE']
 starter += ['library/feedback.mjs','library/performance.mjs','streaming/plan.mjs','docs/solve/solutions.json']
