@@ -9,7 +9,7 @@ export function recommend(goal){
  let check
  switch(skill){
  case 'farshore':
-  check=mode?'node scripts/start.mjs --mode '+mode:
+  check=match.example?'node scripts/start.mjs --example '+match.api:mode?'node scripts/start.mjs --mode '+mode:
    match.guide.endsWith('/worlds.json')&&taskFocus(goal)==='pair'?'node scripts/check.mjs --pair <first.json> <second.json>':null
   break
  case 'threejs-mobile-performance':check='node --test scripts/quality.test.mjs';break

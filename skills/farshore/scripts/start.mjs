@@ -81,6 +81,12 @@ export async function runStartCli(entry){
  const create=args[0]==='--create'
  if(create)args.shift()
  try{
+  if(!create&&args[0]==='--example'){
+   if(args.length!==2)throw Error('Expected one world API name')
+   const {worldExample}=await import('./library/world-examples.mjs')
+   console.log(JSON.stringify(worldExample(args[1])))
+   return
+  }
   if(!create&&args[0]==='--match'){
    const project=args[1]==='--project'
    const goal=args.slice(project?2:1).join(' ')

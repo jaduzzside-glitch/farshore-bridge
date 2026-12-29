@@ -16,6 +16,11 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['멀리 있는 몹들 틱 낮춰줘','simulation'],
+ ['Only process NPCs near the camera','simulation'],
+ ['NPCs tank the frame rate in crowded towns','simulation'],
+ ['NPC가 너무 많아서 끊겨 GPU는 널널해','simulation'],
+ ['월드를 오가면 먹은 아이템이 다시 생겨','worldMemory'],
  ['맵 넘어가도 먹은 아이템 남게','worldMemory'],
  ['문을 열었는데 다른 월드 다녀오니까 다시 닫힘','worldMemory'],
  ['Switch to another scene and the door closes again','worldMemory'],
@@ -40,7 +45,7 @@ const controls=[
  ['inspect blender glb','glb'],['Stream terrain chunks around camera in Three.js','chunks'],
  ['Find a path for an NPC on a grid','path']
 ]
-const avoid=['NPC animation replay','NPC 위치 저장하지 마','Do not save NPC state','unity NPC position replay','월드 전환 퀘스트 유지 유니티','Replay a video clip','sync calendar after packet loss','NPC 모델 GLB 검사','NPC texture is blurry','NPC 길찾기 최단 경로','NPC 순찰 포스터 만들어줘','save money on server CPU','복원할 폴더 위치','기억력 게임 만들어줘','3D city build a game','HTML page scroll lag','NPC 대화 내용을 기억하게 해줘','server movement logs in a spreadsheet']
+const avoid=['Keep my inventory count in a warehouse','Remember last opened inventory tab','NPCs cause GPU draw calls to spike','Optimize AI agents in my spreadsheet','NPC animation replay','NPC 위치 저장하지 마','Do not save NPC state','unity NPC position replay','월드 전환 퀘스트 유지 유니티','Replay a video clip','sync calendar after packet loss','NPC 모델 GLB 검사','NPC texture is blurry','NPC 길찾기 최단 경로','NPC 순찰 포스터 만들어줘','save money on server CPU','복원할 폴더 위치','기억력 게임 만들어줘','3D city build a game','HTML page scroll lag','NPC 대화 내용을 기억하게 해줘','server movement logs in a spreadsheet']
 const full=selectTools(null).find(x=>x.tool.name==='farshore_library')
 const [compact]=selectTools(null,'auto')
 const score=original.filter(([q,api])=>chooseSkill(q)?.api===api).length
@@ -72,8 +77,27 @@ for(const goal of ['NPC 최적화','Optimize NPCs']){
  }
 }
 const goal=original[0][0]
-const cli=(...args)=>JSON.parse(execFileSync(process.execPath,args,{encoding:'utf8'}))
+const cli=(...args)=>JSON.parse(execFileSync(process.execPath,args,{encoding:'utf8',stdio:'pipe'}))
 assert.equal(cli('start.mjs','--match','--project',goal).api,'simulation')
+const cases=new Map([...original,...variants].map(([q,api])=>[api,q]))
+assert.equal(cases.size,8)
+for(const [api,query] of cases){
+ const match=recommend(query)
+ assert.equal(match.afterReviewInSkillFolder,'node scripts/start.mjs --example '+api)
+ assert.equal(match.example,'farshore-start --example '+api)
+ const sample=cli('start.mjs','--example',api)
+ assert.equal(sample.verified,true)
+ for(const tool of [full,compact]){
+  const response=await tool.run({goal:query,inputs:{example:true}})
+  assert.deepEqual(response.result,{...sample,verify:match.verify})
+ }
+ // Only bundled sample functions are run here, never user-provided code.
+ const output=execFileSync(process.execPath,['--input-type=module','-e',sample.code],{encoding:'utf8'})
+ assert.deepEqual(JSON.parse(output),sample.result)
+}
+assert.equal((await compact.run({goal:'inspect blender glb',inputs:{example:true}})).status,'skip')
+await assert.rejects(()=>full.run({goal,inputs:{example:'simulation'}}))
+assert.throws(()=>cli('start.mjs','--example','__proto__'))
 const diagnosis=cli('farshore.mjs','diagnose','--goal',goal)
 assert.equal(diagnosis.match.api,'simulation')
 assert.equal(diagnosis.count,0)

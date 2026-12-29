@@ -85,7 +85,7 @@ Expect `"ok":true` and 163 / 136 rows. The check covers static floor and headroo
 
 [Task index (JSON)](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [Install one skill](INSTALL.md) · [Choose a starter](#editable-starters)
 
-**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.18.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.19.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.
 
@@ -163,7 +163,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore-web-bridge-0.18.0.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore-web-bridge-0.19.0.tgz farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
@@ -248,7 +248,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore-web-bridge-0.18.0.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore-web-bridge-0.19.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -264,7 +264,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
@@ -304,7 +304,7 @@ The destination loads only after a click. Previews are flat images. See LICENSE.
 
 ## World memory
 
-For a short request use `farshore-start --match "simulate distant NPCs less frequently"` or pass `{"goal":"맵 바꾸면 상자가 초기화돼"}` to `farshore_library`. A match gives the import, skill file, first step and verification. The preview leaves gameplay code untouched. Confirm a simulation bottleneck before changing NPC updates.
+For a short request use `farshore-start --match "simulate distant NPCs less frequently"` or pass `{"goal":"맵 바꾸면 상자가 초기화돼"}` to `farshore_library`. A match gives the import, skill file, first step and verification. Run `farshore-start --example simulation` to try the selected API in memory and print checked JavaScript. In MCP send the same goal with `"inputs":{"example":true}`. The preview leaves gameplay code untouched. The bundled example verifies a small fixture. Measure your own scene separately. Confirm a simulation bottleneck before changing NPC updates.
 
 Keep predictable work local. Send changes only when another consumer needs them. In a connected game, give each zone a private memory and use a separate journey for facts the player may carry. The cross starter records gate visits this way. Inspect `window.journeyChanges()` locally.
 

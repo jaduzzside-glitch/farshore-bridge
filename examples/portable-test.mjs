@@ -17,6 +17,14 @@ try{
      return JSON.parse(r.stdout)
    }
    if(mode==='walk'){
+    const sample=cli('--example','simulation')
+    assert.deepEqual(sample.result,[11,3,0])
+    if(!process.env.FARSHORE_SKILL){
+     const replay=spawnSync(process.execPath,['--input-type=module','-e',sample.code],{cwd:root,encoding:'utf8',env:{}})
+     assert.equal(replay.status,0,replay.stderr)
+     assert.deepEqual(JSON.parse(replay.stdout),sample.result)
+    }
+    assert.deepEqual(cli('--example','worldMemory').result,[true,false])
     assert.equal(cli('--match','웹 3D 게임 만들어줘. 토큰 아껴줘').mode,'walk')
     assert.equal(cli('--match','기존 웹게임 렉 걸려').skill,'threejs-mobile-performance')
     assert.equal(cli('--match','스킬 설치해도 돼').skill,null)

@@ -26,7 +26,7 @@ starter = ['check.mjs','start.mjs', 'LICENSE.txt', 'docs/LICENSE.txt', 'docs/THR
            'docs/solve/catalog.json','docs/solve/city.mjs','docs/solve/city.LICENSE',
            'docs/solve/quality.mjs','docs/solve/quality.LICENSE']
 starter += ['library/feedback.mjs','library/performance.mjs','streaming/plan.mjs','docs/solve/solutions.json']
-starter += ['library/'+x+'.mjs' for x in ('index','validate','find','goals','tune','context')]
+starter += ['library/'+x+'.mjs' for x in ('index','validate','find','goals','tune','context','world-examples')]
 starter += ['docs/city/'+x for x in ('index.html','metro.glb','view.mjs','play.mjs','GLTFLoader.js','BufferGeometryUtils.js')]
 starter += ['docs/library/'+x for x in ('index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE')]
 starter += ['docs/'+side+'/'+x for side in ('pine','mesa') for x in ('index.html','farshore.json','local.json')]
@@ -42,6 +42,9 @@ for name in starter.copy():
         if not target.exists() or gzip.decompress(target.read_bytes()) != data:
             emit(target, gzip.compress(data,mtime=0))
         continue
+    if name == 'library/world-examples.mjs':
+        data=data.replace(b"from './world-",b"from '../docs/library/world-")
+        data=data.replace(b"'farshore-web-bridge/'+path",b"'./scripts/docs/library/'+path+'.mjs'")
     if name == 'library/feedback.mjs':
         data=data.replace(b'../bridge.mjs',b'../docs/bridge.mjs')
     if name == 'check.mjs':

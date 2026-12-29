@@ -12,7 +12,7 @@ Installed CLI previews: farshore enhance for jagged Three.js edges, farshore opt
 
 Already connected? Call farshore_library with a short goal for a read-only preview. In a trusted project with the CLI installed use farshore diagnose --goal "short task".
 
-Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) locally and verify SHA-256 ba4c3a8ccae67b3be6aa572f1dce95fbdb59865199de43d646bcc9208f09b8eb. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.
+Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) locally and verify SHA-256 dc0fe684dc95d9758520120bd49e30f4e903070ef85cf4a9f5bbc64846a92bd3. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.
 
 - [Skill details and SHA-256 digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json)
 - [MCP and project entry points](https://jaduzzside-glitch.github.io/farshore-bridge/start.json)

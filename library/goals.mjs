@@ -175,12 +175,14 @@ export const enhanceHint={
 // Keep common terms (NPC, memory, map) from overriding unrelated tools.
 // Require a world entity and a requested operation before generic rendering.
 function worldTask(q){
- const actor=/\bnpcs?\b|엔피씨|경비병|적 캐릭터|주민|군중|\b(?:guards?|crowds?|enemies|agents?)\b/i.test(q)
+ const actor=/\bnpcs?\b|엔피씨|엔피시|몬스터|몹|경비병|적 캐릭터|주민|군중|\b(?:guards?|crowds?|enemies|monsters?|mobs?)\b/i.test(q)
  const zone=/월드|맵|구역|지역|장면|스테이지|\b(?:worlds?|maps?|zones?|levels?|scenes?|cells?)\b/i.test(q)
  const thing=/사물|오브젝트|물체|상자|스위치|(?:^|\s)문(?:이|을|은|도|\s|$)|\b(?:objects?|entities|doors?|gates?|chests?)\b/i.test(q)
  const quest=/퀘스트|인벤토리|먹은 아이템|획득한 아이템|\b(?:quests?|inventory)\b/i.test(q)
+ if(/창고|재고 관리|warehouse|stockroom|retail|inventory (?:tab|dashboard|spreadsheet)|supply chain/i.test(q)&&!zone&&!actor)return
  const state=/상태|진행|위치|좌표|변경|변화|\b(?:state|progress|position|coordinates?|changes?|changed)\b/i.test(q)
- if(/길\s*찾기|최단\s*경로|대화|채팅|동영상|영상 편집|애니메이션|저장하지|기억하지|(?:do not|don.t) (?:save|remember|track|record)|animation|\b(?:pathfinding|shortest path|dialogue|chat|conversation|video|texture|shader|glb|gltf|gpu|draw calls?)\b/i.test(q))return
+ if(/길\s*찾기|최단\s*경로|대화|채팅|동영상|영상 편집|애니메이션|저장하지|기억하지|(?:do not|don.t) (?:save|remember|track|record)|animation|\b(?:pathfinding|shortest path|dialogue|chat|conversation|video|texture|shader|glb|gltf|draw calls?)\b/i.test(q))return
+ if(/\bgpu\b/i.test(q)&&!/gpu.{0,16}(?:널널|여유|idle|fine|underused)|cpu bound/i.test(q))return
  if(/이동|movement|move proposals?/i.test(q)&&/서버|플레이어|server|player/i.test(q)&&/검증|승인|validate|authori[sz]e|reject|verify/i.test(q))return 'movementHost'
  if(!(actor||zone||thing||quest))return
  if((actor||thing||state)&&/과거|되감|리플레이|(?:틱|초|분|프레임)\s*전|\b(?:replay|rewind|historical|(?:ticks?|frames?|seconds?) ago)\b/i.test(q))return 'timeline'
@@ -190,12 +192,12 @@ function worldTask(q){
  }
  if(actor){
   if(/순찰|patrol/i.test(q))return 'patrol'
-  const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther/i.test(q)
-  const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|\b(?:lag|fps|cpu|simulate|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
-  if(cost&&(distant||/많|수백|수천|마리|명|too many|hundreds|thousands|crowds?|군중|\d+\s*npcs?/i.test(q)))return 'simulation'
+  const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther|near (?:the )?(?:camera|player)|주변만|가까운/i.test(q)
+  const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|틱|\b(?:lag|fps|frame rate|cpu|simulate|process|tick|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
+  if(cost&&(distant||/많|수백|수천|마리|명|too many|hundreds|thousands|crowded|crowds?|군중|\d+\s*npcs?/i.test(q)))return 'simulation'
  }
  if((thing||actor||state)&&/공간별|구역별|셀별|공간\s*분할|spatial partition|per cell|partition by zone/i.test(q))return 'worldGrid'
- if((quest||thing||actor||zone&&state)&&/기억|유지|저장|초기화|리셋|사라|닫혀|닫힘|남게|되돌아|날아|이어지|보존|persist|retain|remember|preserve|reset|forget|carry over|keep|lost|disappear|closes? again|sync.{0,32}across .{0,20}(?:maps|zones|levels)/i.test(q)
+ if((quest||thing||actor||zone&&state)&&/기억|유지|저장|초기화|리셋|사라|닫혀|닫힘|남게|다시 생|되돌아|날아|이어지|보존|persist|retain|remember|preserve|reset|forget|carry over|keep|lost|disappear|closes? again|sync.{0,32}across .{0,20}(?:maps|zones|levels)/i.test(q)
    &&(zone||quest||thing&&state||actor&&state||/열어\s*둔\s*문/.test(q)))return 'worldMemory'
  if(actor&&/최적화|버벅|끊겨|렉|랙|optimi[zs]e|stutter|laggy/i.test(q)&&!/렌더|해상도|픽셀|그래픽|resolution|graphics|render/i.test(q))return 'ask'
 }
@@ -218,7 +220,7 @@ export function worldPreview(focus,query){
  const id=api==='worldMemory'?'world-memory':'world-runtime'
  const [next,verify]=worldHints[api]
  const imports={simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
- return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',next,verify,guide:base+'solve/worlds.json'}
+ return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
 }
 
 export function taskFocus(raw,{pair=false,renderer=false}={}){

@@ -1,0 +1,75 @@
+// Fixed local examples. Never execute source supplied by a caller.
+import * as memory from '../docs/library/world-memory.mjs'
+import * as runtime from '../docs/library/world-runtime.mjs'
+import {deepStrictEqual} from 'node:assert'
+
+const examples={
+ worldMemory:[['worldMemory'],({worldMemory})=>{
+  const forest=worldMemory('demo/forest'),town=worldMemory('demo/town')
+  forest.object('gate',{open:true})
+  town.object('gate',{open:false})
+  return [forest,town].map(zone=>zone.read('object','gate').open)
+ },[true,false]],
+ simulation:[['worldGrid','simulation'],({worldGrid,simulation})=>{
+  const grid=worldGrid('demo',{size:10})
+  for(const x of [0,10,20])grid.cell(x,0)
+  const advance=simulation(grid,{radius:1,interval:5})
+  const calls=[0,0,0]
+  for(let t=0;t<=10;t++)advance(t,[[0,0]],cell=>calls[cell.x]++)
+  return calls
+ },[11,3,0]],
+ timeline:[['timeline','worldGrid'],({timeline,worldGrid})=>{
+  const cell=worldGrid('demo').cell(0,0),history=timeline(cell)
+  cell.npc('guide',0,'walk',[0,0,0],[1,0,0])
+  history.record(0)
+  cell.npc('guide',10,'stop',[10,0,0])
+  history.record(10)
+  return [5,10].map(t=>history.at(t).npc('guide').x)
+ },[5,10]],
+ deliveries:[['deliveries','subscriptions','worldGrid'],({deliveries,subscriptions,worldGrid})=>{
+  const grid=worldGrid('demo',{history:1}),cell=grid.cell(0,0)
+  const client=subscriptions(),view=client.reader(cell.cursor.scope)
+  const send=()=>deliveries(grid.nearby(0,0),client.cursors()).packets[0]
+  cell.object('gate',{open:false})
+  client.receive(send())
+  cell.object('gate',{open:true})
+  cell.object('gate',{locked:false})
+  const recovery=send()
+  client.receive(recovery)
+  return [recovery.base===null,view.read('object','gate').open]
+ },[true,true]],
+ worldGrid:[['worldGrid'],({worldGrid})=>{
+  const grid=worldGrid('demo',{size:8})
+  for(const x of [-1,0,80])grid.cell(x,0)
+  return grid.nearby(0,0,1).map(cell=>cell.x)
+ },[0,-1]],
+ visualSample:[['visualSample','worldGrid'],({visualSample,worldGrid})=>{
+  const cell=worldGrid('demo').cell(0,0)
+  const policy={distance:100,error:.001,limit:.1}
+  return [0,1.02,2.5].map((x,t)=>visualSample(cell,'guide',t,'walk',[x,0,0],[1,0,0],policy))
+ },[true,false,true]],
+ patrol:[['patrol'],({patrol})=>{
+  const walk=patrol([0,0,0],[10,0,0],10)
+  return [0,10,20].map(t=>walk(t).position[0])
+ },[0,10,0]],
+ movementHost:[['movementHost','proposeMove','worldGrid'],({movementHost,proposeMove,worldGrid})=>{
+  const cell=worldGrid('demo').cell(0,0)
+  cell.npc('guide',0,'idle',[0,0,0])
+  // Demo corridor only. Use authenticated identities and a real sweep in game.
+  const host=movementHost(cell,{speed:1,canTraverse:(_,a,b)=>b[0]<=1})
+  const job=host.issue('owner','guide',0,1)
+  const proposal=proposeMove(job,[1,0,0])
+  return ['other','owner','owner'].map(id=>host.accept(id,proposal,1))
+ },[false,true,false]]
+}
+export function worldExample(api){
+ if(typeof api!=='string'||!Object.hasOwn(examples,api))throw Error('Unknown world example')
+ const [names,run,expected]=examples[api]
+ const live=api==='worldMemory'?memory:runtime
+ const result=run(live)
+ deepStrictEqual(result,expected)
+ const path=api==='worldMemory'?'world-memory':'world-runtime'
+ const specifier='./scripts/docs/library/'+path+'.mjs'
+ const code="import {"+names.join(',')+"} from '"+specifier+"'\nconst demo="+run.toString()+"\nconsole.log(JSON.stringify(demo({"+names.join(',')+"})))"
+ return {api,verified:true,result,code}
+}

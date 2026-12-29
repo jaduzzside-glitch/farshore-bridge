@@ -2,7 +2,7 @@
 import {localFocus} from './context.mjs'
 import {worldPreview,starterPlan,existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
 const streamKeys=['route','size','radius','tileMiB','budgetMiB']
-const allowed=['path','url',...streamKeys]
+const allowed=['path','url','example',...streamKeys]
 const skip=reason=>({status:'skip',reason})
 const ask=question=>({status:'clarify',question})
 export async function route(root,args,entries){
@@ -19,6 +19,14 @@ export async function route(root,args,entries){
  if(!goal)return clarify()
  let focus=localFocus(root,goal)
  if(focus==='world:ask')return worldPreview(focus,goal)
+ if(Object.hasOwn(inputs,'example')){
+  if(inputs.example!==true||Object.keys(inputs).length!==1)throw Error('Use inputs.example=true alone')
+  if(!entries.has('library'))return {status:'disabled',selection:'library'}
+  const task=worldPreview(focus,goal)
+  if(!task)return skip('Examples require a supported world task.')
+  const {worldExample}=await import('./world-examples.mjs')
+  return {status:'preview',kind:task.id,tool:'farshore_library',result:{...worldExample(task.api),verify:task.verify}}
+ }
  if(focus==='asset'){
   if(typeof inputs.path!=='string'||!/\.glb$/i.test(inputs.path))return assetQuestion(goal)
   focus='glb'

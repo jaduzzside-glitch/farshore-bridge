@@ -20,7 +20,7 @@ const automatic={
  description:'Send a short goal to select a local 3D or JS tool for NPC scheduling, world memory, replay or sync. Preview only. No writes. Omit inputs until requested. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.',
  annotations:{readOnlyHint:true,openWorldHint:false,destructiveHint:false},
  inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
-  goal:{type:'string',minLength:1,maxLength:512},inputs:{type:'object',description:'Only requested data, e.g. path, url or tile budget fields.'}
+  goal:{type:'string',minLength:1,maxLength:512},inputs:{type:'object',description:'Only requested data. For a matched world API repeat the goal with inputs.example=true to run a fixed local sample.'}
  }}
 }
 export function selectTools(root,selection=''){
