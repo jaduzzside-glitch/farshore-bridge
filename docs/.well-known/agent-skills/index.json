@@ -6,28 +6,28 @@
       "description": "Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.",
       "type": "archive",
       "url": "./threejs-world-streaming.zip",
-      "digest": "sha256:cd0de667e739abc530e26eea0aa94b48372e1c1a21d0c4fd104d3bfc63183991"
+      "digest": "sha256:d517651b421b86cad4c9a3d8dce638ad68f2f67115edd9841b2543671f9a415a"
     },
     {
       "name": "farshore",
       "description": "Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:832897775a1a1bdbbd3909d8714b5744bb25162ff70edcfd3052d5ccba6b6185"
+      "digest": "sha256:6e9eb9a49e788b9f3c75f63f4cdc3141018310fa083502f36db506fcb9ca19db"
     },
     {
       "name": "blender-threejs-glb",
       "description": "Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.",
       "type": "archive",
       "url": "./blender-threejs-glb.zip",
-      "digest": "sha256:fb67b5c885197775a7de7b19e305e7d5c3720a851834085414194b432f025454"
+      "digest": "sha256:2236db611ebf846a9bf9357f7ddd58dee186a1eaea003859b837855a9508bad3"
     },
     {
       "name": "threejs-mobile-performance",
       "description": "Diagnose an existing Three.js or WebGL game with frame drops, lag, blurry graphics, jagged edges or mobile FPS problems. Compare render resolution or Playwright scroll stutter before and after edits. 게임 렉, 그래픽 뭉개짐, 화질 개선, 프레임 드랍. Skip new games and network latency.",
       "type": "archive",
       "url": "./threejs-mobile-performance.zip",
-      "digest": "sha256:f3c96cfe4e944c7aadcabf5d455cfab6767d7084477d3024649d262f20114f52"
+      "digest": "sha256:ebacac6fe1b3e0c38ceda10ae381c04f4005b70c63ec4666713794e4661d15fa"
     }
   ]
 }

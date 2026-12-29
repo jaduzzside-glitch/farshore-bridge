@@ -16,3 +16,28 @@ export function assess(before,after){
  const improved=!regression&&votes>=2&&(fpsChange>=10||p95Change<=-15)
  return {decision:regression?'regressed':improved?'improved':'inconclusive',votes,drawFpsChangePct:+fpsChange.toFixed(1),p95ChangePct:+p95Change.toFixed(1),stallDelta:after.over50ms-before.over50ms}
 }
+
+// Read only numeric observations. A correlation is a lead, never a root cause.
+export function interpretCrossing({approach:a,boundary:b,loadMs,buildMs,blockedMs,crossings}){
+ const valid=n=>Number.isFinite(n)&&n>=0
+ if(crossings!==2||![loadMs,buildMs].every(valid)||(blockedMs!==null&&!valid(blockedMs))||buildMs>loadMs)throw Error('Incomplete crossing timings')
+ for(const phase of [a,b]){
+  if(!phase||!['count','p95ms','worstMs','over50ms','drawsPerFrame'].every(k=>valid(phase[k]))||
+     !Number.isSafeInteger(phase.count)||!Number.isSafeInteger(phase.over50ms)||phase.count<5||phase.p95ms<=0||!phase.drawsPerFrame||phase.p95ms>phase.worstMs||phase.over50ms>phase.count)throw Error('Insufficient crossing samples')
+ }
+ const slow=b.p95ms>Math.max(24,a.p95ms*1.25)||b.over50ms/b.count>a.over50ms/a.count+.02
+ const leads=[]
+ if(blockedMs>=50)leads.push('loading')
+ if(buildMs>=50)leads.push('build')
+ if(slow&&b.drawsPerFrame>=a.drawsPerFrame*1.5&&b.drawsPerFrame-a.drawsPerFrame>=4)leads.push('draws')
+ const guidance={
+  loading:'Compare cold and warm entry. Check preload distance and overlapping requests.',
+  build:'Profile boundary parsing and mesh construction on the main thread.',
+  draws:'Inspect extra batches and repeated meshes near the gate. Compare a batched run.',
+  unknown:'Trace shader compilation, physics and asset work on the same route.',
+  clear:'Keep settings. Repeat on the affected device before editing.'
+ }
+ const lead=leads[0]??(slow||b.worstMs>50?'unknown':'clear')
+ return {status:'diagnosed',intent:'transition',crossings,approach:a,boundary:b,loadMs:+loadMs.toFixed(1),buildMs:+buildMs.toFixed(1),blockedMs,lead,leads,
+  next:guidance[lead],scope:'Local W/S loop. Frame intervals, visible WebGL draws and time waiting near the gate. No edits. Confirm causes separately.'}
+}

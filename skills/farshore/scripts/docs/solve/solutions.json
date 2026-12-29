@@ -104,5 +104,96 @@
       "p95ChangePct": 0,
       "stallDelta": 0
     }
+  },
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "crossing",
+      "crossings": 2,
+      "loadMs": 5.4,
+      "buildMs": 1.5,
+      "blockedMs": 0,
+      "approach": {
+        "count": 41,
+        "p95ms": 33.3,
+        "worstMs": 49.9,
+        "over50ms": 0,
+        "drawsPerFrame": 3
+      },
+      "boundary": {
+        "count": 60,
+        "p95ms": 16.8,
+        "worstMs": 16.8,
+        "over50ms": 0,
+        "drawsPerFrame": 4
+      }
+    },
+    "expected": {
+      "lead": "clear",
+      "leads": []
+    }
+  },
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "crossing",
+      "crossings": 2,
+      "loadMs": 1006.6,
+      "buildMs": 1.4,
+      "blockedMs": 400,
+      "approach": {
+        "count": 23,
+        "p95ms": 16.7,
+        "worstMs": 33.2,
+        "over50ms": 0,
+        "drawsPerFrame": 1.6
+      },
+      "boundary": {
+        "count": 79,
+        "p95ms": 16.8,
+        "worstMs": 83.2,
+        "over50ms": 1,
+        "drawsPerFrame": 1.5
+      }
+    },
+    "expected": {
+      "lead": "loading",
+      "leads": [
+        "loading"
+      ]
+    }
+  },
+  {
+    "source": "seed",
+    "author": "Farshore",
+    "data": {
+      "topic": "crossing",
+      "crossings": 2,
+      "loadMs": 5.2,
+      "buildMs": 1.7,
+      "blockedMs": 0,
+      "approach": {
+        "count": 39,
+        "p95ms": 33.3,
+        "worstMs": 83.3,
+        "over50ms": 1,
+        "drawsPerFrame": 2.9
+      },
+      "boundary": {
+        "count": 16,
+        "p95ms": 66.8,
+        "worstMs": 66.8,
+        "over50ms": 16,
+        "drawsPerFrame": 27
+      }
+    },
+    "expected": {
+      "lead": "draws",
+      "leads": [
+        "draws"
+      ]
+    }
   }
 ]

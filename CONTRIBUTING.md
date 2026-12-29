@@ -44,6 +44,8 @@ Run `npm run catalog` after changing a starter or skill. Commit the refreshed sn
 
 ## Replay
 
+For a crossing report, describe the original and destination gate, the repeated route and the one change tested. Include the prior case ID if you reused a case. Keep synthetic runs separate from independent project checks. The numeric record omits project paths. Review it before posting. A successful replay reproduces the classification only.
+
 Use the installed CLI or replace `farshore` with `node farshore.mjs` in this checkout. All operations below are local and read-only. No project scan or GitHub login is needed.
 
 ```sh

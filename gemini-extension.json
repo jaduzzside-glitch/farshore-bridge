@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Build Three.js browser games, connect maps, diagnose frame drops, stream terrain and inspect Blender GLBs. Replay shared fixes and draft feedback locally.",
   "mcpServers": {
     "farshore": {

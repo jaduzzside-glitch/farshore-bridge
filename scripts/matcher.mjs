@@ -29,6 +29,7 @@ export function publishMatcher({base,rows,skillMap,emit}){
  const lines=['# Farshore · Three.js coding skills','',
   'For a known task, download only the matching skill. Check its digest before use. Reuse existing tools first.',
   ...skillMap.skills.map(r=>'- ['+r.en+' · '+r.ko+']('+r.zip+') — '+r.name),
+  '', 'Zone entry stalls / 구역 이동 끊김: '+base+'solve/worlds.json · farshore feedback learn crossing. Check blocking and draw calls before lowering quality.',
   '', 'Installed CLI previews: farshore enhance for jagged Three.js edges, farshore optimize for frame drops, farshore feedback recall frames for previously saved local timing cases. For worlds in different units use alignZones with unitsPerMeter.',
   '', 'Already connected? Call farshore_library with a short goal for a read-only preview. In a trusted project with the CLI installed use farshore diagnose --goal "short task".',
   '', 'Unsure which one fits? Save [match.mjs]('+url+') locally and verify SHA-256 '+sha256+'. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.',

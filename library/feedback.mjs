@@ -5,11 +5,11 @@ import {homedir} from 'node:os'
 import {join} from 'node:path'
 import {inspectPair} from '../bridge.mjs'
 import {plan} from '../streaming/plan.mjs'
-import {assess,summary} from './performance.mjs'
+import {assess,summary,interpretCrossing} from './performance.mjs'
 import {base,taskFocus} from './goals.mjs'
 
 const repo='https://github.com/jaduzzside-glitch/farshore-bridge'
-const guides={frames:'quality',stream:'threejs-world-streaming',gap:'worlds'}
+const guides={crossing:'worlds',frames:'quality',stream:'threejs-world-streaming',gap:'worlds'}
 const methods=['cap-dpr','smooth','batch','lod','preload','custom']
 const fail=()=>{throw Error('Invalid feedback. Use learn, compare, validate, suggest or draft with a supported numeric case.')}
 function keys(o,list){
@@ -55,6 +55,11 @@ function windows(t){
  for(const w of t)if(!Array.isArray(w)||w.length>1500||w.some(n=>!Number.isFinite(n)||n<=0||n>1000))fail()
  return pack({...summary(t.flat()),windows:t.map(summary)})
 }
+export function crossingData(input){
+ const phase=({count,p95ms,worstMs,over50ms,drawsPerFrame})=>({count,p95ms,worstMs,over50ms,drawsPerFrame})
+ const {crossings,loadMs,buildMs,blockedMs}=input
+ return {topic:'crossing',crossings,loadMs,buildMs,blockedMs,approach:phase(input.approach),boundary:phase(input.boundary)}
+}
 function evaluate(input){
  const topic=input?.topic
  let data,result,limit,next
@@ -77,6 +82,14 @@ function evaluate(input){
   result={rebuild:r.rebuildEveryStop,reuse:r.loads,saved:r.rebuildEveryStop-r.loads,residentMiB:r.residentMiB,fits,...(!fits?{maxRadius:smaller?.radius??null}:{})}
   limit='One tile forward per stop. Same square coverage. Counts modelled loads, not runtime speed.'
   next=!fits?'Check the memory budget before changing visibility.':result.saved?'Keep overlapping tiles. Test teleports and cancellation.':'No overlap. Check tile boundaries or short-term caching.'
+ }else if(topic==='crossing'){
+  data=crossingData(input)
+  keys(input,Object.keys(data))
+  for(const phase of ['approach','boundary'])keys(input[phase],Object.keys(data[phase]))
+  const report=interpretCrossing(data)
+  result={lead:report.lead,leads:report.leads}
+  next=report.next
+  limit='Replays numeric leads only. Confirm causes on a new round trip.'
  }else if(topic==='gap'){
   keys(input,['topic','gapMm'])
   const gapMm=int(input.gapMm,0,1000)
@@ -165,12 +178,12 @@ export async function cli(args){
  let o
  try{o=JSON.parse(Buffer.concat(chunks))}catch{fail()}
  if(op==='validate')return replay(o)
- const data=o?.evidence??(o?.checks?.render||o?.performance?fromReport(o,o?.checks?.cap?'cap-dpr':o?.checks?.quality==='smooth'?'smooth':'custom'):o)
+ const data=o?.intent==='transition'&&o?.crossings===2?crossingData(o):o?.evidence??(o?.checks?.render||o?.performance?fromReport(o,o?.checks?.cap?'cap-dpr':o?.checks?.quality==='smooth'?'smooth':'custom'):o)
  if(op==='save'){if(!data)fail();return archive(data)}
  return feedback({op,data})
 }
 // Surface only a reference on ordinary requests. Untrusted prose is opt-in.
-const topics={quality:'frames',transition:'frames',tune:'frames','preserve-quality':'frames',stream:'stream',check:'gap',pair:'gap'}
+const topics={quality:'frames',transition:'crossing',tune:'frames','preserve-quality':'frames',stream:'stream',check:'gap',pair:'gap'}
 let reviewed
 export function withReference(response,rows){
  const topic=topics[response.kind]
@@ -206,7 +219,8 @@ export function feedback(input={}){
    out.hypothesis=c.result.stallDelta>0?'Capture long frames around loading and shader compilation. Compare cold and warm runs.':
     c.result.decision==='improved'?'Hold resolution fixed and repeat to isolate the quality tradeoff.':
     'Keep resolution fixed and compare draw calls before and after batching repeated geometry.'
-  }else out.hypothesis=c.result.before==='OK'?'Inspect player capsule and movement step.':'Compare both entry heights and local axes before stretching floor proxies.'
+  }else if(data.topic==='crossing')out.hypothesis=c.next
+  else out.hypothesis=c.result.before==='OK'?'Inspect player capsule and movement step.':'Compare both entry heights and local axes before stretching floor proxies.'
  }
  if(op==='draft'){
   out.draft={prompt:'Explain the change, a counterexample and the smallest public reproduction. '+c.next,title:'[Evidence] '+c.data.topic+' '+c.id,record:JSON.stringify({v:1,id:c.id,data:c.data}),

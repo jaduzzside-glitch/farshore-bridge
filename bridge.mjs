@@ -99,6 +99,43 @@ export function inspectBoundary(bytes){
   return {ok:true,bytes:bytes.length,count:data.rows.length,rows:data.rows}
 }
 
+// Share only an in-flight anonymous read. Each gate owns its Three.js objects.
+const loadingBoundaries=new Map()
+async function readBoundary(source,controller){
+  const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])
+  const res=await fetch(source,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal})
+  if (!res.ok) throw {code:'HTTP',status:res.status}
+  const reader=res.body.getReader(), bytes=new Uint8Array(32768)
+  let size=0
+  while (true) {
+    const {value,done}=await reader.read()
+    if (done) break
+    if (size+value.length>bytes.length) { controller.abort(); throw {code:'LIMIT'} }
+    bytes.set(value,size)
+    size+=value.length
+  }
+  return bytes.subarray(0,size)
+}
+function acquireBoundary(source){
+  const key=source.href
+  let job=loadingBoundaries.get(key)
+  if(!job){
+    const controller=new AbortController()
+    job={users:0,controller}
+    loadingBoundaries.set(key,job)
+    job.bytes=readBoundary(source,controller).finally(()=>{
+      if(loadingBoundaries.get(key)===job)loadingBoundaries.delete(key)
+    })
+  }
+  job.users++
+  return {bytes:job.bytes,release(){
+    if(--job.users===0&&loadingBoundaries.get(key)===job){
+      loadingBoundaries.delete(key)
+      job.controller.abort()
+    }
+  }}
+}
+
 export function seam(T, scene, {url, path='/farshore.json', range=18, preload=range}) {
   if(!Number.isFinite(range)||range<=0||!Number.isFinite(preload)||preload<range)throw RangeError('Expected preload >= range > 0')
   const dest = new URL(url)
@@ -108,26 +145,17 @@ export function seam(T, scene, {url, path='/farshore.json', range=18, preload=ra
   const source = new URL(path, dest)
   if (source.origin!==dest.origin || source.protocol!==dest.protocol) throw Error('Unexpected origin')
   let state='idle', model, issue=null, visible=false, loadMs=null, buildMs=null
-  const controller = new AbortController()
+  let request
   async function load() {
     state='loading'
     const started=performance.now()
     try {
-      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])
-      const res=await fetch(source,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal})
-      if (!res.ok) throw {code:'HTTP',status:res.status}
-      const reader=res.body.getReader(), bytes=new Uint8Array(32768)
-      let size=0
-      while (true) {
-        const {value,done}=await reader.read()
-        if (done) break
-        if (size+value.length>bytes.length) { controller.abort(); throw {code:'LIMIT'} }
-        bytes.set(value,size)
-        size+=value.length
-      }
+      request=acquireBoundary(source)
+      const bytes=await request.bytes
+      request=null
       if (state==='disposed') return
       const building=performance.now()
-      const data=inspectBoundary(bytes.subarray(0,size))
+      const data=inspectBoundary(bytes)
       if (!data.ok) throw data
       issue={code:'RENDER',fix:fixes.RENDER}
       model=relief(T,data.rows)
@@ -138,6 +166,7 @@ export function seam(T, scene, {url, path='/farshore.json', range=18, preload=ra
       issue=null
       state='ready'
     } catch(error) {
+      request=null
       if (state==='disposed') return
       const code=Object.hasOwn(fixes,error.code)?error.code:error.name==='TimeoutError'?'TIMEOUT':'FETCH'
       issue??={code,fix:fixes[code],status:error.status,index:error.index}
@@ -162,7 +191,8 @@ export function seam(T, scene, {url, path='/farshore.json', range=18, preload=ra
     },
     dispose(){
       state='disposed'
-      controller.abort()
+      request?.release()
+      request=null
       model?.removeFromParent()
       model?.children.forEach(m=>{m.geometry.dispose();m.material.dispose();m.dispose()})
       model=null
@@ -201,7 +231,7 @@ export function connect3D(T,scene,camera,anchor,{side,continuous=false,...option
   anchor.rel='noreferrer'
   // Frame intervals from the caller's loop. Retain bounded samples locally.
   const phases={}
-  let previous,phase,previousZ,crossings=0,href
+  let previous,phase,previousZ,crossings=0,href,waiting,blockedMs=0
   function record(now,z){
     const dt=now-previous
     if(phase&&dt>0&&Number.isFinite(dt)&&!document.hidden){
@@ -220,13 +250,15 @@ export function connect3D(T,scene,camera,anchor,{side,continuous=false,...option
       frames[name]={count:bin.count,p95ms:+sorted[Math.ceil(sorted.length*.95)-1].toFixed(1),
         worstMs:+bin.worstMs.toFixed(1),over50ms:bin.over50ms}
     }
-    return {state:door.state,crossings,...door.timings,frames}
+    return {state:door.state,crossings,blockedMs:Math.round(blockedMs),...door.timings,frames}
   }
   const joined=()=>continuous&&door.state==='ready'
   function constrainZ(z){
+    if(continuous&&door.state==='loading'&&side*z<.05)waiting??=performance.now()
+    else if(waiting!==undefined){blockedMs+=performance.now()-waiting;waiting=undefined}
     return joined()?z:side*Math.max(.05,side*z)
   }
-  function resetClock(){previous=undefined}
+  function resetClock(){previous=waiting=undefined}
   document.addEventListener('visibilitychange',resetClock)
   function update(now=performance.now()){
     if(door.state==='disposed')return 'disposed'

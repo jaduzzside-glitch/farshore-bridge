@@ -77,8 +77,9 @@ export function boundaryCheck(q){
  const portalOnly=/포털|포탈|portal/i.test(q)&&!/지면|단차|경계|입구|바닥|통로|막[히혔혀]|gap|floor|headroom|clearance|blocked|stuck/i.test(q)
  return !portalOnly&&world.test(q)&&seam.test(q)&&check.test(q)&&!crossingLag(q)
 }
+export const crossingHint='With movement permission on a trusted local W/S corridor run farshore diagnose --benchmark crossing --url <loopback-page>. Expose window.crossingReport = () => edge.report(). Compare approach and boundary p95ms, over50ms, drawsPerFrame, blockedMs, loadMs and buildMs. Keep resolution unchanged.'
 export function crossingLag(q){
- const boundary=/(?:도시|마을|구역).{0,10}(?:들어갈|들어가|진입)|(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
+ const boundary=/(?:도시|마을|구역|동네|지역|맵|월드).{0,10}(?:들어갈|들어가|진입)|(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
  return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){

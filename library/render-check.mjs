@@ -50,6 +50,12 @@ export async function measure(raw,route,cityProfile,capture){
   const response=await page.goto(url,{waitUntil:'domcontentloaded'})
   if(!response?.ok())throw Error('Preview unavailable')
   await page.waitForFunction(()=>window.__farshoreSample(),null,{timeout:10000}).catch(()=>{throw Error('No visible WebGL drawing detected')})
+  if(route==='crossing'){
+   if(errors||page.url()!==url)throw Error('Page exception or redirect')
+   const result=await (await import('./crossing.mjs')).roundTrip(page)
+   if(errors||page.url()!==url)throw Error('Page exception or redirect')
+   return result
+  }
   if(route){
    if(!['idle','walk'].includes(route))throw Error('Unknown benchmark')
    await page.waitForTimeout(800)

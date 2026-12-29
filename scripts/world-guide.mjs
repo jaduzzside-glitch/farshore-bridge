@@ -28,6 +28,7 @@ with zipfile.ZipFile('docs/solve/worlds.zip') as z:
    align:{entry:'bridge.mjs',use:'alignZones(THREE,a,b) then alignZones(THREE,a,b,{mount:true}) after approval. Each zone has root, gate and proxies. For different units set unitsPerMeter per unscaled gate (1 for metres, 100 for centimetres). Keep b.root detached.',demo:url+'html#align-demo'},
    check:{preview:'node check.mjs --pair a.json b.json',previewScope:'Single full-width floor gap at z=0 up to 0.25. Exit 1 until original passes. Static recheck only.',browser:base+'#pair',zip:url+'zip',bytes:zip.length,sha256:hash,run:command,requires:'Node 22+ from world-check/ or use browser. Two Farshore v1 exports.'},
    connect:{tool:'farshore_connect_3d',demo:base+'pine/index.html',portal:base+'pine/index.html?portal=1',scope:'Y up, common scale, x ±3.6, z=0, floor y=0. Continuous walking only for aligned same-origin static zones. Cross-origin links require a player action.'},
+   diagnostic:{command:'farshore diagnose --benchmark crossing --url <loopback-page>',requires:'Trusted local continuous W/S corridor and window.crossingReport. Get movement permission.',cases:'farshore feedback learn crossing',scope:'No edits. Recording timings alone cannot establish a cause.'},
    measure:'Walk W then S. Run window.crossingReport() in demo. Compare frames.boundary to frames.approach. loadMs includes buildMs. No automatic resolution changes.',
    proof:base+'solve/pair-tokens.json'}
  emit('solve/worlds.json',JSON.stringify(record)+'\n')
@@ -66,6 +67,7 @@ ${command}</pre>
 <section><a class="card" href="../pine/index.html"><strong>One renderer</strong><span>Aligned static zones on the same origin. Walk across with W and return with S. Keep one camera and canvas.</span></a><a class="card" href="../pine/index.html?portal=1"><strong>Portal link</strong><span>For independent sites, preview public geometry with CORS. Use Enter at the exit. Only the lateral position and heading travel in the link.</span></a></section>
 <p><a href="${repo}#continuous-same-origin-corridors">Integration guide</a> · Shared Y-up coordinates and scale required. Keep collision and gameplay state in the host game.</p>
 <h2>03 · Locate frame drops</h2>
+<p>With permission to move on a trusted local W/S corridor, run <code>farshore diagnose --benchmark crossing --url http://127.0.0.1:8000/pine/index.html</code>. Compare the two zones without changing quality. For local examples use <code>farshore feedback learn crossing</code>.</p>
 <pre>const r = window.crossingReport()
 console.table(r.frames)
 console.log(r.loadMs, r.buildMs)</pre>

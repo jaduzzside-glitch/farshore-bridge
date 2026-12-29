@@ -7,6 +7,12 @@ import {catalog,feedback,replay,fromReport,withReference} from '../feedback.mjs'
 import {summary} from '../performance.mjs'
 import {selectTools} from '../toolset.mjs'
 const cases=catalog()
+const route=cases.filter(c=>c.data.topic==='crossing'&&c.source==='seed')
+assert.deepEqual(route.map(x=>x.result.lead).sort(),['clear','draws','loading'])
+const travel=route[0].data
+assert.throws(()=>feedback({op:'draft',data:{...travel,boundary:{...travel.boundary,url:'PRIVATE'}}}))
+assert.throws(()=>feedback({op:'compare',data:{...travel,crossings:1}}))
+assert.equal(feedback({op:'suggest',data:travel}).hypothesis,route[0].next)
 assert(cases.length>=3)
 for(const {id,data,result} of cases){
  const d=feedback({op:'draft',data})
