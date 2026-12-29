@@ -1,4 +1,4 @@
-import {existingProject,assetQuestion,intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
+import {starterPlan,existingProject,assetQuestion,intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -63,7 +63,7 @@ export function matchSkill(catalog,raw,focus=undefined){
  const [id]=find(catalog,q)
  if(id==='quality')return result('threejs-mobile-performance','quality')
  const mode=starterFor(q,id)
- if(mode==='cross')return result('farshore','worlds')
+ if(mode==='cross')return {...result('farshore','worlds'),...starterPlan(q,mode)}
  if(!mode||existingProject(q))return null
- return result('farshore','threejs-game-starter',mode)
+ return {...result('farshore','threejs-game-starter',mode),...starterPlan(q,mode),next:'farshore-start --mode '+mode}
 }

@@ -1,6 +1,6 @@
 // Read-only routing. Inputs are data, never function names, shell commands or permissions.
 import {localFocus} from './context.mjs'
-import {existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
+import {starterPlan,existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
 const streamKeys=['route','size','radius','tileMiB','budgetMiB']
 const allowed=['path','url',...streamKeys]
 const skip=reason=>({status:'skip',reason})
@@ -61,8 +61,17 @@ export async function route(root,args,entries){
  }
  if(pick.mode){
   if(existingProject(goal)){
-   if(pick.mode==='cross')return need('connect',['inputs.url (approved HTTPS world page)'],'connect')
+   if(pick.mode==='cross')return entry('connect')?{status:'preview',kind:'connect',tool:'farshore_library',result:starterPlan(goal,'cross')}:blocked('connect')
    return ask(korean?'기존 프로젝트에서 무엇을 바꾸고 싶으세요?':'What should change in your existing project?')
+  }
+  // The city pick already contains a complete read-only decision. Avoid
+  // loading the generator and classifying the same goal a second time.
+  if(pick.reuse){
+   if(!entry('start'))return blocked('start')
+   const {mode,reuse,missing,preserve,verification}=pick
+   return {status:'preview',kind:mode,tool:entry('start').tool.name,
+    result:{mode,created:false,reuse,missing,preserve,verification,
+     next:missing.length?'Use the walking base only if the custom work fits.':'Preview the starter before authorized creation.'}}
   }
   return selected('start',{goal,mode:pick.mode,create:false},pick.mode)
  }

@@ -5,7 +5,7 @@ import {join,dirname} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {initial,tune} from './library/tune.mjs'
 import {library,chooseSkill} from './library/index.mjs'
-import {base,starters,preference,offer,unsupported,fixExisting,normalizeGoal} from './library/goals.mjs'
+import {starterPlan,base,starters,preference,offer,unsupported,fixExisting,normalizeGoal} from './library/goals.mjs'
 
 export const buildTool={
  name:'farshore_start_3d',
@@ -54,7 +54,7 @@ export async function start(root,args){
  const settings=editable?{...initial(mode),quality:preference(args.goal)||'auto'}:null
  const path=editable?'city/index.html':starters[mode][2]
  const files=[...common,...(mode==='island'?island:mode==='cross'?portals:city)]
- const plan={mode,demo,...(!args.create?{option:offer(args.goal,mode)}:{}),created:false,folder:'farshore-world',files:files.length+1+Number(editable),
+ const plan={mode,demo,...(!args.create&&editable?starterPlan(args.goal,mode):{}),...(!args.create?{option:offer(args.goal,mode)}:{}),created:false,folder:'farshore-world',files:files.length+1+Number(editable),
    scope:mode==='island'?'Terrain editor, not a walking game':mode==='cross'?'Two local static zones sharing one renderer. Inspect window.crossingReport(). No remote gameplay sync.':mode==='collect'?'Collect five stars on foot. Fixed collision grid.':'Walking prototype, fixed building footprints. No NPCs or vehicles.'}
  const cli='farshore-start --create --mode '+mode
  if(!root)return {...plan,...(args.create?{code:'NO_ROOT'}:{}),cli,package:base+'start.json'}

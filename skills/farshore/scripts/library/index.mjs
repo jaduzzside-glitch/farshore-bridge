@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
+import {starterPlan,taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
 import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -86,7 +86,7 @@ export async function library(root,args={}){
    if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, scale and CORS. For two v1 exports run farshore-check --pair first.json second.json before integration.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}
    if(!id)return {id:null,nextAction:query.trim()?'clarify':'search',question:/[가-힣]/.test(query)?'어떤 화면에서 무엇을 할 수 있으면 될까요?':'What should the player or user be able to do?'}
    const r=catalog[id]
-   if(id==='city')return {id,mode,demo:base+starters[mode][2],starter:base+'solve/city.zip',
+   if(id==='city')return {id,mode,...starterPlan(query,mode),demo:base+starters[mode][2],starter:base+'solve/city.zip',
      run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',
      open:'http://127.0.0.1:8000/?mode='+mode,
      ...(/blender|블렌더|glb/i.test(query)?{blender:base+'solve/farshore-blender.zip',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md'}:{}),

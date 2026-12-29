@@ -3,6 +3,8 @@ import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync,symlinkSync,exis
 import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
+import {selectTools} from '../library/toolset.mjs'
+import {recommend} from '../docs/match.mjs'
 import {initial} from '../library/tune.mjs'
 const home=mkdtempSync(join(tmpdir(),'farshore-flow-')),cwd=join(home,'app')
 const path=name=>join(cwd,name)
@@ -22,6 +24,39 @@ try{
  assert.equal(run('diagnose').count,1)
  assert(!existsSync(join(home,'.farshore-local')))
  assert.equal(run('apply').status,'error')
+ const pending=run('plan')
+ assert(pending.id)
+ const [router]=selectTools(cwd,'auto')
+ const mixed='도시 오픈월드 만들어줘. 차도 타고 돌아다니고 그래픽 좋게 해줘. 폰에서도 렉 안 걸리게.'
+ for(const [goal,mode] of [[mixed,'metro'],['Build a realistic mobile 3D city where I can drive a car','metro'],['웹에 3D 도시 만들어줘','metro'],['Build a playable 3D city','metro'],['차 타고 돌아다니는 오픈월드 게임 만들어줘','walk'],['기존 게임에 옆 마을 연결해줘','connect'],['Three.js로 기존 마을과 옆 마을 이어줘','connect']]){
+  const preview=run('plan','--goal',goal)
+  const offline=recommend(goal)
+  const mcp=await router.run({goal})
+  assert.equal(preview.status,'preview',goal)
+  assert.equal(preview.match.mode||preview.intent,mode)
+  assert.equal(mcp.kind,mode)
+  for(const key of ['reuse','missing','verification','preserve']){
+   assert.deepEqual(offline[key],preview[key])
+   assert.deepEqual(mcp.result[key],preview[key])
+  }
+  if(goal===mixed||goal.includes('drive a car')){
+   assert.equal(mcp.result.created,false)
+   assert(!mcp.result.option&&!mcp.result.cli)
+   assert.equal((await selectTools(null,'library')[0].run({goal})).status,'disabled')
+   assert.deepEqual(preview.missing,['vehicle-controller','vehicle-physics','art-direction','asset-upgrade'])
+   assert(preview.verification.includes('device-frame-p95'))
+  }
+  if(mode==='walk')assert(preview.missing.includes('vehicle-controller'))
+  assert(!preview.id&&!preview.next.includes('apply'))
+ }
+ assert.equal(run('apply').status,'error')
+ assert.equal(run('apply','--id',pending.id).status,'error')
+ assert.equal(get('main.js'),js)
+ assert(!existsSync(path('farshore-world')))
+ for(const goal of ['Unity city game','도시락 만들어줘','기존 프로젝트에 도시 추가','건물 안에 들어갈 수 있게 해줘']){
+  assert.equal(recommend(goal).status,'skip',goal)
+ }
+ assert.equal(run('plan','--goal','도시 들어갈 때마다 뚝뚝 끊겨').intent,'transition')
  const plan=run('plan','--goal','폰에서 렉 걸려')
  assert.equal(plan.candidates[0].cap,1.15)
  assert.equal(get('main.js'),js)

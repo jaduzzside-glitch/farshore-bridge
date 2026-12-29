@@ -36,8 +36,9 @@ export const starters={
  island:['Shape an island','섬 만들기','library/']
 }
 const unrelated=/우편\s*번호|배송지|산책\s*코스\s*(?:추천|알려)|(?:데이트|여행|관광)\s*코스|\b(?:postal code|zip code|checkout page|travel itinerary|walking tour recommendations?)\b|도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
-const crossing=/(?:월드|세계|맵|장면|worlds?|scenes?).*(?:통합|합쳐|포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|merge|stitch|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|maps?|scenes?)/i
+const crossing=/(?:기존|옆|다른|두 |서로|three\.?js).{0,24}(?:마을|동네|도시).{0,20}(?:연결|이어(?!서)|합쳐)|(?:connect|link|join) .{0,24}\b(?:villages|towns|cities)\b|(?:월드|세계|맵|장면|worlds?|scenes?).*(?:통합|합쳐|포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|merge|stitch|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|maps?|scenes?)/i
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
+const urbanScene=q=>/(?:도시|시가지|\bcity(?:scape)?\b)/i.test(q)&&/(?:3d|웹|오픈\s*월드|게임|걸어|돌아다|만들|\b(?:playable|game|open world|build|walk|explore|web)\b)/i.test(q)
 const downtown=/도심|번화가|고층|빌딩|시내|downtown|metropolis|skyscraper|high[- ]rise/i
 const dusk=/밤거리|밤길|야경|네온|한밤|(?:밤|야간).*(?:거리|도시|골목|산책|서울|걸어|걷)|\b(?:neon|midnight|night|nighttime|cyberpunk)\b/i
 export function unsupported(q){
@@ -77,7 +78,7 @@ export function boundaryCheck(q){
  return !portalOnly&&world.test(q)&&seam.test(q)&&check.test(q)&&!crossingLag(q)
 }
 export function crossingLag(q){
- const boundary=/(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
+ const boundary=/(?:도시|마을|구역).{0,10}(?:들어갈|들어가|진입)|(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
  return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){
@@ -87,12 +88,14 @@ export function fixExisting(q){
 export function intent(q){
  if(unrelated.test(q)||unsupported(q))return 'unrelated'
  if(crossing.test(q)&&/끊김\s*없|로딩\s*없|seamless/i.test(q)&&!/기존|existing/i.test(q))return 'cross'
- if(fixExisting(q))return 'repair'
+ const urban=urbanScene(q)||downtown.test(q)
+ const newScene=urban&&!existingProject(q)&&/만들|생성|구축|\b(?:build|create)\b/i.test(q)
+ if(!newScene&&fixExisting(q))return 'repair'
  if(crossing.test(q))return 'cross'
  if(gathering.test(q)&&!/암호화폐|crypto|wallet|거래소|주식|결제|reviews?|별점/i.test(q))return 'collect'
  if(dusk.test(q)&&/거리|골목|서울|도심|마을|동네|산책|야경|밤길|도시|월드|walk|city|streets?|town|district|world|alley/i.test(q))return 'night'
- if(/(?:3d|웹|브라우저|web|browser).*(?:걸어|걸을|돌아다|걷기|walk through|walk around|roam|explore)/i.test(q))return downtown.test(q)?'metro':'walk'
- if(downtown.test(q))return 'metro'
+ if(urban)return 'metro'
+ if(/(?:3d|웹|브라우저|web|browser).*(?:걸어|걸을|돌아다|걷기|walk through|walk around|roam|explore)/i.test(q))return 'walk'
  if(/브라우저|웹|webgl|three\.?js|\b(?:browser|web)\b/i.test(q)&&
     /3d|3디|입체|webgl|three\.?js/i.test(q)&&
     /겜|게임|\bgames?\b/i.test(q)&&
@@ -132,6 +135,25 @@ const caveats={
  island:'지형 편집용이라 캐릭터 이동은 따로 붙여야 합니다.',
  cross:'로컬 예제라 실제 월드의 좌표와 경계는 맞춰야 합니다.'
 }
+// A preview describes recognized work only. It never grants write permission.
+export function starterPlan(goal,mode){
+ const q=normalizeGoal(goal)
+ if(mode==='cross')return {
+  reuse:['boundary-check','alignZones'],missing:['project-specific-integration'],
+  preserve:['existing-project'],verification:['floor-both-ways','collision','crossing-p95'],
+  next:'Inspect both gates and units. For v1 exports run farshore-check --pair <first.json> <second.json>.'
+ }
+ if(!['metro','walk','collect','night'].includes(mode))return {}
+ const drive=/(?:자동차|차량|차)(?:를|도|로|에)?\s*(?:타|몰|운전|주행|달리|조작)|운전|\b(?:driv(?:e|ing|able)|vehicle controller|car physics)\b/i.test(q)
+ const art=/그래픽.{0,12}(?:좋|멋|실사|고퀄|올려)|실사|고퀄|\b(?:photoreal\w*|realistic|high quality graphics|better graphics)\b/i.test(q)
+ const perf=/모바일|폰|\bmobile\b/i.test(q)||!!preference(q)
+ return {
+  reuse:[mode,'walking','building-collision',...(perf?['touch-controls','quality-settings']:[])],
+  missing:[...(drive?['vehicle-controller','vehicle-physics']:[]),...(art?['art-direction','asset-upgrade']:[])],
+  preserve:['existing-project'],verification:['render','walk-collision',...(drive?['drive-collision']:[]),...(art?['visual-review']:[]),...(perf?['device-frame-p95']:[])]
+ }
+}
+
 export function offer(goal,mode){
  const [ko,en]=benefits[mode]
  return /[가-힣]/.test(goal)?

@@ -82,6 +82,10 @@ async function execute(cmd,opts){
   const result={status:cmd==='diagnose'?'diagnosed':actions.length===1?'planned':actions.length?'choose-file':'no-change',intent,
    findings:findings.slice(0,10),omitted:Math.max(0,findings.length-10),candidates:candidates.slice(0,10),count:actions.length}
   if(opts.goal)result.match=match
+  if(cmd==='plan'&&!actions.length&&match?.reuse){
+   const {reuse,missing,preserve,verification,next,...source}=match
+   return {status:'preview',intent:match.mode?'starter':'connect',match:source,reuse,missing,preserve,verification,next}
+  }
   if(cmd==='plan'){
    delete db.plan
    if(actions.length===1){
