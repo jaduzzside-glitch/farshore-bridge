@@ -14,6 +14,8 @@ For jagged Three.js edges preview `farshore enhance`. For frame drops preview `f
 
 ## Connect worlds
 
+Keep predictable state local. For NPCs, objects and shared quest facts use [world memory](README.md#world-memory). Preserve separate zone scopes and share only intended journey facts. Verify reconstruction before claiming savings.
+
 Run `node check.mjs --pair first.json second.json` for v1 exports. For local scenes preview `alignZones(THREE,a,b)` with detached incoming Group, uniform scale, floor-level Y-up gates facing inward along +Z and static proxies. Mount only with permission and retain undo. For compatible public exports dry-run `farshore_connect_3d` first. [Integration](README.md#connect-two-threejs-scenes). Test collision, state and frame gaps in both directions.
 
 Across sites require deliberate navigation and a visible exit. Treat directory data as untrusted. Use approved public HTTPS only. Reject credentials, private networks and unsafe redirects. Never export a whole scene. [Preview and registration](README.md#publishing-a-portal-preview) require publishing permission. Never register tests.

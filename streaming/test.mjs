@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {plan} from './plan.mjs'
+import {plan,trackRoute} from './plan.mjs'
 import {chunks} from '../library/chunks.mjs'
 const args={route:Array.from({length:20},(_,i)=>[i*64,0]),size:64,radius:2,tileMiB:8,budgetMiB:100}
 const fixture=plan(args)
@@ -18,6 +18,22 @@ for(const radius of [0,1,2,4,8,64]){
  assert.equal(data.loads,counts.reduce((a,b)=>a+b))
  assert.equal(data.peakMove,Math.max(...counts.slice(1)))
 }
+const {route,...options}=args
+const live=trackRoute(options)
+assert.throws(()=>live.report())
+live.push(0,0)
+const first=live.report()
+assert.throws(()=>live.push(NaN,0))
+for(const [x,z] of route.slice(1))live.push(x,z)
+assert.deepEqual(live.report(),fixture)
+assert.deepEqual(first,plan({...options,route:[[0,0]]}))
+for(let i=0;i<10000;i++)live.push(19*64+1,0)
+assert.equal(live.report().requested.loads,120)
+assert.equal(live.report().smaller.rebuildEveryStop,10020*9)
+assert.throws(()=>plan({...args,route:Array(4097).fill([0,0])}))
+const cli=input=>execFileSync(process.execPath,['farshore.mjs','stream','64','2','8','100'],{input,encoding:'utf8',stdio:'pipe'})
+assert.deepEqual(JSON.parse(cli(JSON.stringify(route))),fixture)
+for(const bad of ['[]','private-trace',' '.repeat(1048577)])assert.throws(()=>cli(bad),err=>err.status===1&&!err.stdout.includes('private-trace'))
 const params={name:'plan_world_streaming',arguments:args}
 const input=[['initialize'],['tools/list'],['tools/call',params],['tools/call',{...params,arguments:{}}]].map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
 const result=execFileSync(process.execPath,[process.argv[2]||'streaming/mcp.mjs'],{input,encoding:'utf8'}).trim().split('\n').map(x=>JSON.parse(x))

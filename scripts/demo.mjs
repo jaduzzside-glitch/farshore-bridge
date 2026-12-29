@@ -15,12 +15,12 @@ for(const side of [1,-1]){
  const data=terrain(side)
  await writeFile(folder+'/local.json',JSON.stringify({side,data,neighbor:side===1?'../mesa/index.html':'../pine/index.html'}))
  await writeFile(folder+'/farshore.json',manifest(data))
- await writeFile(folder+'/index.html',html.replace('./three.module.js','../three.module.js').replace('./bridge.mjs','../bridge.mjs'))
+ await writeFile(folder+'/index.html',html.replace('./library/world-memory.mjs','../library/world-memory.mjs').replace('./three.module.js','../three.module.js').replace('./bridge.mjs','../bridge.mjs'))
 }
 await copyFile('bridge.mjs',out+'/bridge.mjs')
 await copyFile('LICENSE.txt',out+'/LICENSE.txt')
 await writeFile(out+'/.nojekyll','')
 await mkdir(out+'/library',{recursive:true})
-for(const f of ['terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE']){
+for(const f of ['world-memory.mjs','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE']){
  await copyFile('library/'+f,out+'/library/'+f)
 }

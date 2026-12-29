@@ -19,7 +19,7 @@ export const buildTool={
 }
 const common=['three.module.js','three.core.js','THREE-LICENSE.txt','LICENSE.txt']
 const island=['index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE'].map(x=>'library/'+x)
-const portals=['bridge.mjs',...['pine','mesa'].flatMap(dir=>['index.html','local.json','farshore.json'].map(x=>dir+'/'+x))]
+const portals=['bridge.mjs','library/world-memory.mjs',...['pine','mesa'].flatMap(dir=>['index.html','local.json','farshore.json'].map(x=>dir+'/'+x))]
 const city=['solve/quality.mjs','solve/quality.LICENSE','solve/city.mjs','solve/city.LICENSE',...['index.html','play.mjs','view.mjs','GLTFLoader.js','BufferGeometryUtils.js','metro.glb'].map(x=>'city/'+x)]
 // The standalone skill compresses its larger assets. Both layouts use
 // the same loader and the same fixed file lists above.

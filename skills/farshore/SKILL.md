@@ -2,7 +2,7 @@
 name: farshore
 description: Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.
 metadata:
-  version: "0.16.1"
+  version: "0.17.0"
 ---
 
 For a short game request, identify the target platform and whether a project exists. If the platform is missing, offer a browser prototype conditionally. For a token budget, preview only one match with Node 22.13+ using `node "$START" --match "short task"`. START is the absolute path to scripts/start.mjs in this skill. Pass user text as one argument via an argument array. When an existing project is authorized, run `node "$START" --match --project "short task"` from its root to check standard Three.js metadata and boundary exports before asking the user. A match is a preview. An empty match means clarify or use a different tool. Installation permission alone does not select a skill.
@@ -10,6 +10,8 @@ For a short game request, identify the target platform and whether a project exi
 [Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
 
 Before joining two existing Farshore corridors, run `node scripts/check.mjs --pair first.json second.json` from the skill folder. Use local v1 boundary exports only. No game launch or network. Input numbers start at 1 and rowIndex starts at 0. Inspect the flagged row before editing. GAP returns a coordinate. This checks static proxies at z=0 across x ±3.6 with two units of approach, y=0 floor and two units of headroom. Bounding boxes are conservative. Verify actual collisions and frame timing in both directions.
+
+For NPC movement, object changes or quest memory across local zones, use `scripts/docs/library/world-memory.mjs`. Create one worldMemory(scope) per zone and a separate shared journey. Record npc(id,tick,action,xyz,velocity) and object(id,patch). Use at(id,tick) for predicted positions. A memoryReader(scope) accepts changes(reader.cursor) from the matching writer. Skip unchanged revisions. Test a turn, a correction and a return trip. Keep private world state off links.
 
 For zone transition hitches, keep the existing scene. In the cross starter walk both directions and inspect window.crossingReport(). Compare boundary gaps against approach and loading. Report loadMs separately from buildMs. Same-origin static corridors reuse one canvas. Independent sites use explicit links. Never promise gameplay state transfer.
 

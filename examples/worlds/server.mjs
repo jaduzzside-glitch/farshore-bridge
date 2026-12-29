@@ -12,6 +12,7 @@ export async function start(port=0){
       const data=terrain(side)
       const routes=new Map([
         ['/',['text/html; charset=utf-8','./world.html']],
+        ['/library/world-memory.mjs',['text/javascript','../../library/world-memory.mjs']],
         ['/bridge.mjs',['text/javascript','../../bridge.mjs']],
         ['/three.module.js',['text/javascript','../../node_modules/three/build/three.module.js']],
         ['/three.core.js',['text/javascript','../../node_modules/three/build/three.core.js']]

@@ -13,6 +13,7 @@ a{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);white-space:no
 <footer hidden><button>←</button> <button>↑</button> <button>↓</button> <button>→</button> <button>↶</button> <button>↷</button>
 <small>↑ 길게 눌러 이동 · ↶ ↷ 회전 · Enter 건너기</small></footer>
 <script type="module">
+import {worldMemory} from '../library/world-memory.mjs'
 import * as T from '../three.module.js'
 import {relief,connect3D,capture} from '../bridge.mjs'
 const {side,data,neighbor}=await (await fetch('./local.json')).json()
@@ -36,6 +37,20 @@ const target=new URL(neighbor,location.href)
 const continuous=target.origin===location.origin&&!new URLSearchParams(location.search).has('portal')
 const edge=connect3D(T,scene,camera,exit,{side,url:target,continuous,path:'./farshore.json',range:24,preload:27})
 window.crossingReport=()=>edge.report()
+// Zone state stays local. Only the journey knows both sides of this corridor.
+const session=crypto.getRandomValues(new Uint32Array(4)).join('-')
+const zones=new Map([1,-1].map(id=>[id,worldMemory(session+'/'+id)]))
+const journey=worldMemory(session+'/journey')
+let active
+function enter(zone){
+ if(active===zone)return
+ const local=zones.get(zone)
+ const visits=(local.read('object','gate')?.visits??0)+1
+ local.object('gate',{visits})
+ journey.object('traveler',{from:active??zone,zone,visits})
+ active=zone
+}
+window.journeyChanges=cursor=>journey.changes(cursor)
 if(continuous)document.querySelector('footer small').textContent='↑ 길게 눌러 경계 통과 · ↓ 돌아오기 · ↶ ↷ 회전'
 const heading=document.querySelector('b')
 let nextReport=0,metrics=''
@@ -65,6 +80,7 @@ renderer.setAnimationLoop(now=>{
  const d=Math.abs(p.z)
  const state=edge.update(now)
  const here=p.z*side<0?-side:side
+ if(continuous)enter(here)
  const title=name(here)+'   /   FARSHORE'
  if(heading.textContent!==title)heading.textContent=title
  if(now>=nextReport){

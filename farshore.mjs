@@ -124,7 +124,7 @@ async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
   if(result.match&&!actions.length){
    const guidance={
     'preserve-quality':'Keep resolution unchanged. Profile draw calls, frame gaps and loading before choosing a fix.',
-    stream:'Confirm independently loadable tiles. Supply route, tile size and memory budget to plan_world_streaming.',
+    stream:'Confirm independently loadable tiles. For a local XZ array use farshore stream <size> <radius> <tileMiB> <budgetMiB> < route.json. Otherwise use plan_world_streaming.',
     align:'Preview alignZones with both entrance markers. Verify actual collisions separately.',
     glb:findings.length===1&&findings[0].next?findings[0].next:findings.length?'Review individual metadata reports. Confirm timing in the renderer.':'Supply a local GLB path to inspect_blender_glb.',
     pair:findings.length?'Check the static pair report and test real collision both ways.':'Provide matching v1 boundary exports.'
@@ -179,10 +179,26 @@ async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
   }
  })
 }
+const streamUsage='farshore stream <size> <radius> <tileMiB> <budgetMiB> < route.json'
+async function streamRoute(args){
+ if(args.length!==4||args.some(v=>!v.trim()||!Number.isFinite(Number(v)))||process.stdin.isTTY)throw Error(streamUsage)
+ const [size,radius,tileMiB,budgetMiB]=args.map(Number)
+ const {plan}=await import('./streaming/plan.mjs')
+ let bytes=0,text=''
+ for await(const chunk of process.stdin){
+  bytes+=chunk.length
+  if(bytes>1048576)throw Error('Route exceeds 1 MiB')
+  text+=chunk.toString()
+ }
+ let route
+ try{route=JSON.parse(text)}catch{throw Error('Expected a JSON array of [x,z] pairs on stdin')}
+ return plan({size,radius,tileMiB,budgetMiB,route})
+}
 async function main(){
+ if(process.argv[2]==='stream')return out(await streamRoute(process.argv.slice(3)))
  if(process.argv[2]==='feedback')return out(await (await import('./library/feedback.mjs')).cli(process.argv.slice(3)))
  const {positionals,values}=parseArgs({allowPositionals:true,options:{evidence:{type:'boolean'},apply:{type:'boolean'},benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
- if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn or recall [frames|stream|gap|crossing] or pipe JSON into save / compare / suggest / draft / validate',usage:'Inside a project: farshore enhance [--file path] [--apply --url local-url] | optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose [--benchmark crossing --url local-url] | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
+ if(values.help||!positionals.length)return out({commands:[...commands,'stream'],stream:streamUsage,feedback:'farshore feedback learn or recall [frames|stream|gap|crossing] or pipe JSON into save / compare / suggest / draft / validate',usage:'Inside a project: farshore enhance [--file path] [--apply --url local-url] | optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose [--benchmark crossing --url local-url] | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
  if(cmd==='diagnose'&&values.benchmark==='crossing'){
