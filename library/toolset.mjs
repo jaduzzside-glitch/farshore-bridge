@@ -42,7 +42,7 @@ export function selectTools(root,selection=''){
  }
  const dispatch=async args=>{
   const response=await (await import('./auto.mjs')).route(root,args,entries)
-  if(!response.kind||!entries.has('library')||!['quality','transition','tune','stream','check'].includes(response.kind))return response
+  if(!response.kind||!entries.has('library'))return response
   return (await import('./feedback.mjs')).withReference(response)
  }
  if(compact)return [{tool:automatic,run:dispatch}]

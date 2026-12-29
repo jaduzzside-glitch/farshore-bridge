@@ -139,6 +139,10 @@ export function offer(goal,mode){
    'Farshore already includes '+en+'. Would you like to try the demo and use it as a starting point?'
 }
 
+export function existingProject(q){
+ return /기존|이미 만든|만들던|만들었던|이어\s*서?\s*(?:작업|진행|개발)|\b(?:existing|resume|continue|already built|my current)\b/i.test(q)
+}
+
 // Classify the requested work before proposing a change. Presence of a file
 // can resolve missing context, but it never grants permission to edit it.
 export function taskFocus(raw,{pair=false,renderer=false}={}){

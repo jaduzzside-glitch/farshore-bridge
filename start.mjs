@@ -21,6 +21,17 @@ const common=['three.module.js','three.core.js','THREE-LICENSE.txt','LICENSE.txt
 const island=['index.html','presets.json','terrain.mjs','camera.mjs','validate.mjs','terrain.LICENSE','camera.LICENSE'].map(x=>'library/'+x)
 const portals=['bridge.mjs',...['pine','mesa'].flatMap(dir=>['index.html','local.json','farshore.json'].map(x=>dir+'/'+x))]
 const city=['solve/quality.mjs','solve/quality.LICENSE','solve/city.mjs','solve/city.LICENSE',...['index.html','play.mjs','view.mjs','GLTFLoader.js','BufferGeometryUtils.js','metro.glb'].map(x=>'city/'+x)]
+// The standalone skill compresses its larger assets. Both layouts use
+// the same loader and the same fixed file lists above.
+async function asset(name){
+ const url=new URL('./docs/'+name,import.meta.url)
+ try{return await readFile(url)}
+ catch(error){
+  if(error.code!=='ENOENT')throw error
+  const {gunzipSync}=await import('node:zlib')
+  return gunzipSync(await readFile(new URL(url.href+'.gz')),{maxOutputLength:8388608})
+ }
+}
 export async function start(root,args){
  if(!args||typeof args.goal!=='string'||!args.goal.trim()||args.goal.length>512||
     ('mode' in args&&(!Object.hasOwn(starters,args.mode)||typeof args.mode!=='string'))||
@@ -50,7 +61,7 @@ export async function start(root,args){
  if(!args.create)return {...plan,next:'Use create=true to write the starter.'}
  const dir=join(await realpath(root),plan.folder)
  const bodies=await Promise.all(files.map(async name=>{
-   const data=await readFile(new URL('./docs/'+name,import.meta.url))
+   const data=await asset(name)
    return [name,name==='city/index.html'?data.toString().replace(/<a href=.*?<\/a>/g,'').replace('null // STARTER_SETTINGS',`JSON.parse((await (await fetch('../farshore-settings.jsonl',{cache:'no-store'})).text()).trimEnd().split('\\n').at(-1))`):data]
  }))
  try{await mkdir(dir)}catch(e){if(e.code==='EEXIST')return {...plan,code:'EXISTS'};throw e}
@@ -60,21 +71,30 @@ export async function start(root,args){
  await writeFile(join(dir,'index.html'),'<!doctype html><meta charset="utf-8"><title>Farshore</title><meta http-equiv="refresh" content="0;url=./'+path+'"><a href="./'+path+'">Play</a>',{flag:'wx'})
  return {...plan,created:true,...(editable?{tune:'farshore_tune_3d',settings}:{}),run:'cd farshore-world && python3 -m http.server 8000 --bind 127.0.0.1',open:'http://127.0.0.1:8000/',edit:mode==='island'?'library/index.html':mode==='cross'?'pine/index.html':'city/index.html'}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(process.argv[1]).catch(()=>process.argv[1])).href){
- const args=process.argv.slice(2),create=args[0]==='--create'
+export async function runStartCli(entry){
+ if(!process.argv[1])return
+ const script=await realpath(process.argv[1]).catch(()=>process.argv[1])
+ if(entry!==pathToFileURL(script).href)return
+
+ const args=process.argv.slice(2)
+ const create=args[0]==='--create'
  if(create)args.shift()
  try{
-   if(!create&&args[0]==='--match'){
-    const project=args[1]==='--project'
-    const goal=args.slice(project?2:1).join(' ')
-    const focus=project?(await import('./library/context.mjs')).localFocus(process.cwd(),goal):undefined
-    const match=chooseSkill(goal,focus)
-    console.log(JSON.stringify(match||{skill:null,next:'Clarify the platform or task. No scoped skill found.'}))
-   }else{
-   const explicit=args[0]==='--mode'
-   const result=args[0]==='--tune'?await tune(process.cwd(),JSON.parse(args[1]||'{}')):await start(process.cwd(),explicit?{goal:args[1],mode:args[1],create}:{goal:args.join(' '),create})
-   console.log(JSON.stringify(result))
-   if(create&&!result.created)process.exitCode=1
-   }
- }catch(e){console.error(e.message);process.exitCode=1}
+  if(!create&&args[0]==='--match'){
+   const project=args[1]==='--project'
+   const goal=args.slice(project?2:1).join(' ')
+   const focus=project?(await import('./library/context.mjs')).localFocus(process.cwd(),goal):undefined
+   const match=chooseSkill(goal,focus)
+   console.log(JSON.stringify(match||{skill:null,next:'Clarify the platform or task. No scoped skill found.'}))
+   return
+  }
+  const request=args[0]==='--mode'?{goal:args[1],mode:args[1],create}:{goal:args.join(' '),create}
+  const result=args[0]==='--tune'?await tune(process.cwd(),JSON.parse(args[1]||'{}')):await start(process.cwd(),request)
+  console.log(JSON.stringify(result))
+  if(create&&!result.created)process.exitCode=1
+ }catch(error){
+  console.error(error.message)
+  process.exitCode=1
+ }
 }
+await runStartCli(import.meta.url)

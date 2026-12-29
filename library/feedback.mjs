@@ -128,9 +128,10 @@ export async function cli(args){
  return feedback({op,data})
 }
 // Surface only a reference on ordinary requests. Untrusted prose is opt-in.
+const topics={quality:'frames',transition:'frames',tune:'frames','preserve-quality':'frames',stream:'stream',check:'gap',pair:'gap'}
 let reviewed
 export function withReference(response,rows){
- const topic=({quality:'frames',transition:'frames',tune:'frames',stream:'stream',check:'gap'})[response.kind]
+ const topic=topics[response.kind]
  if(!topic||!['preview','needs_input'].includes(response.status))return response
  const match=(rows??(reviewed??=catalog())).find(c=>c.source==='reviewed'&&c.data.topic===topic)
  if(!match)return response
@@ -144,7 +145,7 @@ export function feedback(input={}){
  const all=catalog().sort((a,b)=>Number(a.source==='seed')-Number(b.source==='seed'))
  if(op==='learn'){
   if(data!==undefined)fail()
-  const topic=Object.hasOwn(guides,query)?query:({quality:'frames','preserve-quality':'frames',transition:'frames',pair:'gap',stream:'stream'})[taskFocus(query)]
+  const topic=Object.hasOwn(guides,query)?query:topics[taskFocus(query)]
   const matches=all.filter(x=>id!==undefined?x.id===id:!query||x.data.topic===topic)
   return {total:matches.length,cases:matches.slice(offset,offset+3),topics:Object.keys(guides)}
  }

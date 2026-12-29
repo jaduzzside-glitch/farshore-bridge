@@ -15,6 +15,8 @@ for target in ['Claude','Antigravity','OpenAI','Gemini']:
  root=out/'temp'/target
  root.mkdir()
  for f in ['README.md','INSTALL.md','CONTRIBUTING.md','AGENTS.md','llms.txt','LICENSE.txt','package.json','glb','streaming','mcp.mjs','farshore.mjs','check.mjs','start.mjs','bridge.mjs','library','skills','docs']:
+  # Project instructions are not Antigravity plugin rules.
+  if target=='Antigravity' and f=='AGENTS.md':continue
   if (src/f).is_dir():shutil.copytree(src/f,root/f)
   else:shutil.copy2(src/f,root/f)
  if target=='Gemini':

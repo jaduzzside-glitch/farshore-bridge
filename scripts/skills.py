@@ -46,14 +46,6 @@ for name in starter.copy():
         data=data.replace(b'../bridge.mjs',b'../docs/bridge.mjs')
     if name == 'check.mjs':
         data=data.replace(b'./bridge.mjs',b'./docs/bridge.mjs')
-    if name == 'start.mjs':
-        original = "const data=await readFile(new URL('./docs/'+name,import.meta.url))"
-        if data.decode().count(original)!=1:
-            raise ValueError('Review the portable loader for new asset handling')
-        loader = '''const compressed=%s.includes('docs/'+name)
-   const bytes=await readFile(new URL('./docs/'+name+(compressed?'.gz':''),import.meta.url))
-   const data=compressed?(await import('node:zlib')).gunzipSync(bytes,{maxOutputLength:8388608}):bytes''' % json.dumps(packed)
-        data = data.decode().replace(original,loader).encode()
     emit(target,data)
 emit(Path('skills/blender-threejs-glb/scripts/LICENSE.txt'), Path('LICENSE.txt').read_bytes())
 for f in ['world-stream.mjs','chunks.mjs','LICENSE.txt']:
@@ -62,8 +54,13 @@ starter.append('feedback.mjs')
 skills = {'threejs-world-streaming':['world-stream.mjs','chunks.mjs','bench.mjs','test.mjs','LICENSE.txt'],'farshore': starter, 'blender-threejs-glb': ['check.mjs','read.mjs','LICENSE.txt'],
           'threejs-mobile-performance':['quality.mjs','quality.test.mjs','scroll.mjs','LICENSE.txt']}
 index = {'$schema':'https://schemas.agentskills.io/discovery/0.2.0/schema.json','skills':[]}
+version = json.loads(Path('package.json').read_text())['version']
 for name, files in skills.items():
     folder = Path('skills') / name
+    manifest = folder / 'SKILL.md'
+    text, count = re.subn(r'^  version: "[0-9.]+"$', f'  version: "{version}"', manifest.read_text(), flags=re.M)
+    assert count == 1, manifest
+    emit(manifest, text.encode())
     paths = ['SKILL.md', 'agents/openai.yaml'] + ['scripts/'+f for f in files]
     data = {key:(folder/key).read_bytes() for key in sorted(paths)}
     description = re.search(r'^description: (.+)$', data['SKILL.md'].decode(), re.M)[1]

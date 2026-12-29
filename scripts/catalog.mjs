@@ -7,6 +7,8 @@ function emit(path,content){
  if(check)assert(read(path).equals(Buffer.from(content)),'Stale file: '+path)
  else write(path,content)
 }
+import {syncReleaseMetadata} from './release-metadata.mjs'
+syncReleaseMetadata(emit)
 emit('docs/glb/read.mjs',read('skills/blender-threejs-glb/scripts/read.mjs'))
 emit('skills/threejs-mobile-performance/scripts/quality.mjs',read('library/quality.mjs'))
 emit('skills/threejs-mobile-performance/scripts/quality.test.mjs',read('library/tests/quality.test.mjs','utf8').replace("from '../quality.mjs'","from './quality.mjs'"))

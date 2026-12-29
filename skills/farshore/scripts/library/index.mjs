@@ -4,15 +4,16 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,crossingLag,boundaryCheck,alignTask,streamingTask,normalizeGoal,inspectGLB} from './goals.mjs'
+import {taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
 import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 export const chooseSkill=(goal,focus)=>matchSkill(catalog,goal,focus)
 const ids=Object.keys(catalog)
+const actions=['pick','tasks','search','inspect','presets','plan','install','undo']
 export const tool={name:'farshore_library',description:'Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
- action:{type:'string',enum:['pick','tasks','search','inspect','presets','plan','install','undo']},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
+ action:{type:'string',enum:actions},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const source=name=>readFile(new URL(name,import.meta.url))
 async function bundle(id){
@@ -38,21 +39,36 @@ async function status(dir,files){
   return 'conflict'
  }
 }
+// Keep task selection in goals.mjs. These previews only format the chosen task.
+function preview(focus){
+ switch(focus){
+  case 'glb': return {id:'glb',skill:'blender-threejs-glb',demo:base+'glb/',guide:base+'.well-known/agent-skills/blender-threejs-glb.zip',diagnose:'Inspect local GLB metadata before editing. Keep the file local. Verify the actual render separately.'}
+  case 'stream': return {id:'chunks',api:'worldStream',skill:'threejs-world-streaming',guide:base+'solve/threejs-world-streaming.json',demo:base+'solve/threejs-world-streaming.html',
+     diagnose:'Check for independent XZ cells first. Run node scripts/bench.mjs in the standalone skill. Compare 66 vs 180 loads on the example. Profile your own route before editing.'}
+  case 'align': return {id:'bridge',api:'alignZones',guide:base+'solve/worlds.json',demo:base+'solve/worlds.html#align-demo',
+     diagnose:'Use alignZones(THREE,a,b) from bridge.mjs. Each zone needs {root,gate,proxies}. Use a detached incoming Group. +Z points inward. Dry-run first. Recheck collisions after authorized mount.'}
+  case 'pair': return {id:'bridge',tool:'farshore_check_3d',guide:base+'solve/worlds.json',demo:base+'#pair',
+     diagnose:'For v1 exports only, run farshore-check --pair first.json second.json or use the local browser checker. Verify actual collisions in both directions.'}
+  case 'transition': return {id:'bridge',diagnose:'In Farshore 0.8+ call edge.update(now) once per frame, then edge.report() after a round trip. Demo: window.crossingReport(). Compare boundary vs approach p95ms, over50ms, loadMs and buildMs before tuning resolution.',demo:base+starters.cross[2],limit:'For other engines instrument the existing loading loop. No automatic install.'}
+ }
+}
+
 export async function library(root,args={}){
  const {action='search',modules,offset=0}=args
  let {query=''}=args
- if(!Number.isSafeInteger(offset)||offset<0||query.length>512||typeof query!=='string'||!['pick','tasks','search','inspect','presets','plan','install','undo'].includes(action)||
+ if(!Number.isSafeInteger(offset)||offset<0||typeof query!=='string'||query.length>512||!actions.includes(action)||
     Object.keys(args).some(k=>!['action','query','modules','offset'].includes(k)))throw Error('Invalid request')
  if(action==='pick'||action==='search'){
-   query=normalizeGoal(query)
-   if(taskFocus(query)==='asset'){
-     const question=assetQuestion(query)
-     return action==='pick'?{id:null,nextAction:'clarify',...question}:{matches:[],nextAction:'clarify',...question}
-   }
-   if(inspectGLB(query)){
-     const task={id:'glb',skill:'blender-threejs-glb',demo:base+'glb/',guide:base+'.well-known/agent-skills/blender-threejs-glb.zip',diagnose:'Inspect local GLB metadata before editing. Keep the file local. Verify the actual render separately.'}
-     return action==='pick'?task:{matches:[task],nextAction:'pick'}
-   }
+  query=normalizeGoal(query)
+  const focus=taskFocus(query)
+  if(focus==='asset'){
+   const question=assetQuestion(query)
+   return action==='pick'?{id:null,nextAction:'clarify',...question}:{matches:[],nextAction:'clarify',...question}
+  }
+  const task=preview(focus)
+  if(task&&(action==='pick'||focus!=='transition')){
+   return action==='pick'?task:{matches:[task],nextAction:'pick'}
+  }
  }
  if(action==='tasks'){
    const tasks=JSON.parse(await source('../docs/solve/tasks.json'))
@@ -64,23 +80,7 @@ export async function library(root,args={}){
    const matches=list.filter(v=>v.id.includes(query.toLowerCase()))
    return {total:matches.length,presets:matches.slice(0,5)}
  }
- if((action==='pick'||action==='search')&&streamingTask(query)&&!crossingLag(query)){
-   const task={id:'chunks',api:'worldStream',skill:'threejs-world-streaming',guide:base+'solve/threejs-world-streaming.json',demo:base+'solve/threejs-world-streaming.html',
-     diagnose:'Check for independent XZ cells first. Run node scripts/bench.mjs in the standalone skill. Compare 66 vs 180 loads on the example. Profile your own route before editing.'}
-   return action==='pick'?task:{matches:[task],nextAction:'pick'}
- }
- if((action==='pick'||action==='search')&&alignTask(query)){
-   const task={id:'bridge',api:'alignZones',guide:base+'solve/worlds.json',demo:base+'solve/worlds.html#align-demo',
-     diagnose:'Use alignZones(THREE,a,b) from bridge.mjs. Each zone needs {root,gate,proxies}. Use a detached incoming Group. +Z points inward. Dry-run first. Recheck collisions after authorized mount.'}
-   return action==='pick'?task:{matches:[task],nextAction:'pick'}
- }
- if((action==='pick'||action==='search')&&boundaryCheck(query)){
-   const task={id:'bridge',tool:'farshore_check_3d',guide:base+'solve/worlds.json',demo:base+'#pair',
-     diagnose:'For v1 exports only, run farshore-check --pair first.json second.json or use the local browser checker. Verify actual collisions in both directions.'}
-   return action==='pick'?task:{matches:[task],nextAction:'pick'}
- }
  if(action==='pick'){
-   if(crossingLag(query))return {id:'bridge',diagnose:'In Farshore 0.8+ call edge.update(now) once per frame, then edge.report() after a round trip. Demo: window.crossingReport(). Compare boundary vs approach p95ms, over50ms, loadMs and buildMs before tuning resolution.',demo:base+starters.cross[2],limit:'For other engines instrument the existing loading loop. No automatic install.'}
    const [id]=query.trim()?find(catalog,query,offset):[]
    const mode=starterFor(query,id)
    if(mode==='cross')return {id:'bridge',mode,demo:base+starters.cross[2],tool:'farshore_connect_3d',next:'Check Y-up, scale and CORS. For two v1 exports run farshore-check --pair first.json second.json before integration.',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md'}

@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {mkdtempSync,mkdirSync,readFileSync,readdirSync,rmSync} from 'node:fs'
-import {join,resolve} from 'node:path'
+import {join,resolve,relative} from 'node:path'
 import {tmpdir} from 'node:os'
 import {execFileSync,spawnSync} from 'node:child_process'
 const root=mkdtempSync(join(tmpdir(),'farshore-standalone-'))
@@ -30,7 +30,12 @@ try{
    const files=readdirSync(path,{recursive:true,withFileTypes:true}).filter(f=>f.isFile())
    assert.equal(files.length,made.files)
    assert(readFileSync(join(path,made.edit)).length>100)
-   if(mode==='metro')assert.deepEqual(readFileSync(join(path,'city/metro.glb')),readFileSync('docs/city/metro.glb'))
+   for(const f of files){
+    const name=join(f.parentPath,f.name)
+    const key=relative(path,name)
+    if(['index.html','city/index.html','farshore-settings.jsonl'].includes(key))continue
+    assert(readFileSync(name).equals(readFileSync(join('docs',key))),mode+' '+key)
+   }
    if(made.tune){
      const {proposal}=cli('--tune','{"goal":"렉 걸려"}')
      assert.equal(cli('--tune',JSON.stringify(proposal)).quality,'smooth')

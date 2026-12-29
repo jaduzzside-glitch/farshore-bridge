@@ -1,7 +1,8 @@
 // Read-only routing. Inputs are data, never function names, shell commands or permissions.
 import {localFocus} from './context.mjs'
-import {assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
-const allowed=['path','url','route','size','radius','tileMiB','budgetMiB']
+import {existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
+const streamKeys=['route','size','radius','tileMiB','budgetMiB']
+const allowed=['path','url',...streamKeys]
 const skip=reason=>({status:'skip',reason})
 const ask=question=>({status:'clarify',question})
 export async function route(root,args,entries){
@@ -34,34 +35,32 @@ export async function route(root,args,entries){
   return {status:'preview',kind,tool:entry(id).tool.name,result}
  }
  const need=(id,required,kind)=>entry(id)?{status:'needs_input',kind,tool:entry(id).tool.name,required}:blocked(id)
- const glb=focus==='glb',transition=focus==='transition',stream=focus==='stream',check=focus==='pair',align=focus==='align'
- if(glb){
+ if(focus==='glb'){
   if(!root||!inputs.path)return need('glb',[...(!root?['project directory']:[]),...(!inputs.path?['inputs.path (relative .glb)']:[])],'glb')
   return selected('glb',{path:inputs.path},'glb')
  }
- if(stream){
-  const keys=['route','size','radius','tileMiB','budgetMiB']
-  const missing=keys.filter(k=>!Object.hasOwn(inputs,k))
+ if(focus==='stream'){
+  const missing=streamKeys.filter(k=>!Object.hasOwn(inputs,k))
   if(missing.length){
    const info=need('stream',missing.map(k=>'inputs.'+k),'stream')
    if(info.status==='disabled')return info
    return {...info,next:'Confirm independent XZ tiles. Supply [x,z] stops, tile width, radius, resident MiB per tile and tile budget.',guide:'https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-world-streaming.json'}
   }
-  return selected('stream',Object.fromEntries(keys.map(k=>[k,inputs[k]])),'stream')
+  return selected('stream',Object.fromEntries(streamKeys.map(k=>[k,inputs[k]])),'stream')
  }
- if(check&&!align){
+ if(focus==='pair'){
   if(!root)return need('check',['project with public/farshore.json and public/neighbor.json'],'check')
   return selected('check',{pair:true},'check')
  }
  const pick=await entry('library').run({action:'pick',query:goal})
- if(transition||align)return {status:'preview',kind:transition?'transition':'align',tool:'farshore_library',result:pick}
+ if(focus==='transition'||focus==='align')return {status:'preview',kind:focus,tool:'farshore_library',result:pick}
  if(pick.mode==='cross'&&inputs.url)return selected('connect',{url:inputs.url,install:false},'connect')
  if(pick.id==='quality'&&root&&entry('tune')&&!pageTask(goal)&&preference(goal)){
   try{return await selected('tune',{goal},'tune')}
   catch(error){if(error.code!=='ENOENT')throw error}
  }
  if(pick.mode){
-  if(/기존|이미 만든|만들던|만들었던|이어서\s*(?:작업|진행|개발)|이어\s*(?:작업|개발)|\b(?:existing|resume|continue|already built|my current)\b/i.test(goal)){
+  if(existingProject(goal)){
    if(pick.mode==='cross')return need('connect',['inputs.url (approved HTTPS world page)'],'connect')
    return ask(korean?'기존 프로젝트에서 무엇을 바꾸고 싶으세요?':'What should change in your existing project?')
   }
