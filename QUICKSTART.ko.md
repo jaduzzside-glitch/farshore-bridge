@@ -1,20 +1,32 @@
-# Farshore로 첫 3D 월드 만들기
+# Farshore
 
-빈 화면에서 시작할 때는 걷고 돌아볼 수 있는 도시를 가져오세요. 이미 만든 지도가 있다면 기존 장면을 유지하면서 두 지도의 바닥이 맞닿는지 먼저 검사할 수 있습니다.
+[English](README.md) · 한국어 · [설치](INSTALL.md) · [브라우저에서 요청해 보기](https://jaduzzside-glitch.github.io/farshore-bridge/#search)
 
-**[12초 영상](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/) · [숲에서 협곡까지 걷기](https://jaduzzside-glitch.github.io/farshore-bridge/pine/) · [도시 둘러보기](https://jaduzzside-glitch.github.io/farshore-bridge/city/?mode=metro)**
+**게임을 만들 때마다 AI가 같은 문제를 처음부터 다시 풀어야 할까요?**
 
-휴대폰에서는 화면 아래 ↑를 길게 누르고, 키보드에서는 W를 누르세요. 숲과 협곡은 같은 사이트에서 렌더러 하나로 이어집니다. 서로 다른 사이트를 연결할 때는 사용자가 포털을 선택합니다.
+Farshore는 개발자와 AI가 검증된 Three.js 코드를 재사용할 수 있게 돕습니다. 월드에서 겪는 문제를 한 줄로 적어보세요. 지원하는 작업이면 실행 가능한 예제와 함께 언제 사용을 건너뛸지, 내 게임에서 무엇을 확인할지 알려줍니다.
 
-## 같은 문제를 매번 다시 풀지 않으려면
+## “멀리 있는 NPC 때문에 게임이 끊겨요.”
 
-Farshore는 개발자가 이미 검증한 코드를 다음 프로젝트의 AI도 바로 시험해 볼 수 있게 만듭니다. 저장소에서 다음 한 줄을 실행하세요.
+저장소에서 Node 22.13 이상으로 실행하세요. 프로젝트 파일은 바뀌지 않습니다.
 
 ```sh
 node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 ```
 
-예제에서 11틱 동안 가까운 구역은 11번, 옆 구역은 3번, 먼 구역은 0번 갱신합니다. 실제 게임에서는 긴급 사건이 생긴 구역을 직접 깨우고 같은 경로의 CPU 시간을 비교하세요. NPC 한 명의 위치만 필요하면 기존 좌표를 바로 읽는 편이 간단합니다.
+| 구역 | 매 틱 갱신 | Farshore 예제 |
+| --- | ---: | ---: |
+| 플레이어가 있는 구역 | 11 | 11 |
+| 인접 구역 | 11 | 3 |
+| 먼 구역 | 11 | 0 |
+
+**11틱 동안 갱신 호출 33회 → 14회.** 세 구역을 매 틱 갱신하는 방식과 비교했습니다. 예제에서는 인접 구역을 5틱마다 갱신하고 먼 구역은 쉬게 합니다. 이 수치는 갱신 호출 횟수입니다. 실제 게임에서는 같은 경로를 이동하며 CPU 시간과 프레임 시간을 비교하세요.
+
+긴급한 사건이 생기면 해당 구역을 깨우도록 직접 지정하세요. NPC 한 명의 위치만 필요하면 기존 좌표를 바로 읽는 편이 간단합니다.
+
+독립 스킬에서는 같은 인수를 `node scripts/start.mjs`에 전달하세요. MCP에서는 `farshore_library({"goal":"멀리 있는 몹들 틱 낮춰줘","inputs":{"example":true}})`를 호출하세요.
+
+[맵을 넘어 퀘스트와 문 상태 유지하기](README.md#world-memory) · [기존 장면 연결하기](README.md#connect-two-threejs-scenes) · [구역 이동 중 끊김 측정하기](INSTALL.md#crossing-diagnosis)
 
 ## 설치 전에 필요한 스킬 고르기
 

@@ -1,26 +1,32 @@
 # Farshore
 
-**A coding agent should only have to solve the same problem once.** Describe what breaks in your Three.js world. Farshore can run one small example locally, explain when to skip it and give you a check for your own game.
+English · [한국어](QUICKSTART.ko.md) · [Install](INSTALL.md) · [Try a request in your browser](https://jaduzzside-glitch.github.io/farshore-bridge/#search)
 
-A distant crowd can slow a game down. A coding agent can also spend time rebuilding the same scheduling logic for every game. Farshore tackles both costs. Reuse the scheduler, update nearby characters in detail and request only motion for adjacent zones. If you only need one character’s position, read it directly.
+**Why should a coding agent solve the same problem in every game?**
+
+Farshore helps developers and AI reuse tested Three.js code. Describe one problem in your world. For supported tasks, you get a working example, when to skip it and a check to run in your own game.
+
+## “Distant NPCs are slowing down my game.”
+
+Run this in the repository with Node 22.13 or later. It leaves your project untouched.
 
 ```sh
 node start.mjs --try "Update distant NPCs less often"
 ```
 
-[![Farshore · A forest road meets a canyon. Watch the 12-second demo.](docs/showcase/cover.jpg)](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/)
+| Zone | Every tick | Farshore example |
+| --- | ---: | ---: |
+| Player’s zone | 11 | 11 |
+| Adjacent | 11 | 3 |
+| Distant | 11 | 0 |
 
-**[Walk from forest to canyon](https://jaduzzside-glitch.github.io/farshore-bridge/pine/)** · [Watch 12s](https://jaduzzside-glitch.github.io/farshore-bridge/showcase/) · [Six editable starters](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html) · [한국어로 시작하기](QUICKSTART.ko.md)
+**33 → 14 update calls over 11 ticks.** The baseline updates all three zones every tick. The example updates the adjacent zone every five ticks and lets the distant zone sleep. These counts measure scheduled work. Check CPU time and frame times on the same route in your game.
 
-Hold **W** or **↑** to cross. No install or account needed. The demo shares one renderer across two static zones. Separate sites use an explicit portal and keep their own game state.
+Flag urgent events explicitly so the affected zones wake up. If you only need one character’s position, read it directly.
 
-**Stalls when entering another area?** [Measure one round trip](INSTALL.md#crossing-diagnosis) with the existing CLI. Compare gate wait, draw calls and frame intervals without lowering resolution. Try `farshore feedback learn crossing` for three local examples.
+For the standalone skill, use `node scripts/start.mjs` with the same arguments. In MCP, call `farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}})`.
 
-## Try one request
-
-The command above runs from this repository. In the standalone skill use `node scripts/start.mjs` with the same arguments. With MCP use `farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}})` instead.
-
-For a supported world task this checks one bundled example and returns code, its limits and a project check. Here the three cells get 11, 3 and 0 updates over 11 ticks. This measures callback counts only. For other tasks the CLI returns a match or asks for context. No files change.
+[Keep quests and doors across maps](#world-memory) · [Connect existing scenes](#connect-two-threejs-scenes) · [Measure crossing stalls](INSTALL.md#crossing-diagnosis)
 
 ## Which skill fits this request?
 
@@ -275,13 +281,11 @@ Use a small tested module without sending your project to a service. Start with 
 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
-[Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
+[Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
 [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.20.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
-
-![Crossing from Pine Forest into Sunset Canyon](crossing.png)
 
 ## Run two independent worlds
 Use Node 22.13+ in a checkout. Run `npm ci` and `npm run demo`. Open http://127.0.0.1:4381 and hold W. Press Enter at the border. Turn with Q or E to return. Each port serves its own scene. The preview fetches one bounded JSON file from the other host. Crossing loads a new page.
