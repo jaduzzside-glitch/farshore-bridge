@@ -2,7 +2,7 @@
 name: farshore
 description: Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.
 metadata:
-  version: "0.20.0"
+  version: "0.21.0"
 ---
 
 ## Start with one request

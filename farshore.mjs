@@ -194,11 +194,31 @@ async function streamRoute(args){
  try{route=JSON.parse(text)}catch{throw Error('Expected a JSON array of [x,z] pairs on stdin')}
  return plan({size,radius,tileMiB,budgetMiB,route})
 }
+const compareUsage='farshore compare before.json after.json'
+async function compareLogs(files){
+ if(files.length!==2||files[0]===files[1]||files.some(f=>!f.endsWith('.json')))throw Error(compareUsage)
+ const logs=files.map(file=>{
+  let rows
+  try{rows=JSON.parse(read(root,file))}catch{throw Error('Expected local UTF-8 JSON files up to 1 MiB')}
+  if(!Array.isArray(rows)||!rows.length||rows.some((row,t)=>row?.t!==t))throw Error('Expected ticks 0 through N in order')
+  return rows
+ })
+ const [a,b]=logs
+ if(a.length!==b.length)throw Error('Unequal replay lengths')
+ const keys=Object.keys(a[0].facts??{})
+ if(!keys.length||logs.some(rows=>rows.some(({facts})=>Object.keys(facts??{}).length!==keys.length)))
+  throw Error('Expected a fixed set of named facts')
+ const {compareSchedules}=await import('./library/world-runtime.mjs')
+ const report=compareSchedules(a.length,t=>a[t],t=>b[t],{requiredFacts:keys,requireEvents:true})
+ if(report.firstMismatch)process.exitCode=2
+ return {ticks:a.length,...report}
+}
 async function main(){
+ if(process.argv[2]==='compare')return out(await compareLogs(process.argv.slice(3)))
  if(process.argv[2]==='stream')return out(await streamRoute(process.argv.slice(3)))
  if(process.argv[2]==='feedback')return out(await (await import('./library/feedback.mjs')).cli(process.argv.slice(3)))
  const {positionals,values}=parseArgs({allowPositionals:true,options:{evidence:{type:'boolean'},apply:{type:'boolean'},benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
- if(values.help||!positionals.length)return out({commands:[...commands,'stream'],stream:streamUsage,feedback:'farshore feedback learn or recall [frames|stream|gap|crossing] or pipe JSON into save / compare / suggest / draft / validate',usage:'Inside a project: farshore enhance [--file path] [--apply --url local-url] | optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose [--benchmark crossing --url local-url] | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
+ if(values.help||!positionals.length)return out({commands:[...commands,'stream','compare'],compare:compareUsage,stream:streamUsage,feedback:'farshore feedback learn or recall [frames|stream|gap|crossing] or pipe JSON into save / compare / suggest / draft / validate',usage:'Inside a project: farshore enhance [--file path] [--apply --url local-url] | optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose [--benchmark crossing --url local-url] | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
  if(cmd==='diagnose'&&values.benchmark==='crossing'){

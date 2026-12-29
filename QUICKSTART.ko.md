@@ -30,6 +30,16 @@ node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 
 보상을 두 번 주는 경우도 15회 호출하고 완료 상태까지 같지만 6틱의 두 번째 사건에서 불일치합니다. 네 번째 인수로 `{requiredFacts:['quest'],requireEvents:true}`를 주고 양쪽에서 매 틱 `events`에 사건 ID를 순서대로 담아 반환하세요. 사건이 없으면 `[]`를 씁니다. 필수 관측값이 없으면 검사를 중단합니다. 실제로 보상을 지급하지 말고 지급 요청만 기록하세요. 기준 실행 자체의 오류까지 검증하지는 않습니다.
 
+### 저장한 두 실행 기록 비교하기
+
+프로젝트 루트에서 `farshore compare before.json after.json`을 실행하세요. 같은 입력과 난수 시드로 기록한 UTF-8 JSON 파일 두 개가 필요합니다. 파일당 최대 1 MiB이며 아래와 같은 배열을 사용합니다.
+
+```json
+[{"t":0,"calls":3,"facts":{"quest":false},"events":[]},{"t":1,"calls":3,"facts":{"quest":true},"events":["reward"]}]
+```
+
+두 파일에 예제를 복사한 뒤 두 번째 파일에서 두 calls 값을 1로 바꾸면 6회에서 2회로 줄어듭니다. 두 번째 파일에서 reward를 한 번 더 넣으면 1틱의 사건 인덱스 1에서 불일치가 나옵니다. 종료 코드는 관측값 일치 0, 불일치 2, 입력 오류 1입니다. 호출 감소 여부는 verdict로 확인하세요. 틱은 0부터 연속이어야 하며 상태 항목 이름과 사건 순서를 보존하세요. 기록하지 않은 사건이나 난수 시드 일치 여부는 확인할 수 없습니다.
+
 독립 스킬에서는 같은 인수를 `node scripts/start.mjs`에 전달하세요. MCP에서는 `farshore_library({"goal":"멀리 있는 몹들 틱 낮춰줘","inputs":{"example":true}})`를 호출하세요.
 
 [맵을 넘어 퀘스트와 문 상태 유지하기](README.md#world-memory) · [기존 장면 연결하기](README.md#connect-two-threejs-scenes) · [구역 이동 중 끊김 측정하기](INSTALL.md#crossing-diagnosis)

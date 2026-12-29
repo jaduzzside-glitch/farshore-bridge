@@ -213,7 +213,7 @@ function worldTask(q){
 }
 
 const worldHints={
- compareSchedules:['Run isolated baseline and candidate steps with identical inputs. Require key facts and ordered events each tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
+ compareSchedules:['For recorded ticks use farshore compare before.json after.json with t, calls, facts and events. Replay identical inputs.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
  npcSimulation:['Keep full updates in detail and read adjacent XYZ via view.at(id,t). Pass urgent cells explicitly.','Compare positions at return and test an offscreen collision.'],
  ambientCrowd:['Use one lane per interchangeable crowd. Promote an interacting slot before assigning a quest.','Check the promoted ID and remaining population after reload.'],
  worldMemory:['Use stable IDs in private zones. Carry selected quest facts in a separate journey.','Leave and return. Check the door or quest and isolate equal IDs.'],
