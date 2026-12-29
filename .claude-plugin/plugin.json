@@ -1,7 +1,7 @@
 {
   "name": "farshore",
-  "version": "0.19.0",
-  "description": "Build a Three.js game or fix an existing world. Describe NPC lag or a quest reset to get one locally checked code example and when to skip it.",
+  "version": "0.20.0",
+  "description": "Skip repeated work in Three.js games. Describe NPC lag or a quest reset. Get one locally checked code example, its limits and a test for your game.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"
