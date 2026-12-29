@@ -1,4 +1,4 @@
-import {crossingHint,enhanceHint,starterPlan,existingProject,assetQuestion,intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
+import {worldPreview,crossingHint,enhanceHint,starterPlan,existingProject,assetQuestion,intent,preference,renderingQuestion,normalizeGoal,taskFocus,starterFor,base} from './goals.mjs'
 function similar(a,b){
  if(a.length<5||Math.abs(a.length-b.length)>1||!/^[a-z]+$/.test(a))return false
  let i=0
@@ -51,6 +51,7 @@ export function matchSkill(catalog,raw,focus=undefined){
  const q=normalizeGoal(raw)
  const task=focus??taskFocus(q)
  if(['skip','ambiguous'].includes(task))return null
+ if(task.startsWith('world:'))return worldPreview(task,q)
  if(task==='enhance')return {skill:'threejs-mobile-performance',...enhanceHint}
  if(task==='asset')return assetQuestion(q)
  if(task==='clarify')return renderingQuestion(q)

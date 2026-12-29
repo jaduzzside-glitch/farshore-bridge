@@ -39,7 +39,8 @@ export async function start(root,args){
  if(/\b(?:unity|godot|unreal|roblox|minecraft|2d)\b|유니티|언리얼|고도엔진|웹 제외|플러그인 없이 직접/i.test(args.goal))return {created:false,reason:'These starters target Three.js browser projects.'}
  args={...args,goal:normalizeGoal(args.goal)}
  const result=await library(null,{action:'pick',query:args.goal})
- if(result.api==='worldStream'||result.id==='glb')return {created:false,...result}
+ if(result.status==='clarify')return {created:false,...result}
+ if(result.id==='world-memory'||result.id==='world-runtime'||result.api==='worldStream'||result.id==='glb')return {created:false,...result}
  if(!(result.id==='bridge'&&result.diagnose)&&!args.mode&&/(기존|현재|existing|already built|my current)/i.test(args.goal)&&!fixExisting(args.goal)&&!unsupported(args.goal)){
    return {created:false,code:'EXISTING',next:'Inspect the existing project before choosing a targeted change.'}
  }

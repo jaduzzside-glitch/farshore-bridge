@@ -304,6 +304,8 @@ The destination loads only after a click. Previews are flat images. See LICENSE.
 
 ## World memory
 
+For a short request use `farshore-start --match "simulate distant NPCs less frequently"` or pass `{"goal":"맵 바꾸면 상자가 초기화돼"}` to `farshore_library`. A match gives the import, skill file, first step and verification. The preview leaves gameplay code untouched. Confirm a simulation bottleneck before changing NPC updates.
+
 Keep predictable work local. Send changes only when another consumer needs them. In a connected game, give each zone a private memory and use a separate journey for facts the player may carry. The cross starter records gate visits this way. Inspect `window.journeyChanges()` locally.
 
 ```js

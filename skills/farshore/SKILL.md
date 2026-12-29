@@ -1,6 +1,6 @@
 ---
 name: farshore
-description: Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.
+description: Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Schedule distant NPCs, preserve quests and doors across zones, replay NPC positions or sync nearby changes. NPC 최적화, 월드 기억, 퀘스트 유지, 상태 동기화. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.
 metadata:
   version: "0.18.0"
 ---

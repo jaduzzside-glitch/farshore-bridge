@@ -184,6 +184,55 @@ export const enhanceHint={
   cli:'farshore enhance',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md#edge-smoothing',
   scope:'Preview only with the main CLI. Requires an imported Three.js WebGLRenderer with no options. Preserve existing render settings.'
 }
+// Keep common terms (NPC, memory, map) from overriding unrelated tools.
+// Require a world entity and a requested operation before generic rendering.
+function worldTask(q){
+ const actor=/\bnpcs?\b|엔피씨|경비병|적 캐릭터|주민|군중|\b(?:guards?|crowds?|enemies|agents?)\b/i.test(q)
+ const zone=/월드|맵|구역|지역|장면|스테이지|\b(?:worlds?|maps?|zones?|levels?|scenes?|cells?)\b/i.test(q)
+ const thing=/사물|오브젝트|물체|상자|스위치|(?:^|\s)문(?:이|을|은|도|\s|$)|\b(?:objects?|entities|doors?|gates?|chests?)\b/i.test(q)
+ const quest=/퀘스트|인벤토리|먹은 아이템|획득한 아이템|\b(?:quests?|inventory)\b/i.test(q)
+ const state=/상태|진행|위치|좌표|변경|변화|\b(?:state|progress|position|coordinates?|changes?|changed)\b/i.test(q)
+ if(/길\s*찾기|최단\s*경로|대화|채팅|동영상|영상 편집|애니메이션|저장하지|기억하지|(?:do not|don.t) (?:save|remember|track|record)|animation|\b(?:pathfinding|shortest path|dialogue|chat|conversation|video|texture|shader|glb|gltf|gpu|draw calls?)\b/i.test(q))return
+ if(/이동|movement|move proposals?/i.test(q)&&/서버|플레이어|server|player/i.test(q)&&/검증|승인|validate|authori[sz]e|reject|verify/i.test(q))return 'movementHost'
+ if(!(actor||zone||thing||quest))return
+ if((actor||thing||state)&&/과거|되감|리플레이|(?:틱|초|분|프레임)\s*전|\b(?:replay|rewind|historical|(?:ticks?|frames?|seconds?) ago)\b/i.test(q))return 'timeline'
+ if((zone||actor||thing)&&/(?:패킷|packet|동기화|재전송|전송|\b(?:re)?sync|\bsend\b|replicat)/i.test(q)){
+  if(actor&&/미세|흔들|jitter|noise|tolerance/i.test(q))return 'visualSample'
+  if(/유실|누락|손실|복구|주변|근처|변경|변화|예산|\b(?:loss|lost|missing|recover|nearby|changed|changes|delta|bandwidth|budget)\b/i.test(q))return 'deliveries'
+ }
+ if(actor){
+  if(/순찰|patrol/i.test(q))return 'patrol'
+  const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther/i.test(q)
+  const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|\b(?:lag|fps|cpu|simulate|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
+  if(cost&&(distant||/많|수백|수천|마리|명|too many|hundreds|thousands|crowds?|군중|\d+\s*npcs?/i.test(q)))return 'simulation'
+ }
+ if((thing||actor||state)&&/공간별|구역별|셀별|공간\s*분할|spatial partition|per cell|partition by zone/i.test(q))return 'worldGrid'
+ if((quest||thing||actor||zone&&state)&&/기억|유지|저장|초기화|리셋|사라|닫혀|닫힘|남게|되돌아|날아|이어지|보존|persist|retain|remember|preserve|reset|forget|carry over|keep|lost|disappear|closes? again|sync.{0,32}across .{0,20}(?:maps|zones|levels)/i.test(q)
+   &&(zone||quest||thing&&state||actor&&state||/열어\s*둔\s*문/.test(q)))return 'worldMemory'
+ if(actor&&/최적화|버벅|끊겨|렉|랙|optimi[zs]e|stutter|laggy/i.test(q)&&!/렌더|해상도|픽셀|그래픽|resolution|graphics|render/i.test(q))return 'ask'
+}
+
+const worldHints={
+ worldMemory:['Use stable IDs in private zones. Carry selected quest facts in a separate journey.','Leave and return. Check the door or quest and isolate equal IDs.'],
+ simulation:['Use worldGrid and simulation once per tick. Keep urgent events active.','Compare CPU time on the same route and check wake-up state.'],
+ timeline:['Record each tick with timeline(memory). Query history.at(t) within retention. Past data requires a recording.','Compare a tick before a turn or despawn with a known sample.'],
+ deliveries:['Use subscriptions and deliveries with acknowledged cursors on authorized cells. Retry deferred packets.','Drop an update and compare repaired state and JSON bytes.'],
+ worldGrid:['Give stable entities home cells. Query nearby XZ cells only.','Check negative coordinates and independent cell recovery.'],
+ visualSample:['Bound visual position error only. Keep gameplay and collision state exact.','Measure maximum deviation and confirm immediate corrections at turns.'],
+ patrol:['Sample patrol(a,b,oneWayTicks) at elapsed ticks on an unobstructed segment.','Check both endpoints and return direction.'],
+ movementHost:['Use authenticated owner IDs, host ticks and a swept collision check. Supply your own transport.','Reject stale, duplicate and blocked moves.']
+}
+export function worldPreview(focus,query){
+ if(!focus?.startsWith('world:'))return
+ const api=focus.slice(6)
+ if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'NPC 이동·행동 계산이 느린가요, 화면에 그리는 과정이 느린가요?':'Is the bottleneck NPC simulation or drawing the characters?'}
+ if(!Object.hasOwn(worldHints,api))return
+ const id=api==='worldMemory'?'world-memory':'world-runtime'
+ const [next,verify]=worldHints[api]
+ const imports={simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
+ return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',next,verify,guide:base+'solve/worlds.json'}
+}
+
 export function taskFocus(raw,{pair=false,renderer=false}={}){
  const q=normalizeGoal(raw)
  if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
@@ -196,6 +245,10 @@ export function taskFocus(raw,{pair=false,renderer=false}={}){
  const check=!align&&!transition&&(boundaryCheck(q)||(pair&&physical&&boundaryCheck('두 맵 '+q)))
  if([glb,stream,transition,align,check].filter(Boolean).length>1)return 'ambiguous'
  if(glb)return 'glb'
+ if(!align&&!check&&!transition&&!physical&&!pageTask(q)){
+  const api=worldTask(q)
+  if(api)return 'world:'+api
+ }
  if(stream)return 'stream'
  if(transition)return 'transition'
  if(align)return 'align'
@@ -266,6 +319,7 @@ export function matchSkill(catalog,raw,focus=undefined){
  const q=normalizeGoal(raw)
  const task=focus??taskFocus(q)
  if(['skip','ambiguous'].includes(task))return null
+ if(task.startsWith('world:'))return worldPreview(task,q)
  if(task==='enhance')return {skill:'threejs-mobile-performance',...enhanceHint}
  if(task==='asset')return assetQuestion(q)
  if(task==='clarify')return renderingQuestion(q)
@@ -285,7 +339,7 @@ export function matchSkill(catalog,raw,focus=undefined){
 }
 
 const catalog={"coalesce":{"tags":"dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기","en":"Share identical in-flight requests","ko":"중복 요청 한 번만 실행"},"pool":{"tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리","en":"Limit concurrent jobs in input order","ko":"동시 작업 수 제한"},"latest":{"tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","en":"Ignore stale search responses","ko":"마지막 검색 결과만 표시"},"lru":{"tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","en":"Evict least recently used entries","ko":"오래 안 쓴 캐시 항목 정리"},"chunks":{"tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","en":"Diff nearby world chunks","ko":"이동한 구역만 불러오고 해제"},"terrain":{"tags":"terrain island mountain ground 지형 산 섬 높이","en":"Seeded island with height queries","ko":"재현 가능한 섬과 지형 높이"},"camera":{"tags":"camera follow orbit zoom 카메라 회전 추적 줌","en":"Frame-rate independent orbit zoom","ko":"프레임 속도에 맞춘 궤도 카메라"},"path":{"tags":"pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색","en":"Find a shortest path around walls","ko":"장애물을 피하는 최단 경로 찾기"},"stream":{"tags":"unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소","en":"Cancel pending loads and release stale assets","ko":"비동기 구역 로딩 취소와 자원 해제"},"ttl":{"tags":"ttl expiry expiration time cache 만료 시간 유효기간 캐시","en":"Expire cached values after a timeout","ko":"유효 시간이 지난 캐시 만료"},"debounce":{"tags":"typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창","en":"Debounce bursts of search input","ko":"연속 입력이 멈춘 뒤 한 번 실행"},"city":{"tags":"blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape","en":"Blender to Three.js walkable open world city starter","ko":"블렌더 도시 생성과 3D 오픈월드 걷기"},"quality":{"tags":"scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질","en":"Diagnose scroll jank, low FPS or blurry 3D","ko":"스크롤 끊김과 3D 렉 진단·화질 조절"}}
-const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:4cc55f3b5b4b75af9ca6473f1674996988d9c8b02ed640a20e9959cef78a12d5","bytes":720191},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:83726888ab5cd5aaedae0b1225192afdb6be3ed26630259cd0ea9b4c2ca97e63","bytes":8788},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:1397dc96445f40b58c8de0df8697c0745b4b48ed0328aef81c15011838a93d66","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:eec6b9c382396349d78636c069bee14cf89a575a2eefcd6a1678c1ff1c326f0f","bytes":4704}}
+const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:6b9b1551f471423841ef59fc3c827f953e0f71d7b45a8f1efe35cadd08cdc7ff","bytes":722821},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:83726888ab5cd5aaedae0b1225192afdb6be3ed26630259cd0ea9b4c2ca97e63","bytes":8788},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:1397dc96445f40b58c8de0df8697c0745b4b48ed0328aef81c15011838a93d66","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:eec6b9c382396349d78636c069bee14cf89a575a2eefcd6a1678c1ff1c326f0f","bytes":4704}}
 export const searchModules=goal=>find(catalog,goal)
 export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}

@@ -1,7 +1,7 @@
 // Keep the small pre-install map tied to the actual downloadable archives.
 export function buildSkillMap(base,records){
  const routes=[
-  ['farshore','Build a playable 3D browser game or connect maps','웹게임 렌더링, 월드 연결','Reuse controls and a scene. Skip still images and video.'],
+  ['farshore','Build a 3D browser game, connect maps, schedule NPCs or replay world state','웹게임 렌더링, 월드 연결, NPC 최적화, 퀘스트 유지','Reuse controls and a scene. Skip still images and video.'],
   ['threejs-mobile-performance','Fix frame drops or blurry WebGL graphics','기존 게임 끊김, 화질','Profile the existing canvas before changing resolution.'],
   ['threejs-world-streaming','Stream nearby terrain in large maps','주변 청크만 로딩','Requires separately loadable XZ cells.'],
   ['blender-threejs-glb','Inspect Blender GLB size and textures','GLB 병목 분석','Read metadata locally. Does not edit the model.']

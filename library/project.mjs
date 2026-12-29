@@ -108,7 +108,7 @@ function renderer(text,profile,enhance){
 export async function analyze(root,{goal='',file='',enhance=false}={}){
  const initial=goal?localFocus(root,goal):'all'
  // Avoid even walking the project for a new starter or a tool-only request.
- if(['skip','ambiguous','other','stream','page'].includes(initial)){
+ if(initial.startsWith('world:')||['skip','ambiguous','other','stream','page'].includes(initial)){
   return {intent:initial,findings:[],actions:[],match:chooseSkill(goal,initial)}
  }
  const files=inventory(root),seen=new Set(files),findings=[],actions=[]

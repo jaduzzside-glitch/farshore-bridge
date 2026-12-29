@@ -36,6 +36,7 @@ export function publishMatcher({base,rows,skillMap,emit}){
   '', '- [Skill details and SHA-256 digests]('+base+'skill-map.json)',
   '- [MCP and project entry points]('+base+'start.json)',
   '- [Starter ZIPs and examples]('+base+'solve/threejs-game-starter.json)',
+  '- [NPC scheduling, quest memory, world replay and selective sync]('+base+'solve/worlds.json) · Send the symptom to farshore_library as goal for one API and a verification step.',
   '- [Map crossings and gap checks]('+base+'solve/worlds.json)',
   '- [Install and rollback](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)',
   '- [Reusable JS modules]('+base+'solve/index.json)',

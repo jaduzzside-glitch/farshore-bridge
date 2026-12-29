@@ -17,7 +17,7 @@ export async function definitions(){
 }
 const automatic={
  name:'farshore_library',
- description:'Send a short goal to select a local 3D or JS tool. Preview only. No writes. Omit inputs until requested. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.',
+ description:'Send a short goal to select a local 3D or JS tool for NPC scheduling, world memory, replay or sync. Preview only. No writes. Omit inputs until requested. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.',
  annotations:{readOnlyHint:true,openWorldHint:false,destructiveHint:false},
  inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
   goal:{type:'string',minLength:1,maxLength:512},inputs:{type:'object',description:'Only requested data, e.g. path, url or tile budget fields.'}
@@ -49,7 +49,7 @@ export function selectTools(root,selection=''){
  return [...entries].map(([id,entry])=>{
   if(id!=='library')return entry
   const tool=entry.tool
-  tool.description='Pass goal alone for automatic local tool selection and read-only preview (3D, GLB, streaming, JS). Or use action with query for module search, installation and review. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.'
+  tool.description='Pass goal alone for automatic local tool selection and read-only preview (3D, NPC scheduling, persistent quests, replay, world sync, GLB, streaming, JS). Or use action with query for module search, installation and review. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.'
   Object.assign(tool.inputSchema.properties,automatic.inputSchema.properties)
   return {tool,run:args=>args&&Object.hasOwn(args,'goal')?dispatch(args):entry.run(args)}
  })

@@ -22,6 +22,14 @@ try{
   assert((await page.getAttribute('#skill-guide','href')).endsWith(path))
   assert.equal(await page.locator('[data-start]:visible').count(),0)
  }
+ for(const [query,api] of [['NPC가 너무 많아서 끊겨','simulation'],['Preserve quest state across zones','worldMemory'],['Replay NPC position 500 ticks ago','timeline']]){
+  await page.fill('#search',query)
+  assert((await page.textContent('#skill-match span')).includes(api))
+  assert.equal(await page.getAttribute('[data-copy]','data-copy'),'solve/worlds.json')
+  assert((await page.getAttribute('[data-copy]','data-runtime')).includes(api))
+  assert.equal(await page.locator('[data-start]:visible').count(),0)
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ }
  await page.fill('#search','블렌더로 만든 건물이 너무 무거워')
  assert(await page.isVisible('#skill-match[data-clarify]'))
  assert(!await page.isVisible('#skill-zip'))

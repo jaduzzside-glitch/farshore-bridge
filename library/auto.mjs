@@ -1,6 +1,6 @@
 // Read-only routing. Inputs are data, never function names, shell commands or permissions.
 import {localFocus} from './context.mjs'
-import {starterPlan,existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
+import {worldPreview,starterPlan,existingProject,assetQuestion,normalizeGoal,renderingQuestion,unsupported,pageTask,preference} from './goals.mjs'
 const streamKeys=['route','size','radius','tileMiB','budgetMiB']
 const allowed=['path','url',...streamKeys]
 const skip=reason=>({status:'skip',reason})
@@ -18,6 +18,7 @@ export async function route(root,args,entries){
  const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')
  if(!goal)return clarify()
  let focus=localFocus(root,goal)
+ if(focus==='world:ask')return worldPreview(focus,goal)
  if(focus==='asset'){
   if(typeof inputs.path!=='string'||!/\.glb$/i.test(inputs.path))return assetQuestion(goal)
   focus='glb'

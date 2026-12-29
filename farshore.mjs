@@ -129,7 +129,7 @@ async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
     glb:findings.length===1&&findings[0].next?findings[0].next:findings.length?'Review individual metadata reports. Confirm timing in the renderer.':'Supply a local GLB path to inspect_blender_glb.',
     pair:findings.length?'Check the static pair report and test real collision both ways.':'Provide matching v1 boundary exports.'
    }
-   result.next=result.match.question||result.match.cli||result.match.scope||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'
+   result.next=result.match.question||result.match.cli||result.match.scope||(intent.startsWith('world:')&&result.match.next)||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'
   }
   return result
  }

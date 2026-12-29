@@ -4,14 +4,14 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {crossingHint,enhanceHint,starterPlan,taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
+import {worldPreview,crossingHint,enhanceHint,starterPlan,taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
 import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
 export const chooseSkill=(goal,focus)=>matchSkill(catalog,goal,focus)
 const ids=Object.keys(catalog)
 const actions=['pick','tasks','search','inspect','presets','plan','install','undo']
-export const tool={name:'farshore_library',description:'Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
+export const tool={name:'farshore_library',description:'Route NPC simulation, world state, replay and selective sync. Stream nearby open world chunks, align Three.js entrances, check map gaps and frame drops during world transitions. Reuse JS modules. Adaptive resolution for lag or blurry graphics, dedupe fetches, concurrency, debounce, TTL, chunks, pathfinding, terrain or camera. Use pick for one fix, search for alternatives. Use farshore_start_3d for a new game.',
  inputSchema:{type:'object',additionalProperties:false,properties:{
  action:{type:'string',enum:actions},query:{type:'string'},offset:{type:'integer',minimum:0},modules:{type:'array',items:{type:'string',enum:ids},uniqueItems:true}}}}
 const hash=b=>createHash('sha256').update(b).digest('hex')
@@ -66,7 +66,8 @@ export async function library(root,args={}){
    const question=assetQuestion(query)
    return action==='pick'?{id:null,nextAction:'clarify',...question}:{matches:[],nextAction:'clarify',...question}
   }
-  const task=preview(focus)
+  const task=worldPreview(focus,query)??preview(focus)
+  if(task?.question)return action==='pick'?{id:null,nextAction:'clarify',...task}:{matches:[],nextAction:'clarify',...task}
   if(task&&(action==='pick'||focus!=='transition')){
    return action==='pick'?task:{matches:[task],nextAction:'pick'}
   }
