@@ -5,6 +5,7 @@ import {deepStrictEqual} from 'node:assert'
 
 // Explain what the checked values mean and when the extra machinery loses.
 const criteria={
+ compareSchedules:['Quest event at tick 6, visit at 10. Compare distance alone and explicit wake against full updates.','Only selected facts are checked. Replay isolated worlds with identical inputs and seeds.'],
  npcSimulation:['Adjacent X at ticks 0,5 and authoritative X at entry 6','Read a few known actors directly. Sparse updates can be smaller.'],
  ambientCrowd:['Remaining walkers and same position after promotion','Use individual actors for unique histories or obstacle avoidance.'],
  worldMemory:['Same gate ID keeps independent open flags in two zones','Keep existing saves if IDs are already scoped.'],
@@ -17,6 +18,25 @@ const criteria={
  movementHost:['Accept wrong owner, valid owner and duplicate respectively','Requires trusted ticks, authentication and swept collision.']
 }
 const examples={
+ compareSchedules:[['compareSchedules','worldGrid','simulation'],({compareSchedules,worldGrid,simulation})=>{
+  function run(mode){
+   const grid=worldGrid('demo',{size:10})
+   const zones=[[0,0],[10,0],[20,0]]
+   for(const pos of zones)grid.cell(...pos)
+   const step=simulation(grid,{radius:1,interval:5})
+   let quest=false
+   return t=>{
+    const party=[zones[t===10?2:0]]
+    const urgent=mode==='wake'&&t===6?[zones[2]]:[]
+    const calls=step(t,mode==='full'?zones:party,({x})=>{
+     if(t===6&&x===2)quest=true
+    },urgent)
+    return {calls,facts:{quest}}
+   }
+  }
+  return ['distance','wake'].map(mode=>compareSchedules(11,run('full'),run(mode)))
+ },[{before:33,after:14,firstMismatch:{t:6,key:'quest'},verdict:'mismatch'},
+    {before:33,after:15,firstMismatch:null,verdict:'fewer-calls'}]],
  npcSimulation:[['worldGrid','npcSimulation'],({worldGrid,npcSimulation})=>{
   const grid=worldGrid('lane',{size:10})
   grid.cell(10,0).npc('guard',0,'walk',[12,0,0],[1,0,0])

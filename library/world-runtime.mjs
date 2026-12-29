@@ -78,6 +78,34 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
  }
 }
 
+// Compare two isolated, deterministic replays. Only expose the first differing
+// field name, never the game's values. Each step supplies a flat snapshot.
+export function compareSchedules(ticks,reference,candidate){
+ requireValue(tick(ticks)&&ticks>0&&typeof reference==='function'&&typeof candidate==='function'&&reference!==candidate,'Expected two separate runs')
+ function sample(step,t){
+  const {calls,facts}=step(t)
+  requireValue(tick(calls)&&facts&&[Object.prototype,null].includes(Object.getPrototypeOf(facts))
+   &&Object.keys(facts).length>0&&Object.values(facts).every(v=>v===null||finite(v)||typeof v==='boolean'||typeof v==='string'),'Expected calls and named scalar facts')
+  return {calls,facts:{...facts}}
+ }
+ let before=0,after=0,firstMismatch=null
+ for(let t=0;t<ticks;t++){
+  const a=sample(reference,t),b=sample(candidate,t)
+  before+=a.calls
+  after+=b.calls
+  requireValue(tick(before)&&tick(after),'Call count overflow')
+  if(!firstMismatch){
+   for(const key of new Set([...Object.keys(a.facts),...Object.keys(b.facts)])){
+    if(!Object.hasOwn(a.facts,key)||!Object.hasOwn(b.facts,key)||a.facts[key]!==b.facts[key]){
+     firstMismatch={t,key}
+     break
+    }
+   }
+  }
+ }
+ return {before,after,firstMismatch,verdict:firstMismatch?'mismatch':after<before?'fewer-calls':'no-reduction'}
+}
+
 // Trusted local projection. No game actions, object fields or authority cross
 // into the motion callback. The next update replaces anchors for changed IDs.
 function trackMotion(){

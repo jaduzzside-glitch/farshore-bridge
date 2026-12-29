@@ -1,6 +1,7 @@
 import {simulation,worldGrid} from './library/world-runtime.mjs'
 
 const hints={
+ compareSchedules:'같은 입력으로 원본과 최적화 버전을 실행하세요. 매 틱 퀘스트 상태가 같은지 확인한 뒤 갱신 횟수를 비교하세요.',
  npcSimulation:'옆 구역은 이동 정보로 좌표를 추정합니다. 다시 접근할 때 위치를 비교하고, 충돌 같은 사건은 즉시 처리하세요.',
  ambientCrowd:'익명 행인은 경로별로 묶고 상호작용한 인물은 독립 NPC로 바꾸세요.',
  simulation:'가까운 NPC는 매번, 먼 NPC는 간격을 두고 계산하세요. 같은 경로에서 CPU 시간과 복귀 시 위치를 비교하세요.',

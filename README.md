@@ -24,6 +24,10 @@ node start.mjs --try "Update distant NPCs less often"
 
 Flag urgent events explicitly so the affected zones wake up. If you only need one character’s position, read it directly.
 
+**Would thinning updates silently break a quest?** Run `node start.mjs --try "Verify distant NPC updates do not miss quest events"`. In a second fixture, a quest completes at tick 6 and the player visits at tick 10. Distance alone makes 14 calls and misses the event. Explicitly waking the affected zone makes 15 and matches the 33-call reference at every tick.
+
+For your own test, import `compareSchedules` from `farshore-web-bridge/world-runtime`. Pass a tick count and two independent step functions with identical inputs and random seeds. Each receives tick t starting at zero and returns `{calls, facts: {quest, doorOpen}}`. Use named boolean, string, finite number or null values. Check `firstMismatch` before comparing calls. Only supplied facts are checked. The host supplies urgent events.
+
 For the standalone skill, use `node scripts/start.mjs` with the same arguments. In MCP, call `farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}})`.
 
 [Keep quests and doors across maps](#world-memory) · [Connect existing scenes](#connect-two-threejs-scenes) · [Measure crossing stalls](INSTALL.md#crossing-diagnosis)

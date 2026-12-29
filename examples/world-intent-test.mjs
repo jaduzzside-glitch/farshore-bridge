@@ -16,6 +16,8 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['멀리 있는 NPC 연산 줄여도 퀘스트가 안 깨지는지 검증해줘','compareSchedules'],
+ ['Verify distant NPC updates do not miss quest events','compareSchedules'],
  ['Show positions of NPCs in neighboring zones','npcSimulation'],
  ['옆 구역 NPC 위치 보여줘','npcSimulation'],
  ['옆구역 엔피씬 좌표만 읽음 더 간소하니까','npcSimulation'],
@@ -95,7 +97,7 @@ for(const goal of ['옆 구역 NPC 한 명 좌표만 필요해','Show the positi
 assert.equal(cli('start.mjs','--try','NPC 최적화').status,'clarify')
 assert.equal(cli('start.mjs','--try','웹 3D 게임 만들어줘').mode,'walk')
 const cases=new Map([...original,...variants].map(([q,api])=>[api,q]))
-assert.equal(cases.size,10)
+assert.equal(cases.size,11)
 for(const [api,query] of cases){
  const match=recommend(query)
  assert.equal(match.afterReviewInSkillFolder,'node scripts/start.mjs --example '+api)
