@@ -4,6 +4,26 @@ import * as runtime from '../docs/library/world-runtime.mjs'
 import {deepStrictEqual} from 'node:assert'
 
 const examples={
+ npcSimulation:[['worldGrid','npcSimulation'],({worldGrid,npcSimulation})=>{
+  const grid=worldGrid('lane',{size:10})
+  grid.cell(10,0).npc('guard',0,'walk',[12,0,0],[1,0,0])
+  const positions=[]
+  const step=npcSimulation(grid,{
+   motion:({view,t})=>positions.push(view.at('guard',t)[0]),
+   detail:({memory,t})=>positions.push(memory.at('guard',t).x)
+  })
+  step(0,[[0,0]])
+  step(5,[[0,0]])
+  step(6,[[10,0]])
+  return positions
+ },[12,17,18]],
+ ambientCrowd:[['ambientCrowd','worldGrid'],({ambientCrowd,worldGrid})=>{
+  const crowd=ambientCrowd({count:10000,from:[0,0,0],to:[40,0,0],duration:200})
+  const cell=worldGrid('street').cell(0,0)
+  const first=crowd.at(17,100)
+  crowd.promote(17,100,cell,'guide')
+  return [crowd.remaining,cell.at('guide',100).x===first.position[0]]
+ },[9999,true]],
  worldMemory:[['worldMemory'],({worldMemory})=>{
   const forest=worldMemory('demo/forest'),town=worldMemory('demo/town')
   forest.object('gate',{open:true})

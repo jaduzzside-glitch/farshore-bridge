@@ -67,9 +67,12 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
    const k=entity(kind,id)
    check(!records.has(k),'Duplicate checkpoint entry')
    records.set(k,merge(undefined,kind,set))
+   if(kind==='npc')seen.set(id,set.at)
   }
   check(records.size<=revision,'Invalid checkpoint revision')
  }
+ let lastMotion=revision
+ const moved=(kind,patch)=>kind==='npc'&&(!patch||Object.keys(patch).some(field=>field!=='action'))
  function commit(kind,id,set){
   const k=entity(kind,id),old=records.get(k)
   if(set===null&&!old)return false
@@ -81,7 +84,27 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
   else records.delete(k)
   if(history)log[revision%history]=[kind,id,patch]
   revision++
+  if(moved(kind,patch))lastMotion=revision
   return true
+ }
+ // Projection for adjacent cells. Reuse the NPC index and the bounded edit log.
+ // Each changed NPC gets an absolute anchor so missed intermediate turns cannot drift.
+ function motionChanges(cursor){
+  if(cursor)check(cursor.scope===scope,'Wrong motion stream')
+  const rev=cursor?.motionRev
+  if(Number.isSafeInteger(rev)&&rev>=lastMotion&&rev<=revision)return {scope,motionRev:revision,base:rev,rows:[]}
+  const full=!Number.isSafeInteger(rev)||rev<revision-log.length||rev>revision
+  const ids=full?seen.keys():new Set()
+  if(!full)for(let i=rev;i<revision;i++){
+   const [kind,id,patch]=log[i%history]
+   if(moved(kind,patch))ids.add(id)
+  }
+  const rows=[]
+  for(const id of ids){
+   const s=records.get('npc/'+id)
+   rows.push(s?[id,s.at,s.x,s.y,s.z,s.vx,s.vy,s.vz]:[id])
+  }
+  return {scope,motionRev:revision,base:full?null:rev,rows}
  }
  function snapshot(){
   const rows=[]
@@ -102,7 +125,7 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
   return {v:1,scope,base:cursor.rev,rev:revision,rows}
  }
  return {
-  snapshot,changes,
+  snapshot,changes,motionChanges,
   observedAt(id){
    const state=records.get(entity('npc',id))
    return seen.get(id)??state?.at

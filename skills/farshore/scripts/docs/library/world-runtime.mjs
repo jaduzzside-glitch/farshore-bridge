@@ -46,6 +46,16 @@ export function visualSample(memory,id,t,action,position,velocity,{distance=0,er
  return memory.npc(id,t,action,position,velocity,tolerance)
 }
 
+function visibleCells(grid,observers,urgent,radius){
+  const active=new Map()
+  function include(entry){
+   if((active.get(entry.scope)?.distance??Infinity)>entry.distance)active.set(entry.scope,entry)
+  }
+  for(const [x,z] of observers)for(const entry of grid.nearby(x,z,radius))include(entry)
+  for(const [x,z] of urgent)for(const entry of grid.nearby(x,z,0))include(entry)
+  return active
+}
+
 // Use one scheduler per simulation. Combine observers before dispatching.
 export function simulation(grid,{radius=2,interval=10,start=0}={}){
  requireValue(tick(interval)&&interval>0&&tick(start)&&tick(radius)&&radius<=64,'Invalid schedule')
@@ -53,12 +63,7 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
  let now=start
  return function advance(t,observers,run,urgent=[]){
   requireValue(tick(t)&&t>=now&&typeof run==='function','Invalid simulation tick')
-  const active=new Map()
-  function include(entry){
-   if((active.get(entry.scope)?.distance??Infinity)>entry.distance)active.set(entry.scope,entry)
-  }
-  for(const [x,z] of observers)for(const entry of grid.nearby(x,z,radius))include(entry)
-  for(const [x,z] of urgent)for(const entry of grid.nearby(x,z,0))include(entry)
+  const active=visibleCells(grid,observers,urgent,radius)
   now=t
   let updated=0
   for(const entry of active.values()){
@@ -70,6 +75,78 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
    updated++
   }
   return updated
+ }
+}
+
+// Trusted local projection. No game actions, object fields or authority cross
+// into the motion callback. The next update replaces anchors for changed IDs.
+function trackMotion(){
+ const anchors=new Map()
+ let cursor
+ function update(memory){
+  if(cursor?.motionRev===memory.cursor.rev)return 0
+  const {scope,motionRev,base,rows}=memory.motionChanges(cursor)
+  if(base===null)anchors.clear()
+  for(const row of rows){
+   if(row.length===1)anchors.delete(row[0])
+   else anchors.set(row[0],row)
+  }
+  cursor={scope,motionRev}
+  return rows.length
+ }
+ function at(id,t){
+  const a=anchors.get(id)
+  if(!a)return
+  const dt=t-a[1]
+  requireValue(tick(t)&&dt>=0,'Invalid projection time')
+  const position=[a[2]+dt*a[5],a[3]+dt*a[6],a[4]+dt*a[7]]
+  requireValue(xyz(position),'Position out of range')
+  return position
+ }
+ return {update,clear:()=>anchors.clear(),view:Object.freeze({at,ids:()=>anchors.keys(),get count(){return anchors.size}})}
+}
+
+// One host per observer group. Only detail() can touch authoritative state.
+// Always supply offscreen interactions in urgent. Never use prediction for hits.
+export function npcSimulation(grid,{radius=1,interval=5,start=0,detail,motion,sleep=()=>{}}={}){
+ requireValue(tick(interval)&&interval>0&&tick(start)&&tick(radius)&&radius<=64,'Invalid schedule')
+ requireValue([detail,motion,sleep].every(fn=>typeof fn==='function'),'Expected simulation callbacks')
+ const tracked=new Map(),lastDetail=new WeakMap()
+ let now=start
+ return function step(t,observers,urgent=[]){
+  requireValue(tick(t)&&t>=now,'Invalid simulation tick')
+  const active=visibleCells(grid,observers,urgent,radius)
+  const counts={detail:0,motion:0,sleep:0,rows:0}
+  now=t
+  for(const scope of tracked.keys())if(!active.has(scope)){
+   tracked.get(scope).track?.clear()
+   sleep(scope)
+   tracked.delete(scope)
+   counts.sleep++
+  }
+  for(const entry of active.values()){
+   const {scope,memory,distance}=entry
+   const prior=tracked.get(scope)
+   const near=distance>0
+   const changed=!prior||near!==!!prior.track
+   const elapsed=t-(prior?.at??start)
+   if(!changed&&elapsed<(near?interval:1))continue
+   if(near){
+    const track=prior?.track??trackMotion()
+    const rows=track.update(memory)
+    motion({scope,t,elapsed,entered:changed,view:track.view,rows})
+    tracked.set(scope,{at:t,track})
+    counts.rows+=rows
+    counts.motion++
+   }else{
+    detail({...entry,t,elapsed:t-(lastDetail.get(memory)??start),entered:changed})
+    prior?.track?.clear()
+    lastDetail.set(memory,t)
+    tracked.set(scope,{at:t})
+    counts.detail++
+   }
+  }
+  return counts
  }
 }
 
@@ -253,4 +330,33 @@ export function movementHost(memory,{speed,canTraverse}){
   return true
  }
  return {issue,accept,cancel:id=>pending.delete(id)}
+}
+
+// One reversible patrol lane for interchangeable background extras.
+// Store exceptions only. An interaction promotes a slot to a real, stopped NPC.
+export function ambientCrowd({count,from,to,duration,seed=0,claimed=[]}){
+ requireValue(tick(count)&&count>0&&count<=0xffffffff&&tick(seed)&&seed<=0xffffffff,'Invalid crowd')
+ const walk=patrol(from,to,duration)
+ const a=[...from],b=[...to],period=2*duration
+ requireValue(tick(period*2)&&Array.isArray(claimed),'Invalid crowd clock')
+ const removed=new Set(claimed)
+ const slotValid=i=>tick(i)&&i<count
+ requireValue(removed.size===claimed.length&&claimed.every(slotValid),'Invalid crowd slots')
+ function at(slot,t){
+  requireValue(slotValid(slot)&&tick(t),'Invalid crowd sample')
+  if(removed.has(slot))return
+  // Fixed phase per slot. Never step the whole crowd when a zone wakes.
+  const phase=Math.floor(((Math.imul(slot,2654435761)+seed)>>>0)/4294967296*period)
+  return walk(t%period+phase)
+ }
+ function promote(slot,t,memory,id){
+  const sample=at(slot,t)
+  requireValue(sample&&!memory.read('npc',id),'Slot or NPC already taken')
+  memory.npc(id,t,'idle',sample.position)
+  removed.add(slot)
+ }
+ return {
+  at,promote,get remaining(){return count-removed.size},
+  snapshot:()=>({count,from:[...a],to:[...b],duration,seed,claimed:[...removed]})
+ }
 }

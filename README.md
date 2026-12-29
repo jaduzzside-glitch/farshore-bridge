@@ -353,6 +353,32 @@ console.log(client.reader(nearby[0].scope).read('object', 'gate'), deferred)
 6. Call `timeline(memory,{stride:64,keep:4,onEvict}).record(t)` on a retained timeline at the end of every tick. Use `history.at(t).npc(id)` or `history.at(t).read('object',id)`. Archive evicted segments synchronously and append `history.save()` to query trusted saved segments with `replay(segments,t)`. Store the simulation clock too. This reproduces sampled state, including any visual approximation. It cannot recover events between samples.
 7. One trusted `movementHost(memory,{speed,canTraverse})` assigns straight moves via `issue(owner,id,from,to)`. A worker returns `proposeMove(job,direction)`. The host calls `accept(authenticatedOwner,proposal,currentTick)` at the assigned end tick and commits an idle endpoint only on success. Implement synchronous swept collision and game rules in `canTraverse(id,start,end,from,to)`. Reissue after external changes. Cancel outstanding assignments when ownership changes. Reissue jobs after host restart. Keep the host and worker on matching versions. Provide authentication, networking and authoritative time in your game. No connection is opened by this library.
 
+### NPC detail by distance
+
+For a few known actors call `memory.at(id,t)` directly. When many observers share zones and distant actors only need visual positions, try `farshore-start --example npcSimulation`. Use one scheduler for each trusted observer group. Try `farshore-start --example ambientCrowd` for interchangeable background walkers.
+
+```js
+import {worldGrid,npcSimulation} from 'farshore-web-bridge/world-runtime'
+const grid = worldGrid('demo-session', {size:64})
+grid.cell(70,0).npc('guide',0,'walk',[70,0,0],[0.1,0,0])
+const step = npcSimulation(grid, {
+  interval:5,
+  detail({memory,t,elapsed,entered}) { /* reconcile with game physics here */ },
+  motion({scope,view,t}) {
+    for (const id of view.ids()) console.log(scope,id,view.at(id,t))
+  },
+  sleep(scope) { /* release visual proxies here */ }
+})
+step(0, [[0,0]])            // adjacent
+step(1, [[0,0]], [[70,0]])  // urgent interaction
+step(2, [[70,0]])           // full detail
+```
+
+- Call once per tick with all observers. Nearby views contain IDs and absolute motion anchors. Query XYZ between refreshes using the shared clock. The view clears on sleep or upgrade. `elapsed` in detail counts ticks since the previous full update or start. Reconcile from authoritative state when entering. Keep migrations explicit.
+- Offscreen cells sleep unless the host submits an urgent cell. Report hits, deaths, teleports and other gameplay events immediately. Predict only uninterrupted motion. This local helper does not discover collisions, route network packets or hide NPC identities. Keep private state on an authorized host.
+- `ambientCrowd` represents one unobstructed back-and-forth lane. Give each group a seed. Query only visible slots with `at(slot,t)`. Call `promote(slot,t,memory,id)` to stop a walker and transfer it to a real NPC at its current position. Save the group snapshot with the cell checkpoint and clock. Restore via `ambientCrowd(saved)`. Storage grows with claimed slots. Use individual NPCs for unique histories or independent decisions.
+- Run `node examples/npc-detail.mjs` in a checkout for a sampled-position comparison against full state deltas. JSON sizes reflect different field selections. Measure CPU, frame time and visual error in your game before adopting.
+
 ## Connect two Three.js scenes
 ### Continuous same-origin corridors
 

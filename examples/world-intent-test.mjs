@@ -16,6 +16,11 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['옆구역 엔피씬 좌표만 읽음 더 간소하니까','npcSimulation'],
+ ['옆 구역 NPC는 좌표만 읽고 싶어','npcSimulation'],
+ ['Track distant NPC positions only','npcSimulation'],
+ ['배경 군중 만 명은 그룹으로 묶어줘','ambientCrowd'],
+ ['Promote background pedestrians on demand','ambientCrowd'],
  ['멀리 있는 몹들 틱 낮춰줘','simulation'],
  ['Only process NPCs near the camera','simulation'],
  ['NPCs tank the frame rate in crowded towns','simulation'],
@@ -80,7 +85,7 @@ const goal=original[0][0]
 const cli=(...args)=>JSON.parse(execFileSync(process.execPath,args,{encoding:'utf8',stdio:'pipe'}))
 assert.equal(cli('start.mjs','--match','--project',goal).api,'simulation')
 const cases=new Map([...original,...variants].map(([q,api])=>[api,q]))
-assert.equal(cases.size,8)
+assert.equal(cases.size,10)
 for(const [api,query] of cases){
  const match=recommend(query)
  assert.equal(match.afterReviewInSkillFolder,'node scripts/start.mjs --example '+api)

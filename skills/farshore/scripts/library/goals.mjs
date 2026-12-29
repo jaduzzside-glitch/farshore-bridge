@@ -175,7 +175,7 @@ export const enhanceHint={
 // Keep common terms (NPC, memory, map) from overriding unrelated tools.
 // Require a world entity and a requested operation before generic rendering.
 function worldTask(q){
- const actor=/\bnpcs?\b|엔피씨|엔피시|몬스터|몹|경비병|적 캐릭터|주민|군중|\b(?:guards?|crowds?|enemies|monsters?|mobs?)\b/i.test(q)
+ const actor=/\bnpcs?\b|엔피[씨씬시신]|행인|엑스트라|몬스터|몹|경비병|적 캐릭터|주민|군중|\b(?:guards?|crowds?|enemies|monsters?|mobs?|background (?:pedestrians|extras))\b/i.test(q)
  const zone=/월드|맵|구역|지역|장면|스테이지|\b(?:worlds?|maps?|zones?|levels?|scenes?|cells?)\b/i.test(q)
  const thing=/사물|오브젝트|물체|상자|스위치|(?:^|\s)문(?:이|을|은|도|\s|$)|\b(?:objects?|entities|doors?|gates?|chests?)\b/i.test(q)
  const quest=/퀘스트|인벤토리|먹은 아이템|획득한 아이템|\b(?:quests?|inventory)\b/i.test(q)
@@ -191,6 +191,10 @@ function worldTask(q){
   if(/유실|누락|손실|복구|주변|근처|변경|변화|예산|\b(?:loss|lost|missing|recover|nearby|changed|changes|delta|bandwidth|budget)\b/i.test(q))return 'deliveries'
  }
  if(actor){
+  if(/배경 군중|익명 군중|행인|엑스트라|군중.{0,12}(?:집단|묶어)|\b(?:ambient crowd|background (?:crowds?|extras|pedestrians)|anonymous crowds?)\b/i.test(q)
+     &&/묶|단체|대표|그룹|개별|생성|표현|필요할|상호작용|promot|aggregate|group|individual|on demand|materiali[sz]e/i.test(q))return 'ambientCrowd'
+  if(/인접|옆\s*(?:구역|맵|동네)|주변|멀리|원거리|먼\s|거리별|adjacent|neighbor|neighbour|distant|nearby|offscreen/i.test(q)
+     &&/좌표|위치만|벡터|이동량|정밀도|간소화|positions? only|only (?:read |track )?(?:npc )?positions?|coordinates?|motion only|level of detail/i.test(q))return 'npcSimulation'
   if(/순찰|patrol/i.test(q))return 'patrol'
   const distant=/멀리|멀어|먼\s|안\s*보|밖에|원거리|화면\s*밖|off\s*screen|distant|far away|out of (?:view|sight)|farther|near (?:the )?(?:camera|player)|주변만|가까운/i.test(q)
   const cost=/렉|랙|끊|버벅|프레임|느려|연산|계산|업데이트|빈도|부하|줄여|틱|\b(?:lag|fps|frame rate|cpu|simulate|process|tick|updates?|tick rate|less often|less frequently|stutter\w*)\b/i.test(q)
@@ -203,6 +207,8 @@ function worldTask(q){
 }
 
 const worldHints={
+ npcSimulation:['Keep full updates in detail and read adjacent XYZ via view.at(id,t). Pass urgent cells explicitly.','Compare positions at return and test an offscreen collision.'],
+ ambientCrowd:['Use one lane per interchangeable crowd. Promote an interacting slot before assigning a quest.','Check the promoted ID and remaining population after reload.'],
  worldMemory:['Use stable IDs in private zones. Carry selected quest facts in a separate journey.','Leave and return. Check the door or quest and isolate equal IDs.'],
  simulation:['Use worldGrid and simulation once per tick. Keep urgent events active.','Compare CPU time on the same route and check wake-up state.'],
  timeline:['Record each tick with timeline(memory). Query history.at(t) within retention. Past data requires a recording.','Compare a tick before a turn or despawn with a known sample.'],
@@ -219,7 +225,7 @@ export function worldPreview(focus,query){
  if(!Object.hasOwn(worldHints,api))return
  const id=api==='worldMemory'?'world-memory':'world-runtime'
  const [next,verify]=worldHints[api]
- const imports={simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
+ const imports={npcSimulation:'worldGrid,npcSimulation',simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
  return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
 }
 

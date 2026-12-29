@@ -13,7 +13,7 @@
       "description": "Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Schedule distant NPCs, preserve quests and doors across zones, replay NPC positions or sync nearby changes. NPC 최적화, 월드 기억, 퀘스트 유지, 상태 동기화. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:978998d02e763d50a0b88eff2cf53e05136121d0f0a78cd4e610a67a69d94e48"
+      "digest": "sha256:3410a6f5aafb7912b76acc39c0b417c562033b0e6fef4b5c0f824e6842265a94"
     },
     {
       "name": "blender-threejs-glb",

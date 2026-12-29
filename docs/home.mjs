@@ -1,6 +1,8 @@
 import {simulation,worldGrid} from './library/world-runtime.mjs'
 
 const hints={
+ npcSimulation:'옆 구역은 이동 정보로 좌표를 추정합니다. 다시 접근할 때 위치를 비교하고, 충돌 같은 사건은 즉시 처리하세요.',
+ ambientCrowd:'익명 행인은 경로별로 묶고 상호작용한 인물은 독립 NPC로 바꾸세요.',
  simulation:'가까운 NPC는 매번, 먼 NPC는 간격을 두고 계산하세요. 같은 경로에서 CPU 시간과 복귀 시 위치를 비교하세요.',
  worldMemory:'구역마다 상태를 따로 보관하세요. 돌아왔을 때 문과 퀘스트 상태가 유지되는지 확인하세요.',
  timeline:'기록한 틱의 상태를 복원하세요. 기록이 없으면 과거 위치를 복원할 수 없습니다.',

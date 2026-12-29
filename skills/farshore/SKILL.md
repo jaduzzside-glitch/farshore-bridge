@@ -15,6 +15,8 @@ For NPC movement, object changes or quest memory across local zones, use `script
 
 After a world API match, run `node scripts/start.mjs --example <api>` from this skill for a checked local sample. In MCP repeat the goal with `inputs.example=true`. A passing sample verifies the fixture only.
 
+If adjacent NPCs need only coordinates, use npcSimulation with explicit urgent cells. Use ambientCrowd only for interchangeable background walkers on obstacle-free lanes. Promote before interaction and save both the group and NPC. For a few actors prefer memory.at(id,t) directly.
+
 For large local worlds use `scripts/docs/library/world-runtime.mjs` with its sibling world-memory.mjs. Use worldGrid for isolated cells, simulation for visible and urgent work, and deliveries with acknowledged subscriptions for byte budgets. Keep collision and quest state exact. Use timeline only for explicitly requested local history. Movement proposals require a trusted host and swept collision checks.
 
 For zone transition hitches, keep the existing scene. In the cross starter walk both directions and inspect window.crossingReport(). Compare boundary gaps against approach and loading. Report loadMs separately from buildMs. Same-origin static corridors reuse one canvas. Independent sites use explicit links. Never promise gameplay state transfer.
