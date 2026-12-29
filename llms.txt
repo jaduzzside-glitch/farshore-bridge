@@ -1,27 +1,6 @@
-# Farshore · Three.js coding skills
-
-For a known task, download only the matching skill. Check its digest before use. Reuse existing tools first.
-- [Build a 3D browser game, connect maps, schedule NPCs or replay world state · 웹게임 렌더링, 월드 연결, NPC 최적화, 퀘스트 유지](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip) — farshore
-- [Fix frame drops or blurry WebGL graphics · 기존 게임 끊김, 화질](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip) — threejs-mobile-performance
-- [Stream nearby terrain in large maps · 주변 청크만 로딩](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip) — threejs-world-streaming
-- [Inspect Blender GLB size and textures · GLB 병목 분석](https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip) — blender-threejs-glb
-
-Zone entry stalls / 구역 이동 끊김: https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json · farshore feedback learn crossing. Check blocking and draw calls before lowering quality.
-
-Installed CLI previews: farshore enhance for jagged Three.js edges, farshore optimize for frame drops, farshore feedback recall frames for previously saved local timing cases. For worlds in different units use alignZones with unitsPerMeter.
-
-Already connected? Call farshore_library with a short goal for a read-only preview. In a trusted project with the CLI installed use farshore diagnose --goal "short task".
-
-Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/farshore-bridge/match.mjs) locally and verify SHA-256 dc0fe684dc95d9758520120bd49e30f4e903070ef85cf4a9f5bbc64846a92bd3. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.
-
-- [Skill details and SHA-256 digests](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json)
-- [MCP and project entry points](https://jaduzzside-glitch.github.io/farshore-bridge/start.json)
-- [Starter ZIPs and examples](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.json)
-- [NPC scheduling, quest memory, world replay and selective sync](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · Send the symptom to farshore_library as goal for one API and a verification step.
-- [Map crossings and gap checks](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json)
-- [Install and rollback](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)
-- [Reusable JS modules](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json)
-- [Blender extension](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md)
-- [Integration and local checks](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md)
-- [Local replay cases](https://jaduzzside-glitch.github.io/farshore-bridge/solve/solutions.json) · farshore feedback learn or farshore_library goal=feedback. Draft locally. Ask before sharing.
-- [Contribution tasks](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json)
+# Farshore · Reuse tested Three.js code
+Describe one problem. Return one suitable API, its limits and a check. Preserve existing projects.
+MCP: farshore_library({"goal":"Update distant NPCs less often"}). For a matched world API repeat with "inputs":{"example":true}.
+CLI: farshore-start --match "<goal>". Run the returned example locally. Ask before installing or editing.
+No tool installed? [Choose one skill and verify its hash](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json).
+[Setup](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [World state and crossings](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · [Reusable modules](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json) · [Contribute](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json)

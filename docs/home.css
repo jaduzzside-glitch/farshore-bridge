@@ -1,0 +1,67 @@
+.home{background:#07191c;--mint:#93f8cf;--edge:#254145;color:#f3f7f4}
+html[lang=en] span[lang=ko],html[lang=ko] span[lang=en],.home [hidden]{display:none!important}
+.home body{width:min(1120px,90%);font-size:16px}
+.home header{border-color:var(--edge);padding:24px 0}
+.home .brand{letter-spacing:-.04em}
+.brand i{color:var(--mint);font-style:normal}
+.home span{color:inherit;letter-spacing:inherit}
+.home header nav,.bottom nav{gap:24px}
+.home header nav a,.bottom a{color:#c3d8d5}
+.home nav{font-size:14px}
+#language{padding:6px 10px;background:transparent;border:1px solid #496569;font-size:13px;color:white}
+.home button:hover{filter:brightness(1.12)}
+.intro{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:7%;padding:clamp(76px,10vh,142px) 0}
+.intro>*{min-width:0}
+.home small{color:var(--mint);font:600 12px monospace;letter-spacing:.11em}
+.home h1{font-size:clamp(38px,4.9vw,64px);line-height:1.13;margin:24px 0;font-weight:730;letter-spacing:-.045em}
+.home:lang(ko) h1{font-size:clamp(35px,4.2vw,55px);line-height:1.23}
+.lead p{font-size:18px;line-height:1.65;max-width:29em;color:#bbcecb}
+.home:lang(ko) h1{word-spacing:.06em}
+.home .lead form{margin:30px 0 12px;background:#102b2f;border:1px solid #527474;border-radius:12px;flex-wrap:nowrap}
+.home form:focus-within{border-color:var(--mint)}
+#search{background:transparent;color:white;font-size:16px;width:0}
+#search::placeholder{color:#9bb5b4}
+.sample{background:none;font-size:14px;font-weight:500;color:#a6c1bc;padding:5px 0;text-align:left}
+.sample:hover{color:var(--mint);text-decoration:underline}
+.home figure,#answer{margin:0;background:#0e2528;border:1px solid #305052;border-radius:18px;padding:clamp(20px,2.6vw,36px)}
+.home figcaption,.bottom,.home summary{display:flex;align-items:center;justify-content:space-between}
+.home figcaption code{font-size:13px;color:#a6c1bc}
+.home h2{margin:24px 0;font-size:21px;color:#f3f7f4;letter-spacing:-.03em}
+#ticks>div{display:grid;grid-template-columns:5.4em repeat(11,minmax(0,1fr)) 1.6em;align-items:center;gap:6px;font-size:14px;color:#cedeDB;padding:10px 0}
+#ticks i{background:#213f43;border-radius:3px;height:24px}
+#ticks i.on{background:var(--mint)}
+#ticks>div:nth-child(2) i.on{background:#ffbd81}
+#ticks b{text-align:right;font:600 15px monospace}
+.home figure p{font-size:14px;line-height:1.55;margin:23px 0 0;border-top:1px solid #305052;padding-top:18px}
+.home #skill-match:not([hidden]){padding:0;border:none;background:none;margin:0;gap:12px}
+.home #skill-match>span,#results{color:#b9d2cf}
+#example{background:#07191c;padding:10px;border-radius:6px;color:var(--mint);font-size:14px;white-space:pre-wrap}
+#results:empty{display:none}
+#answer button{margin-top:15px}
+.home details{border-top:1px solid var(--edge)}
+.home summary{list-style:none;padding:20px 0;cursor:pointer;color:#d2e4df;font-weight:550}
+.home summary::after{content:'+';font:24px monospace;color:var(--mint)}
+.home summary::-webkit-details-marker{display:none}
+.home details[open] summary::after{content:'−'}
+.home details[open]{padding-bottom:26px}
+.home #pair-check{display:grid;grid-template-columns:minmax(0,1fr)}
+#pair-check input{display:block;width:100%;box-sizing:border-box}
+#pair-check output{white-space:pre-wrap;overflow-wrap:anywhere}
+.bottom{padding:24px 0;border-top:1px solid var(--edge)}
+.home .bottom small{color:#97b5b2}
+@media(max-width:850px){
+.home body{max-width:570px}
+.home header{padding:18px 0}
+.home header nav,.bottom nav{gap:14px}
+.home .brand{font-size:20px}
+.intro{grid-template-columns:1fr;gap:30px;padding:44px 0 34px}
+.home h1,.home:lang(ko) h1{font-size:clamp(32px,9vw,48px);margin:15px 0}
+.lead p{font-size:16px;margin:12px 0}
+.home .lead form{margin:20px 0 6px}
+.home h2{font-size:18px;margin:16px 0}
+#ticks>div{font-size:13px;gap:4px;padding:6px 0}
+#ticks i{height:19px}
+.home figure p{margin-top:16px;padding-top:13px;font-size:13px}
+.home summary{font-size:15px;padding:16px 0}
+}
+@media(max-width:375px){.home header nav{gap:8px;font-size:12px}.home .brand{font-size:17px}.home figure,#answer{padding:15px}}

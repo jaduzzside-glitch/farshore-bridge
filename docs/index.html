@@ -1,17 +1,36 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Three.js open world game starter · Blender city generator &amp; mobile FPS tools · Farshore</title><meta name="description" content="Search runnable JavaScript examples, download one MIT module or use the offline MCP toolkit. 중복 요청부터 3D 월드까지.">
-<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/"><link rel="alternate" type="application/json" href="./solve/index.json">
-<link rel="stylesheet" href="./discover.css">
-<header><a class="brand" href="./">◢ Farshore</a><nav><a href="./pine/index.html">월드 연결 · Walk across</a><a href="./library/">Island editor</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
-<main><p class="label">OPEN SOURCE / WEB · MIT · 13 MODULES</p>
-<h1>Build a world. <em>Start here.</em></h1>
-<p>Blender에서 도시를 만들고 웹에서 걸어보세요. 필요한 기능만 검색해서 가져갈 수도 있습니다.</p>
-<nav><a class="primary" href="solve/threejs-game-starter.html">Play &amp; download · 프로젝트 바로 받기</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore.mcpb">통합 MCP · 7 tools ↓</a><a href="solve/threejs-game-starter.json">AI quickstart JSON</a><a href="community.html">참여하기 · Community</a></nav>
-<form action="solve/"><input aria-label="Search modules" id="search" placeholder="3D 웹게임 만들어줘 · Fix blurry WebGL…" maxlength="512" type="search"><button>Search ↗</button></form>
-<aside id="skill-match" hidden aria-live="polite"><small>추천 스킬 · Local match</small><strong></strong><span></span><nav><a id="skill-guide">사용 범위 · Guide ↗</a><a id="skill-zip" download>이 스킬만 받기 · ZIP ↓</a></nav></aside>
-<nav><a href="solve/threejs-world-streaming.html">넓은 맵 최적화 · Chunk streaming →</a><a href="solve/worlds.html">맵 연결과 끊김 · World transitions →</a><a href="#pair">월드 경계 검사 · Check two maps ↓</a><a href="#skills">AI 스킬 · Agent skills ↓</a><a href="glb/">GLB 검사 · Inspect a model →</a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html">Blender → Three.js · 도시 만들기 →</a><button data-copy="start.json">Copy for AI · AI 요청 복사</button><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Install MCP ↗</a><a href="solve/">Run examples →</a></nav>
-<nav class="starts"><div class="starter"><a data-start="walk" href="city/?mode=walk">골목 산책 · Walk a 3D village ↗</a><a data-zip="walk" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-walk.zip" download aria-label="골목 산책 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="metro" href="city/?mode=metro">도심 탐험 · Explore downtown ↗</a><a data-zip="metro" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip" download aria-label="도심 탐험 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="night" href="city/?mode=night">네온 밤거리 · Walk neon streets ↗</a><a data-zip="night" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-night.zip" download aria-label="네온 밤거리 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="collect" href="city/?mode=collect">별 5개 수집 게임 · Collect five stars ↗</a><a data-zip="collect" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-collect.zip" download aria-label="별 5개 수집 게임 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="cross" href="pine/index.html">월드 연결 · Cross between worlds ↗</a><a data-zip="cross" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-cross.zip" download aria-label="월드 연결 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="island" href="library/">섬 만들기 · Shape an island ↗</a><a data-zip="island" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-island.zip" download aria-label="섬 만들기 ZIP">ZIP ↓</a></div></nav>
-<p id="results"  aria-live="polite"></p><section><a class="card" id="coalesce" href="solve/coalesce.html"><small>coalesce.mjs ↗</small><strong>Share identical in-flight requests</strong><span lang="ko">중복 요청 한 번만 실행</span><small>JavaScript · 338 B</small></a>
+<!doctype html><html lang="en" class="home"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farshore · Reuse tested Three.js code for open worlds</title>
+<meta name="description" content="Describe a Three.js problem. Get reusable code, a local check and a short prompt for your coding agent. 오픈월드 개발에 필요한 코드와 검증 방법을 찾으세요.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/"><link rel="alternate" type="application/json" href="start.json">
+<link rel="stylesheet" href="discover.css"><link rel="stylesheet" href="home.css">
+<script>document.documentElement.lang=navigator.language.startsWith('ko')?'ko':'en'</script></head>
+<body><header><a class="brand" href="./"><i aria-hidden="true">◢</i> Farshore</a>
+<nav><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md"><span lang="ko">설치</span><span lang="en">Install</span></a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a><button id="language"><span lang="ko">EN</span><span lang="en">한국어</span></button></nav></header>
+<main>
+<div class="intro">
+<div class="lead">
+<small>THREE.JS &nbsp; / &nbsp; OPEN WORLD</small>
+<h1><span lang="ko">AI가 같은 코드를<br><em>다시 짜지 않도록.</em></span><span lang="en">Reuse code.<br><em>Save AI work.</em></span></h1>
+<p><span lang="ko">오픈월드에서 막힌 점을 적어보세요. AI가 재사용할 Three.js 코드와 테스트를 찾아드립니다.</span><span lang="en">Describe a problem in your Three.js world. Find tested code and a way to check it with your coding agent.</span></p>
+<form action="solve/"><input aria-label="Search modules" id="search" maxlength="512" type="search" autocomplete="off" placeholder="Update distant NPCs less often"><button><span lang="ko">찾기</span><span lang="en">Find</span> →</button></form>
+<button class="sample" id="try"><span lang="ko">예시로 찾기 · 멀리 있는 NPC 때문에 끊겨요</span><span lang="en">Try it · Update distant NPCs less often</span> ↗</button>
+</div>
+<figure id="proof" hidden>
+<figcaption><small><span lang="ko">실행 예제</span><span lang="en">LIVE EXAMPLE</span></small><code>simulation()</code></figcaption>
+<h2><span lang="ko">가까운 NPC만 자주 계산합니다.</span><span lang="en">Update nearby NPCs more often.</span></h2>
+<div id="ticks"></div>
+<p><span lang="ko">11틱 동안 세 구역을 매번 계산하면 33회, 이 예제에서는 14회입니다.</span><span lang="en">Over 11 ticks, updating all zones takes 33 calls. This example runs 14.</span></p>
+</figure>
+<div id="answer" hidden>
+<aside id="skill-match" hidden aria-live="polite"><small>FARSHORE / SKILL</small><strong></strong><span></span><code id="example" hidden></code><nav><a id="skill-guide"><span lang="ko">가이드</span><span lang="en">Guide</span> ↗</a><a id="skill-zip" download><span lang="ko">스킬 받기</span><span lang="en">Skill ZIP</span> ↓</a></nav></aside>
+<p id="results" aria-live="polite"></p>
+<button data-copy="start.json"><span lang="ko">AI에게 보낼 요청 복사</span><span lang="en">Copy prompt for AI</span></button>
+</div>
+</div>
+<details id="catalog"><summary><span lang="ko">예제와 코드 전체 보기</span><span lang="en">Browse examples and modules</span></summary>
+<nav class="starts"><div class="starter"><a data-start="walk" href="city/?mode=walk"><span lang="ko">골목 산책</span><span lang="en">Walk a 3D village</span> ↗</a><a data-zip="walk" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-walk.zip" download aria-label="골목 산책 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="metro" href="city/?mode=metro"><span lang="ko">도심 탐험</span><span lang="en">Explore downtown</span> ↗</a><a data-zip="metro" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-metro.zip" download aria-label="도심 탐험 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="night" href="city/?mode=night"><span lang="ko">네온 밤거리</span><span lang="en">Walk neon streets</span> ↗</a><a data-zip="night" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-night.zip" download aria-label="네온 밤거리 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="collect" href="city/?mode=collect"><span lang="ko">별 5개 수집 게임</span><span lang="en">Collect five stars</span> ↗</a><a data-zip="collect" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-collect.zip" download aria-label="별 5개 수집 게임 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="cross" href="pine/index.html"><span lang="ko">월드 연결</span><span lang="en">Cross between worlds</span> ↗</a><a data-zip="cross" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-cross.zip" download aria-label="월드 연결 ZIP">ZIP ↓</a></div><div class="starter"><a data-start="island" href="library/"><span lang="ko">섬 만들기</span><span lang="en">Shape an island</span> ↗</a><a data-zip="island" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/starter-island.zip" download aria-label="섬 만들기 ZIP">ZIP ↓</a></div></nav>
+<section><a class="card" id="coalesce" href="solve/coalesce.html"><small>coalesce.mjs ↗</small><strong>Share identical in-flight requests</strong><span lang="ko">중복 요청 한 번만 실행</span><small>JavaScript · 338 B</small></a>
 <a class="card" id="pool" href="solve/pool.html"><small>pool.mjs ↗</small><strong>Limit concurrent jobs in input order</strong><span lang="ko">동시 작업 수 제한</span><small>JavaScript · 868 B</small></a>
 <a class="card" id="latest" href="solve/latest.html"><small>latest.mjs ↗</small><strong>Ignore stale search responses</strong><span lang="ko">마지막 검색 결과만 표시</span><small>JavaScript · 696 B</small></a>
 <a class="card" id="lru" href="solve/lru.html"><small>lru.mjs ↗</small><strong>Evict least recently used entries</strong><span lang="ko">오래 안 쓴 캐시 항목 정리</span><small>JavaScript · 977 B</small></a>
@@ -23,23 +42,16 @@
 <a class="card" id="ttl" href="solve/ttl.html"><small>ttl.mjs ↗</small><strong>Expire cached values after a timeout</strong><span lang="ko">유효 시간이 지난 캐시 만료</span><small>JavaScript · 769 B</small></a>
 <a class="card" id="debounce" href="solve/debounce.html"><small>debounce.mjs ↗</small><strong>Debounce bursts of search input</strong><span lang="ko">연속 입력이 멈춘 뒤 한 번 실행</span><small>JavaScript · 667 B</small></a>
 <a class="card" id="city" href="solve/city.html"><small>city.mjs ↗</small><strong>Blender to Three.js walkable open world city starter</strong><span lang="ko">블렌더 도시 생성과 3D 오픈월드 걷기</span><small>Three.js · 2137 B</small></a>
-<a class="card" id="quality" href="solve/quality.html"><small>quality.mjs ↗</small><strong>Diagnose scroll jank, low FPS or blurry 3D</strong><span lang="ko">스크롤 끊김과 3D 렉 진단·화질 조절</span><small>JavaScript · 6070 B</small></a></section>
-<h2 id="pair">월드 경계 검사 · Check two maps</h2>
-<p>두 구역의 farshore.json을 선택하세요. 파일당 32 KiB까지 이 브라우저에서만 읽습니다. 통과 후 실제 충돌과 이동을 확인하세요.</p>
-<p>Static v1 corridor proxies only. Checks floor coverage and headroom within x ±3.6, z ±2, y 0–2. Files stay local. Row indices start at 0.</p>
-<form id="pair-check" style="display:grid;grid-template-columns:minmax(0,1fr)">
-<label>1 · 출발 / From <input type="file" required accept=".json" style="display:block;width:100%;min-width:0;box-sizing:border-box"></label>
-<label>2 · 도착 / To <input type="file" required accept=".json" style="display:block;width:100%;min-width:0;box-sizing:border-box"></label>
-<button type="submit">두 경계 비교 · Compare</button>
-<output style="white-space:pre-wrap;overflow-wrap:anywhere"></output>
-</form>
-<script type="module" src="pair.mjs"></script>
-<h2 id="skills">Three.js and WebGL skills for coding agents · AI 도구</h2>
-<p><a href="match.mjs" download>Offline skill matcher · 설치 없이 선택</a> · <a href="skill-map.json">Choose one skill · 작업별 선택 JSON</a></p>
-<p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip">Build a 3D browser game, connect maps, schedule NPCs or replay world state · 웹게임 렌더링, 월드 연결, NPC 최적화, 퀘스트 유지</a><br>Reuse controls and a scene. Skip still images and video.</p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip">Fix frame drops or blurry WebGL graphics · 기존 게임 끊김, 화질</a><br>Profile the existing canvas before changing resolution.</p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip">Stream nearby terrain in large maps · 주변 청크만 로딩</a><br>Requires separately loadable XZ cells.</p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip">Inspect Blender GLB size and textures · GLB 병목 분석</a><br>Read metadata locally. Does not edit the model.</p>
-<p>Choose just the task you need. Each download includes its local tools. Review SKILL.md before running.</p>
-<nav><a href=".well-known/agent-skills/threejs-world-streaming.zip">World streaming ↓</a><a href=".well-known/agent-skills/farshore.zip">3D game starter ↓</a><a href=".well-known/agent-skills/threejs-mobile-performance.zip">Mobile FPS ↓</a><a href=".well-known/agent-skills/blender-threejs-glb.zip">GLB inspector ↓</a></nav>
-<pre>npx skills add https://jaduzzside-glitch.github.io/farshore-bridge/ --list</pre>
-<a href=".well-known/agent-skills/index.json">Agent Skills index · SHA-256</a>
-<p>Missing a solution? <a href="https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml">Suggest a problem</a> · <a href="solve/tasks.json">Open test cases</a></p></main><footer><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md">Codex · Claude Code · Gemini · Antigravity</a><a href="./solve/index.json">AI index</a><a href="./community.html">Contribute · 기여하기</a></footer>
-<script type="module" src="./discover.mjs"></script></html>
+<a class="card" id="quality" href="solve/quality.html"><small>quality.mjs ↗</small><strong>Diagnose scroll jank, low FPS or blurry 3D</strong><span lang="ko">스크롤 끊김과 3D 렉 진단·화질 조절</span><small>JavaScript · 6070 B</small></a></section></details>
+<details id="tools"><summary><span lang="ko">개발 도구와 다운로드</span><span lang="en">Tools and downloads</span></summary>
+<nav><a href="solve/threejs-game-starter.html"><span lang="ko">게임 시작하기</span><span lang="en">Game starters</span></a><a href="solve/threejs-world-streaming.html"><span lang="ko">지형 로딩</span><span lang="en">Terrain streaming</span></a><a href="solve/worlds.html"><span lang="ko">월드 연결</span><span lang="en">Connect worlds</span></a><a href="glb/"><span lang="ko">GLB 검사</span><span lang="en">Inspect GLB</span></a><a href="solve/farshore-blender.zip" download>Blender ZIP ↓</a><a href="solve/city.html"><span lang="ko">도시 만들기</span><span lang="en">Build a city</span></a><a href="solve/"><span lang="ko">코드 실행</span><span lang="en">Run code</span></a><a href="library/"><span lang="ko">섬 편집기</span><span lang="en">Island editor</span></a><a href="pine/index.html"><span lang="ko">두 월드 걷기</span><span lang="en">Walk across</span></a></nav>
+<h2 id="skills"><span lang="ko">AI 도구</span><span lang="en">Agent tools</span></h2>
+<nav><a href="https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.19.0/farshore.mcpb">MCP ↓</a><a href="match.mjs" download>match.mjs ↓</a><a href="skill-map.json">Skill index</a><a href=".well-known/agent-skills/index.json">SHA-256</a></nav>
+<p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip"><span lang="ko">웹게임 렌더링, 월드 연결, NPC 최적화, 퀘스트 유지 ↓</span><span lang="en">Build a 3D browser game, connect maps, schedule NPCs or replay world state ↓</span></a></p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip"><span lang="ko">기존 게임 끊김, 화질 ↓</span><span lang="en">Fix frame drops or blurry WebGL graphics ↓</span></a></p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip"><span lang="ko">주변 청크만 로딩 ↓</span><span lang="en">Stream nearby terrain in large maps ↓</span></a></p><p><a href="https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip"><span lang="ko">GLB 병목 분석 ↓</span><span lang="en">Inspect Blender GLB size and textures ↓</span></a></p>
+</details>
+<details id="boundary"><summary id="pair"><span lang="ko">두 월드의 경계 검사</span><span lang="en">Check two map boundaries</span></summary>
+<p><span lang="ko">두 구역의 farshore.json을 선택하세요. 정적 경계의 바닥과 머리 위 공간을 이 브라우저에서만 검사합니다. 파일당 32 KiB까지 지원합니다. 실제 이동과 충돌은 따로 확인하세요.</span><span lang="en">Select two farshore.json files. Static v1 corridors only. Floor and headroom within x ±3.6, z ±2, y 0–2. Local files up to 32 KiB each. Verify collisions separately.</span></p>
+<form id="pair-check"><label><span lang="ko">출발</span><span lang="en">From</span><input type="file" required accept=".json"></label><label><span lang="ko">도착</span><span lang="en">To</span><input type="file" required accept=".json"></label>
+<button type="submit"><span lang="ko">비교</span><span lang="en">Compare</span></button><output></output></form></details>
+<div class="bottom"><small>FARSHORE · MIT</small><nav><a href="community.html"><span lang="ko">기여하기</span><span lang="en">Contribute</span></a><a href="start.json">AI index</a></nav></div>
+</main><script type="module" src="pair.mjs"></script><script type="module" src="discover.mjs"></script></body></html>

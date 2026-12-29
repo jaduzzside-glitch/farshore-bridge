@@ -26,23 +26,11 @@ export function publishMatcher({base,rows,skillMap,emit}){
  const url=base+'match.mjs'
  const bytes=Buffer.byteLength(source)
  skillMap.offline={url,sha256,bytes,usage:'Node 22.13+ in a fresh folder. Check the hash and review before running node match.mjs "short task". No install or project access.'}
- const lines=['# Farshore · Three.js coding skills','',
-  'For a known task, download only the matching skill. Check its digest before use. Reuse existing tools first.',
-  ...skillMap.skills.map(r=>'- ['+r.en+' · '+r.ko+']('+r.zip+') — '+r.name),
-  '', 'Zone entry stalls / 구역 이동 끊김: '+base+'solve/worlds.json · farshore feedback learn crossing. Check blocking and draw calls before lowering quality.',
-  '', 'Installed CLI previews: farshore enhance for jagged Three.js edges, farshore optimize for frame drops, farshore feedback recall frames for previously saved local timing cases. For worlds in different units use alignZones with unitsPerMeter.',
-  '', 'Already connected? Call farshore_library with a short goal for a read-only preview. In a trusted project with the CLI installed use farshore diagnose --goal "short task".',
-  '', 'Unsure which one fits? Save [match.mjs]('+url+') locally and verify SHA-256 '+sha256+'. Review it, then run node match.mjs "short task" with Node 22.13+. No npm dependencies, uploads or project reads. Ask for clarification if requested. A recommendation does not authorize installation.',
-  '', '- [Skill details and SHA-256 digests]('+base+'skill-map.json)',
-  '- [MCP and project entry points]('+base+'start.json)',
-  '- [Starter ZIPs and examples]('+base+'solve/threejs-game-starter.json)',
-  '- [NPC scheduling, quest memory, world replay and selective sync]('+base+'solve/worlds.json) · Send the symptom to farshore_library as goal for one API and a verification step.',
-  '- [Map crossings and gap checks]('+base+'solve/worlds.json)',
-  '- [Install and rollback](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md)',
-  '- [Reusable JS modules]('+base+'solve/index.json)',
-  '- [Blender extension](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md)',
-  '- [Integration and local checks](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md)',
-  '- [Local replay cases]('+base+'solve/solutions.json) · farshore feedback learn or farshore_library goal=feedback. Draft locally. Ask before sharing.',
-  '- [Contribution tasks]('+base+'solve/tasks.json)','']
+ const lines=['# Farshore · Reuse tested Three.js code',
+  'Describe one problem. Return one suitable API, its limits and a check. Preserve existing projects.',
+  'MCP: farshore_library({"goal":"Update distant NPCs less often"}). For a matched world API repeat with "inputs":{"example":true}.',
+  'CLI: farshore-start --match "<goal>". Run the returned example locally. Ask before installing or editing.',
+  'No tool installed? [Choose one skill and verify its hash]('+base+'skill-map.json).',
+  '[Setup]('+base+'start.json) · [World state and crossings]('+base+'solve/worlds.json) · [Reusable modules]('+base+'solve/index.json) · [Contribute]('+base+'solve/tasks.json)','']
  emit('llms.txt',lines.join('\n'))
 }
