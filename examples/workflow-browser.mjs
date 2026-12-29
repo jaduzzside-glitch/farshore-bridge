@@ -18,15 +18,17 @@ camera.position.z=3
 scene.add(new T.Mesh(new T.BoxGeometry(),new T.MeshNormalMaterial()))
 renderer.render(scene,camera)`
 writeFileSync(path,scene)
-let stale=false,delay='0'
+let stale=false,delay='0',fixed=false,blank=false
 const animation=`
+const invisible=new T.MeshBasicMaterial({color:0})
 let previous=0,walk=false
 addEventListener('keydown',e=>{if(e.key==='w')walk=true})
 function draw(t){
  if(t-previous>=window.delay(renderer.domElement.width)){
   previous=t
   if(walk)camera.position.x=Math.sin(t/1000)
-  scene.rotation.y=t/1000
+  if(!window.fixed)scene.rotation.y=t/1000
+  if(window.blank&&renderer.domElement.width<500)scene.overrideMaterial=invisible
   renderer.render(scene,camera)
  }
  requestAnimationFrame(draw)
@@ -37,7 +39,7 @@ const server=createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
  if(req.url==='/')return res.end('<script type="importmap">{"imports":{"three":"/three.module.js"}}</script><script type="module" src="/app.js"></script>')
  res.setHeader('Content-Type','text/javascript')
- if(req.url==='/app.js')return res.end(stale?scene:'window.delay=width=>'+delay+';\n'+readFileSync(path,'utf8'))
+ if(req.url==='/app.js')return res.end(stale?scene:'window.fixed='+fixed+';window.blank='+blank+';window.delay=width=>'+delay+';\n'+readFileSync(path,'utf8'))
  if(['/three.module.js','/three.core.js'].includes(req.url))return res.end(readFileSync('node_modules/three/build'+req.url))
  res.writeHead(404).end()
 })
@@ -68,6 +70,34 @@ try{
  const animated=scene+'\n'+animation
  writeFileSync(path,animated)
  const same=()=>assert.equal(readFileSync(path,'utf8'),animated)
+ const preview=await run('optimize')
+ assert.equal(preview.status,'preview')
+ assert.deepEqual(preview.policies,[1.75,1.15])
+ await assert.rejects(run('optimize','--apply'),e=>e.stdout.includes('trusted'))
+ await assert.rejects(run('optimize','--url',url))
+ same()
+ fixed=true
+ const optimize=()=>run('optimize','--apply','--url',url,'--evidence')
+ delay='width>500?130:width>300?175:0'
+ const kept=await optimize()
+ console.log('OPTIMIZE',JSON.stringify(kept))
+ assert.equal(kept.status,'optimized')
+ assert.equal(kept.kept,1.15)
+ const {feedback}=await import('../library/feedback.mjs')
+ assert.equal(feedback({op:'compare',data:kept.evidence}).result.decision,'improved')
+ assert(!JSON.stringify(kept.evidence).includes('app.js'))
+ assert(kept.trials[0].restored&&kept.trials[1].repeat.visual.pass)
+ await run('rollback')
+ same()
+ delay='width>500?130:0'
+ blank=true
+ const lost=await optimize()
+ console.log('VISUAL',JSON.stringify(lost))
+ assert(!lost.evidence)
+ assert(lost.restored&&!lost.trials[0].first.visual.pass)
+ same()
+ fixed=false
+ blank=false
  const fails=async(cmd,expected)=>{
   await assert.rejects(run(cmd,'--url',url),e=>{
    const result=JSON.parse(e.stdout)

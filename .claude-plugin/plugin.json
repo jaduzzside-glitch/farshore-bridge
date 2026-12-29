@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.15.3",
+  "version": "0.15.4",
   "description": "Build Three.js browser games, connect maps, diagnose frame drops, stream terrain and inspect Blender GLBs. Replay shared fixes and draft feedback locally.",
   "author": {
     "name": "Farshore contributors",

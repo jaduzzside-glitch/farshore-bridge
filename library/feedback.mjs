@@ -124,7 +124,7 @@ export async function cli(args){
  let o
  try{o=JSON.parse(Buffer.concat(chunks))}catch{fail()}
  if(op==='validate')return replay(o)
- const data=o?.checks?.render||o?.performance?fromReport(o,o?.checks?.cap?'cap-dpr':o?.checks?.quality==='smooth'?'smooth':'custom'):o
+ const data=o?.evidence??(o?.checks?.render||o?.performance?fromReport(o,o?.checks?.cap?'cap-dpr':o?.checks?.quality==='smooth'?'smooth':'custom'):o)
  return feedback({op,data})
 }
 // Surface only a reference on ordinary requests. Untrusted prose is opt-in.

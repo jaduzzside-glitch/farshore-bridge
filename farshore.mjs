@@ -9,7 +9,7 @@ import {analyze,hash,read,verify} from './library/project.mjs'
 const root=realpathSync(process.cwd())
 const home=join(realpathSync(homedir()),'.farshore-local')
 const state=join(home,hash(root)+'.json')
-const commands=['diagnose','plan','apply','verify','rollback']
+const commands=['diagnose','plan','apply','verify','rollback','optimize']
 const next=action=>'farshore '+action
 const out=data=>console.log(JSON.stringify(data))
 function atomic(path,text,mode,guard){
@@ -73,8 +73,19 @@ function planId(action,baseline){
 function restored(error){
  return Object.assign(Error('Check failed. Restored original. '+error.message),{restored:true,report:error.report})
 }
-async function execute(cmd,opts){
- const db=cmd==='diagnose'?null:load()
+async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
+ if(cmd==='optimize'){
+  const {optimize}=await import('./library/optimize.mjs')
+  const history=db.history.slice()
+  return optimize(root,opts,async(phase,plan,check)=>{
+   if(phase==='apply')db.plan=plan
+   try{return await execute(phase,{url:opts.url},db,check)}
+   catch(error){
+    if(error.restored&&db.history.length<history.length){db.history=history.slice();save(db)}
+    throw error
+   }
+  })
+ }
  if(cmd==='diagnose'||cmd==='plan'){
   if(cmd==='plan'&&db.plan){delete db.plan;save(db)}
   const {intent,findings,actions,selection,match}=await analyze(root,opts)
@@ -131,13 +142,13 @@ async function execute(cmd,opts){
    const {local,compare}=await import('./library/render-check.mjs')
    if(!opts.url||local(opts.url)!==last.baseline.url)throw Error('Repeat the same --url to verify performance')
    try{
-    checks.render=await compare(last.action,last.baseline,opts.url)
+    checks.render=await compare(last.action,last.baseline,opts.url,guard)
     await verify(root,last.action)
    }catch(error){
     await undo(db)
     throw restored(error)
    }
-  }else if(opts.url)checks.render=await (await import('./library/render-check.mjs')).compare(last.action,last.baseline,opts.url)
+  }else if(opts.url)checks.render=await (await import('./library/render-check.mjs')).compare(last.action,last.baseline,opts.url,guard)
   return {status:'verified',path:last.action.path,checks,undo:next('rollback')}
  }
  if(!db.plan)throw Error('Run farshore plan first')
@@ -150,32 +161,37 @@ async function execute(cmd,opts){
  const original=read(root,a.path)
  if(hash(original)!==a.before)throw Error('Stale source')
  return locked(a,async()=>{
-  if(db.history.length>=8)db.history.shift()
+  const oldest=db.history.length>=8?db.history.shift():null
   db.history.push({action:a,original,baseline});delete db.plan
   save(db)
   replace(a,a.before,actions[0].text)
   try{
    const checks=await verify(root,a)
-   if(opts.url)checks.render=await (await import('./library/render-check.mjs')).compare(a,baseline,opts.url)
+   if(opts.url)checks.render=await (await import('./library/render-check.mjs')).compare(a,baseline,opts.url,guard)
    if(opts.url)await verify(root,a)
    return {status:'applied',path:a.path,checks,next:next('verify')+(opts.url?' --url <same-url>':''),undo:next('rollback')}
   }catch(error){
    replace(a,a.after,original)
-   db.history.pop();save(db)
+   db.history.pop()
+   if(oldest)db.history.unshift(oldest)
+   save(db)
    throw restored(error)
   }
  })
 }
 async function main(){
  if(process.argv[2]==='feedback')return out(await (await import('./library/feedback.mjs')).cli(process.argv.slice(3)))
- const {positionals,values}=parseArgs({allowPositionals:true,options:{benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
- if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn [frames|stream|gap] or pipe JSON into compare / suggest / draft / validate',usage:'Inside a project: farshore diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
+ const {positionals,values}=parseArgs({allowPositionals:true,options:{evidence:{type:'boolean'},apply:{type:'boolean'},benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
+ if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn [frames|stream|gap] or pipe JSON into compare / suggest / draft / validate',usage:'Inside a project: farshore optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
- if(Object.keys(values).some(k=>k==='benchmark'?cmd!=='plan':k==='url'?!['plan','apply','verify'].includes(cmd):k==='id'?cmd!=='apply':!['plan','diagnose'].includes(cmd)))throw Error('Unexpected option')
+ if(cmd==='optimize'){
+  if((values.apply&&!values.url))throw Error('Use --apply only with a trusted --url http://127.0.0.1:PORT/path')
+  if((values.evidence&&!values.apply)||values.goal!==undefined||values.id!==undefined||(!values.apply&&(values.url!==undefined||values.benchmark!==undefined)))throw Error('Use optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence]')
+ }else if(values.evidence||values.apply||Object.keys(values).some(k=>k==='benchmark'?cmd!=='plan':k==='url'?!['plan','apply','verify'].includes(cmd):k==='id'?cmd!=='apply':!['plan','diagnose'].includes(cmd)))throw Error('Unexpected option')
  if(values.goal?.length>512||(values.goal!==undefined&&!values.goal.trim())||values.file==='')throw Error('Invalid selection')
  if(values.benchmark!==undefined&&(!values.url||!['idle','walk'].includes(values.benchmark)))throw Error('Use --benchmark idle or walk with --url on plan')
- const write=['apply','plan','rollback'].includes(cmd)||(cmd==='verify'&&!!values.url)
+ const write=!!values.apply||['apply','plan','rollback'].includes(cmd)||(cmd==='verify'&&!!values.url)
  if(cmd!=='diagnose')checkHome(write)
  if(write)writeFileSync(state+'.lock',String(process.pid),{flag:'wx',mode:0o600})
  try{out(await execute(cmd,values))}finally{if(write)unlinkSync(state+'.lock')}

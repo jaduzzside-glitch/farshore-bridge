@@ -22,6 +22,11 @@ try{
  mkdirSync(cwd)
  put('main.js',js)
  assert.equal(run('diagnose').count,1)
+ assert.equal(run('optimize').status,'preview')
+ for(const opts of [['--apply'],['--goal','lag'],['--url','http://127.0.0.1:1234/'],['--evidence']]){
+  assert.equal(run('optimize',...opts).status,'error')
+ }
+ assert.equal(get('main.js'),js)
  assert(!existsSync(join(home,'.farshore-local')))
  assert.equal(run('apply').status,'error')
  const pending=run('plan')
@@ -75,6 +80,8 @@ try{
  assert(run('rollback').originalBytes)
  assert.equal(get('main.js'),js)
  put('other.mjs',js)
+ assert.equal(run('optimize').status,'choose-file')
+ assert.equal(run('optimize','--file','main.js').path,'main.js')
  assert.equal(run('plan').status,'choose-file')
  assert.equal(run('apply').status,'error')
  assert.equal(run('plan','--file','main.js').status,'planned')
@@ -119,6 +126,7 @@ try{
  mkdirSync(path('farshore-world'))
  const settings='farshore-world/farshore-settings.jsonl',original=JSON.stringify(initial('metro'))+'\n'
  put(settings,original)
+ assert.deepEqual(run('optimize','--file',settings).policies,['smooth'])
  for(const goal of ['맵 넘어갈 때만 끊겨','맵이 커져서 버벅여','유니티 게임 프레임 드랍','GLB 최적화','폰에서 렉 걸리는데 해상도는 유지해줘','fix lag without lowering resolution']){
   assert.equal(run('plan','--goal',goal).status,'no-change',goal)
   assert.equal(get(settings),original)

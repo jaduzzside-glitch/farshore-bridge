@@ -6,7 +6,7 @@ export function local(raw){
  if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||u.username||u.password||u.search||u.hash)throw Error('Use http://127.0.0.1:PORT/path without credentials, query or fragment')
  return u.href
 }
-export async function measure(raw,route,cityProfile){
+export async function measure(raw,route,cityProfile,capture){
  const url=local(raw),origin=new URL(url).origin
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']}).catch(()=>chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']}))
  try{
@@ -33,12 +33,17 @@ export async function measure(raw,route,cityProfile){
      }
     }
    }
-   window.__farshoreSample=()=>{
+   window.__farshoreSample=(clip=false)=>{
     const canvas=[...document.querySelectorAll('canvas')].filter(c=>drawn.has(c)&&c.clientWidth&&c.clientHeight&&c.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})).sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0]
     if(target&&target!==canvas)return null
     target=canvas
     const gl=drawn.get(canvas)
     if(!gl||gl.isContextLost()||!gl.drawingBufferWidth||!gl.drawingBufferHeight)return null
+    if(clip){
+     const r=canvas.getBoundingClientRect()
+     const x=Math.max(0,Math.ceil(r.left)),y=Math.max(0,Math.ceil(r.top))
+     return {clip:{x:x+scrollX,y:y+scrollY,width:Math.floor(Math.min(innerWidth,r.right))-x,height:Math.floor(Math.min(innerHeight,r.bottom))-y}}
+    }
     return {draws:counts.get(canvas),css:[canvas.clientWidth,canvas.clientHeight],buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight]}
    }
   })
@@ -49,6 +54,7 @@ export async function measure(raw,route,cityProfile){
    if(!['idle','walk'].includes(route))throw Error('Unknown benchmark')
    await page.waitForTimeout(800)
    if(cityProfile&&await page.evaluate(()=>document.querySelector('#quality')?.value)!==cityProfile)throw Error('Wrong city profile. Open the generated city/index.html preview.')
+   if(capture)await capture(page)
    if(route==='walk')await page.keyboard.down('w')
    const sample=await page.evaluate(async({route,cityProfile})=>{
     const first=window.__farshoreSample()
@@ -103,14 +109,20 @@ export async function measure(raw,route,cityProfile){
   return result
  }finally{await browser.close()}
 }
-export async function compare(action,baseline,url){
+export async function compare(action,baseline,url,guard){
  if(!baseline||local(url)!==baseline.url)throw Error('Use the same --url as plan')
- const before=baseline.sample,after=await measure(url,before.route,before.cityProfile?action.details.to:undefined)
+ let visual
+ const capture=guard?async page=>{visual=await guard(page)}:undefined
+ const before=baseline.sample,after=await measure(url,before.route,before.cityProfile?action.details.to:undefined,capture)
  if(after.css.some((n,i)=>n!==before.css[i]))throw Error('Canvas layout changed')
  if(action.kind==='cap-dpr'&&(after.buffer.some((n,i)=>n>before.buffer[i])||after.buffer.every((n,i)=>n===before.buffer[i])))throw Error('No reduction in render buffer. Check hot reload and the target page.')
  if(before.route){
   const verdict=assess(before,after)
   const report={before,after,...verdict,scope:'390x844 DPR 3. WebGL draw-bearing animation intervals, not GPU presentation or physical device FPS.'}
+  if(visual){
+   report.visual=visual
+   if(!visual.pass)throw Object.assign(Error('Visual comparison failed'),{report})
+  }
   if(verdict.decision!=='improved')throw Object.assign(Error('Performance '+verdict.decision),{report})
   return report
  }
