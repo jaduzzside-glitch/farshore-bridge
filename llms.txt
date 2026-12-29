@@ -18,4 +18,5 @@ Unsure which one fits? Save [match.mjs](https://jaduzzside-glitch.github.io/fars
 - [Reusable JS modules](https://jaduzzside-glitch.github.io/farshore-bridge/solve/index.json)
 - [Blender extension](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md)
 - [Integration and local checks](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md)
+- [Local replay cases](https://jaduzzside-glitch.github.io/farshore-bridge/solve/solutions.json) · farshore feedback learn or farshore_library goal=feedback. Draft locally. Ask before sharing.
 - [Contribution tasks](https://jaduzzside-glitch.github.io/farshore-bridge/solve/tasks.json)

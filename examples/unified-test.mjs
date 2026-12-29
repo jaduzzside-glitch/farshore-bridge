@@ -16,7 +16,8 @@ const requests=[['initialize',{protocolVersion:'2025-06-18'}],['tools/list'],
  call(tools[4],{goal:'city',action:'install',modules:['path']}),
  call(tools[4],{goal:'기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰'}),
  call(tools[4],{goal:'블렌더로 만든 건물이 너무 무거워',inputs:{path:'docs/city/metro.glb'}}),
- call(tools[0],{goal:'기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰'})]
+ call(tools[0],{goal:'기존 Three.js 게임에서 맵 넘어갈 때만 2초 멈춰'}),
+ call(tools[4],{goal:'feedback',inputs:{op:'draft',data:{topic:'gap',gapMm:125}}})]
 const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
 const invoke=(selected,...args)=>execFileSync(process.execPath,[join(root,'mcp.mjs'),...args],{input,encoding:'utf8',env:{...process.env,FARSHORE_TOOLS:selected,FARSHORE_PROJECT:'',FARSHORE_INTERNAL:'1'}}).trim().split('\n').map(line=>JSON.parse(line))
 const [init,list,glb,bad,stream,starter,invalid]=invoke('',root)
@@ -47,3 +48,7 @@ assert.equal(compact[9].result.structuredContent.kind,'transition')
 assert.equal(compact[10].result.structuredContent.result.triangles,45324)
 assert.match(invoke('',root)[11].result.structuredContent.check,/p95ms/)
 assert.deepEqual(invoke('',root)[7].result,compact[7].result)
+
+assert.equal(compact[12].result.structuredContent.result.after,'OK')
+assert.equal(compact[12].result.structuredContent.known,'seed')
+assert.deepEqual(invoke('',root)[12].result,compact[12].result)

@@ -1,7 +1,7 @@
 {
   "name": "farshore-web-bridge",
   "type": "module",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "bin": {
     "farshore": "farshore.mjs",
     "farshore-mcp": "mcp.mjs",
@@ -56,6 +56,7 @@
     "DATA.md",
     "INSTALL.md",
     "docs/solve/tasks.json",
+    "docs/solve/solutions.json",
     "docs/solve/tasks",
     "start.mjs",
     "docs/library",

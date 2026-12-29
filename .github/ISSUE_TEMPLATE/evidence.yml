@@ -1,0 +1,32 @@
+name: Share a reproducible improvement
+description: Share a small public case, a new idea or a counterexample for review.
+title: "[Evidence] "
+body:
+  - type: textarea
+    id: record
+    attributes:
+      label: Replay JSON
+      description: Paste only draft.record as one line. Include the case ID in the title. Do not paste a CLI log.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposal or counterexample
+      description: What changed, what did you try, and when does it fail? No private data.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Independent reproduction
+      description: Give the smallest public steps, versions, tradeoffs and expected result. Mention the original issue for a repeat run. Identify synthetic inputs.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Rights
+      options:
+        - label: I can share this example and proposal under MIT with public GitHub attribution.
+          required: true

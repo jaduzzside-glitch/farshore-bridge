@@ -17,7 +17,7 @@ export async function definitions(){
 }
 const automatic={
  name:'farshore_library',
- description:'Send a short goal to select a local 3D or JS tool. Preview only. No writes. Omit inputs until requested.',
+ description:'Send a short goal to select a local 3D or JS tool. Preview only. No writes. Omit inputs until requested. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.',
  annotations:{readOnlyHint:true,openWorldHint:false,destructiveHint:false},
  inputSchema:{type:'object',required:['goal'],additionalProperties:false,properties:{
   goal:{type:'string',minLength:1,maxLength:512},inputs:{type:'object',description:'Only requested data, e.g. path, url or tile budget fields.'}
@@ -40,12 +40,16 @@ export function selectTools(root,selection=''){
    return entry.run(args)
   }})
  }
- const dispatch=async args=>(await import('./auto.mjs')).route(root,args,entries)
+ const dispatch=async args=>{
+  const response=await (await import('./auto.mjs')).route(root,args,entries)
+  if(!response.kind||!entries.has('library')||!['quality','transition','tune','stream','check'].includes(response.kind))return response
+  return (await import('./feedback.mjs')).withReference(response)
+ }
  if(compact)return [{tool:automatic,run:dispatch}]
  return [...entries].map(([id,entry])=>{
   if(id!=='library')return entry
   const tool=entry.tool
-  tool.description='Pass goal alone for automatic local tool selection and read-only preview (3D, GLB, streaming, JS). Or use action with query for module search, installation and review.'
+  tool.description='Pass goal alone for automatic local tool selection and read-only preview (3D, GLB, streaming, JS). Or use action with query for module search, installation and review. For local cases set goal=feedback, inputs.op=learn|compare|validate|suggest|draft.'
   Object.assign(tool.inputSchema.properties,automatic.inputSchema.properties)
   return {tool,run:args=>args&&Object.hasOwn(args,'goal')?dispatch(args):entry.run(args)}
  })

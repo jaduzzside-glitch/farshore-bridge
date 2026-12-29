@@ -8,6 +8,10 @@ export async function route(root,args,entries){
  if(!args||typeof args.goal!=='string'||args.goal.length>512||Object.keys(args).some(k=>!['goal','inputs'].includes(k)))throw Error('Use goal and optional inputs only')
  const goal=normalizeGoal(args.goal)
  const inputs=args.inputs??{}
+ if(args.goal==='feedback'){
+  if(!entries.has('library'))return {status:'disabled',selection:'library'}
+  return (await import('./feedback.mjs')).feedback(inputs)
+ }
  if(!args.goal.trim()||typeof inputs!=='object'||Array.isArray(inputs)||Object.keys(inputs).some(k=>!allowed.includes(k)))throw Error('Expected a short goal and read-only inputs')
  const korean=/[가-힣]/.test(goal)
  const clarify=()=>ask(korean?'어떤 3D 장면이나 개발 문제인가요? 새로 만들지 기존 작업을 고칠지도 알려주세요.':'Which scene or development task? Build a new one or fix an existing project?')

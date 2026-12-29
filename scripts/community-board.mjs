@@ -17,6 +17,9 @@ export function board({base,repo,escape,page,emit}){
  `<p class="label">FARSHORE / COMMUNITY</p><h1>한 번 푼 문제를 <em>함께 쓰기</em></h1>
 <p>반복해서 만드는 기능을 알려 주세요. 작은 공개 예시와 기대한 결과만 있어도 시작할 수 있습니다. 비공개 코드나 개인정보는 빼 주세요.</p>
 <nav><a class="primary" href="${repo}/issues/new?template=solution.yml">문제 제안 · Suggest</a><a href="${repo}/pulls">변경 검증 · Review</a><a href="${repo}/issues/new?template=world.yml">월드 연결 공유</a></nav>
+<h2>해결책 재현 · Replay a fix</h2>
+<p><code>farshore feedback learn</code>으로 검토한 사례를 찾으세요. 운영자 예시는 seed로 표시됩니다. 공유는 선택 사항입니다. 제출 전 공개할 숫자와 설명을 확인하세요.</p>
+<nav><a href="${base}solve/solutions.json">사례 JSON</a><a href="${guide}#replay">검증 방법</a><a href="${repo}/issues/new?template=evidence.yml">개선안 제안</a></nav>
 <h2>초기 과제 · Starter tasks</h2>
 <p>운영자가 준비한 과제입니다. 진행 중인 작업이 있으면 테스트를 재현하고 결과를 알려 주세요. 새로 시작한다면 AI에 작업 설명을 복사해 전달하세요.</p>
 <section>${cards}</section>

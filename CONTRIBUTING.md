@@ -41,3 +41,30 @@ This runs the public test with just the candidate module and test copied to a te
 ## Keeping standalone skills reproducible
 
 Run `npm run catalog` after changing a starter or skill. Commit the refreshed snapshots in skills/farshore/scripts and the ZIP files and index in docs/.well-known/agent-skills. The allowlist in scripts/skills.py controls the files. Edit the source files, not their generated copies. npm test verifies content and SHA-256, then extracts only the starter ZIP and tests all six modes from temporary directories.
+
+## Replay
+
+Use the installed CLI or replace `farshore` with `node farshore.mjs` in this checkout. All operations below are local and read-only. No project scan or GitHub login is needed.
+
+```sh
+farshore feedback learn stream
+echo '{"topic":"stream","stops":20,"radius":1,"tileMiB":8,"budgetMiB":100}' | farshore feedback suggest
+echo '{"topic":"gap","gapMm":125}' | farshore feedback compare
+farshore feedback draft < saved-benchmark.json
+farshore feedback validate < record.json
+```
+
+Save a benchmark response from apply or verify, including an inconclusive comparison. Keep the original JSON private. Draft accepts the complete response locally and selects numeric metrics only. Do not pipe a failing apply into another operation that hides its exit code. For a missing measurement use the ordinary solution form.
+
+In full or compact MCP call `farshore_library` with `{"goal":"feedback","inputs":{"op":"suggest","data":{"topic":"stream","stops":20,"radius":1,"tileMiB":8,"budgetMiB":100}}}`. Use learn with query or id, compare for arithmetic, suggest for a next experiment, draft for a local record or validate with id and data. Learn returns up to three entries at offset 0. No new tools to install.
+
+- Stream uses a straight path with one tile of movement per stop. The comparison holds radius constant. Suggested radii change visibility. This estimates loads, not FPS.
+- Gap uses two flat synthetic floors separated by 0–1000 mm. Check actual collision in both directions.
+- Frames uses route idle or walk, method cap-dpr, smooth, batch, lod, preload or custom. Supply before and after as three arrays of draw intervals in ms, each covering about 1200 ms. The compact record stores four rows per side (total then three windows), each containing draw rate, p95 ms, count above 50 ms, interval count and elapsed ms. The checker replays the decision on reported numbers. It cannot authenticate those numbers or rerun a private scene.
+
+### From idea to reuse
+
+1. Check the local case ID and search existing issues. An ID identifies normalized input, not the originator. Related ideas can share the same case. Prefer linking an existing discussion.
+2. Inspect draft.record and decide whether the figures are safe to publish. With explicit authorization only, open the [evidence form](https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=evidence.yml), use draft.title and paste the single record line. Explain a new approach, failure or independent run, credit sources and include the smallest public reproduction. Use the [general form](https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml) for other topics.
+3. Issue checks only recompute the case. They never evaluate submitted code, post replies or merge. Maintainers must check licenses, attribution, safety, duplicate IDs and reproduction. For independent confirmation, record who reran what on which version in the review. Never count issue validation as independent replication or adoption.
+4. For an accepted case add a row to docs/solve/solutions.json in a reviewed pull request. Use source reviewed, author (public GitHub handle), issue (number), idea (reviewed plain text, 12–240 characters), data and expected (the result object from validate). Keep seed entries separate. For an existing input improve its discussion instead of duplicating it. Submit code separately under the module rules above. Run npm test. After publication update the client to load the new local catalog. Matching diagnoses surface a reference, never execute a proposed solution.

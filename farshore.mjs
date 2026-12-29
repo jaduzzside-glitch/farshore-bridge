@@ -163,8 +163,9 @@ async function execute(cmd,opts){
  })
 }
 async function main(){
+ if(process.argv[2]==='feedback')return out(await (await import('./library/feedback.mjs')).cli(process.argv.slice(3)))
  const {positionals,values}=parseArgs({allowPositionals:true,options:{benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
- if(values.help||!positionals.length)return out({commands,usage:'Inside a project: farshore diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
+ if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn [frames|stream|gap] or pipe JSON into compare / suggest / draft / validate',usage:'Inside a project: farshore diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
  if(Object.keys(values).some(k=>k==='benchmark'?cmd!=='plan':k==='url'?!['plan','apply','verify'].includes(cmd):k==='id'?cmd!=='apply':!['plan','diagnose'].includes(cmd)))throw Error('Unexpected option')

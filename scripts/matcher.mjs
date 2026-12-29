@@ -39,6 +39,7 @@ export function publishMatcher({base,rows,skillMap,emit}){
   '- [Reusable JS modules]('+base+'solve/index.json)',
   '- [Blender extension](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/BLENDER.md)',
   '- [Integration and local checks](https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/AGENTS.md)',
+  '- [Local replay cases]('+base+'solve/solutions.json) · farshore feedback learn or farshore_library goal=feedback. Draft locally. Ask before sharing.',
   '- [Contribution tasks]('+base+'solve/tasks.json)','']
  emit('llms.txt',lines.join('\n'))
 }

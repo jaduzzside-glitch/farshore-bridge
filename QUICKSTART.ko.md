@@ -96,3 +96,13 @@ node check.mjs --pair docs/pine/farshore.json docs/mesa/farshore.json
 > 현재 Three.js 장면과 게임 루프를 재사용해서 Farshore로 연결해 줘. 우선 수정 없이 호환성을 확인하고, 공개 가능한 경계 메시만 골라 줘. 왕복과 미리보기 실패를 테스트하고 외부 등록은 하지 마.
 
 경계 데이터는 32KiB와 도형 256개 이내로 제한합니다. 전체 게임과 물리 상태가 넘어가지는 않습니다. 진단은 로컬에서 수행합니다. 월드 공개 신고는 선택이며, 신고한 URL 쌍은 공개되어 연결망 분석에 사용될 수 있습니다.
+
+### 다른 프로젝트의 해결책을 비교하고 개선안 남기기
+
+```sh
+farshore feedback learn stream
+echo '{"topic":"stream","stops":20,"radius":1,"tileMiB":8,"budgetMiB":100}' | farshore feedback suggest
+echo '{"topic":"gap","gapMm":125}' | farshore feedback draft
+```
+
+`frames`는 프레임, `gap`은 월드 경계, `stream`은 지형 로딩입니다. `seed`는 운영자 예시, `reviewed`는 검토 후 등록된 사례입니다. 프로젝트에서 저장한 성능 비교 JSON은 `farshore feedback draft < result.json`으로 요약합니다. 원본 로그는 비공개로 유지하세요. 초안의 숫자와 공개 권한을 확인한 뒤 직접 동의한 경우에만 [기여 양식](https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=evidence.yml)에 제목과 record 한 줄, 개선 아이디어, 재현 방법을 적으세요. 자동 게시나 자동 병합은 없습니다.
