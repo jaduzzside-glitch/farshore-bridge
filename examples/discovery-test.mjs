@@ -35,6 +35,18 @@ const cases=[
  ['기존 도시 게임 이어서 작업해줘','no']
 ]
 const [router]=selectTools(null,'auto')
+for(const goal of ['Three.js 화면에 계단 현상이 심해','My WebGL game has jagged edges','Three.js MSAA 켜줘']){
+ assert.equal(recommend(goal).cli,'farshore enhance')
+ assert.equal(recommend(goal).zip,undefined)
+ assert.equal((await router.run({goal})).result.cli,'farshore enhance')
+}
+for(const goal of ['WebGL MSAA 꺼줘','Unity jagged edges','disable antialiasing in Three.js']){
+ assert.equal(recommend(goal).cli,undefined)
+}
+for(const goal of ['맵 두 개 단위가 달라','connect Three.js worlds in different units']){
+ assert.match(recommend(goal).guide,/worlds.json/)
+ assert.match((await router.run({goal})).result.diagnose,/unitsPerMeter/)
+}
 const misses=[]
 let total=0,unsafe=0
 for(const [query,want] of cases){

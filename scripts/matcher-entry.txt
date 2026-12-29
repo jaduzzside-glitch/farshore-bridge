@@ -4,6 +4,7 @@ export function recommend(goal){
  const match=matchSkill(catalog,goal)
  if(!match)return {status:'skip'}
  if(match.status==='clarify')return match
+ if(match.cli)return {status:'match',...match}
  const {skill,mode}=match
  let check
  switch(skill){

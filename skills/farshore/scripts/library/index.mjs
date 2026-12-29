@@ -4,7 +4,7 @@ import {readFile,realpath,readdir,lstat,mkdir,rename,writeFile,mkdtemp} from 'no
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
-import {starterPlan,taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
+import {enhanceHint,starterPlan,taskFocus,assetQuestion,base,starterFor,starters,preference,pageTask,normalizeGoal} from './goals.mjs'
 import {find,matchSkill} from './find.mjs'
 const catalog=JSON.parse(await readFile(new URL('../docs/solve/catalog.json',import.meta.url)))
 const verified=['0.179.1','0.180.0','0.181.2','0.188.0']
@@ -42,11 +42,12 @@ async function status(dir,files){
 // Keep task selection in goals.mjs. These previews only format the chosen task.
 function preview(focus){
  switch(focus){
+  case 'enhance': return {id:'quality',...enhanceHint}
   case 'glb': return {id:'glb',skill:'blender-threejs-glb',demo:base+'glb/',guide:base+'.well-known/agent-skills/blender-threejs-glb.zip',diagnose:'Inspect local GLB metadata before editing. Keep the file local. Verify the actual render separately.'}
   case 'stream': return {id:'chunks',api:'worldStream',skill:'threejs-world-streaming',guide:base+'solve/threejs-world-streaming.json',demo:base+'solve/threejs-world-streaming.html',
      diagnose:'Check for independent XZ cells first. Run node scripts/bench.mjs in the standalone skill. Compare 66 vs 180 loads on the example. Profile your own route before editing.'}
   case 'align': return {id:'bridge',api:'alignZones',guide:base+'solve/worlds.json',demo:base+'solve/worlds.html#align-demo',
-     diagnose:'Use alignZones(THREE,a,b) from bridge.mjs. Each zone needs {root,gate,proxies}. Use a detached incoming Group. +Z points inward. Dry-run first. Recheck collisions after authorized mount.'}
+     diagnose:'Use alignZones(THREE,a,b) from bridge.mjs. Each zone needs {root,gate,proxies}. For different units set unitsPerMeter per unscaled gate (1 for metres, 100 for centimetres). Use a detached incoming Group. +Z points inward. Dry-run first. Recheck collisions after authorized mount.'}
   case 'pair': return {id:'bridge',tool:'farshore_check_3d',guide:base+'solve/worlds.json',demo:base+'#pair',
      diagnose:'For v1 exports only, run farshore-check --pair first.json second.json or use the local browser checker. Verify actual collisions in both directions.'}
   case 'transition': return {id:'bridge',diagnose:'In Farshore 0.8+ call edge.update(now) once per frame, then edge.report() after a round trip. Demo: window.crossingReport(). Compare boundary vs approach p95ms, over50ms, loadMs and buildMs before tuning resolution.',demo:base+starters.cross[2],limit:'For other engines instrument the existing loading loop. No automatic install.'}

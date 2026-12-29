@@ -1,6 +1,8 @@
 // Local feedback loop. Inputs are data only. Never read a project or send a report.
 import {createHash} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync,existsSync,realpathSync,lstatSync,mkdirSync,readdirSync} from 'node:fs'
+import {homedir} from 'node:os'
+import {join} from 'node:path'
 import {inspectPair} from '../bridge.mjs'
 import {plan} from '../streaming/plan.mjs'
 import {assess,summary} from './performance.mjs'
@@ -111,10 +113,49 @@ export function replay(record){
  if(record.v!==1||typeof record.id!=='string')fail()
  return feedback({op:'validate',id:record.id,data:record.data})
 }
+// Explicit CLI storage only. MCP lookups and ordinary previews never read user history.
+function archive(save,query=''){
+ const dir=join(realpathSync(homedir()),'.farshore-cases')
+ if(!existsSync(dir)){
+  if(!save)return {total:0,cases:[]}
+  mkdirSync(dir,{mode:0o700})
+ }
+ const stat=lstatSync(dir)
+ if(!stat.isDirectory()||realpathSync(dir)!==dir||(process.getuid&&(stat.uid!==process.getuid()||(stat.mode&0o077))))throw Error('Expected a private ~/.farshore-cases directory')
+ function read(id){
+  const file=join(dir,id+'.json'),s=lstatSync(file)
+  if(!s.isFile()||s.nlink!==1||s.size>16384)fail()
+  const record=JSON.parse(readFileSync(file,'utf8'))
+  if(record.id!==id)fail()
+  return replay(record)
+ }
+ if(save){
+  const {id,data}=evaluate(save)
+  const path=join(dir,id+'.json')
+  if(existsSync(path)){read(id);return {status:'known',id}}
+  writeFileSync(path,JSON.stringify({v:1,id,data}),{flag:'wx',mode:0o600})
+  return {status:'saved',id,topic:data.topic}
+ }
+ if(/^[0-9a-f]{20}$/.test(query))return read(query)
+ const topic=Object.hasOwn(guides,query)?query:topics[taskFocus(query)]
+ const cases=[]
+ let total=0,rejected=0
+ for(const file of readdirSync(dir).sort()){
+  if(!/^[0-9a-f]{20}\.json$/.test(file))continue
+  try{
+   const {id,data,result}=read(file.slice(0,20))
+   if(query&&topic!==data.topic)continue
+   total++
+   if(cases.length<5)cases.push({id,topic:data.topic,method:data.method,route:data.route,result})
+  }catch{rejected++}
+ }
+ return {total,rejected,cases,scope:'Local numeric replay only. Retest on the target scene.'}
+}
 export async function cli(args){
  const [op='learn',...rest]=args
+ if(op==='recall')return archive(null,rest.join(' '))
  if(op==='learn')return feedback({op,query:rest.join(' ')})
- if(!['draft','compare','suggest','validate'].includes(op)||rest.length||process.stdin.isTTY)throw Error('Use farshore feedback learn [topic] or pipe one JSON case into compare, suggest, draft or validate')
+ if(!['save','draft','compare','suggest','validate'].includes(op)||rest.length||process.stdin.isTTY)throw Error('Use farshore feedback learn [topic] or pipe one JSON case into compare, suggest, draft or validate')
  const chunks=[]
  let length=0
  for await(const b of process.stdin){
@@ -125,6 +166,7 @@ export async function cli(args){
  try{o=JSON.parse(Buffer.concat(chunks))}catch{fail()}
  if(op==='validate')return replay(o)
  const data=o?.evidence??(o?.checks?.render||o?.performance?fromReport(o,o?.checks?.cap?'cap-dpr':o?.checks?.quality==='smooth'?'smooth':'custom'):o)
+ if(op==='save'){if(!data)fail();return archive(data)}
  return feedback({op,data})
 }
 // Surface only a reference on ordinary requests. Untrusted prose is opt-in.

@@ -64,8 +64,8 @@ export function streamingTask(q){
 export function alignTask(q){
  if(unrelated.test(q)||unsupported(q)||crossingLag(q)||/유니티|언리얼|지도 앱|로드맵|\b(unity|unreal|godot|2d|sitemap|network|gis|uv|texture|css|login|parking)\b/i.test(q))return false
  const zones=/월드|맵|구역|장면|three\.?js|\b(maps?|worlds?|scenes?|zones?|districts?)\b/i
- const gates=/입구|출구|통로|기준점|원점|좌표|축척|배율|\b(doors?|doorways?|gates?|entrances?|origins?|coordinates?|scales?|anchors?)\b/i
- const fit=/정렬|맞춰|맞추|맞게|이어|붙여|연결|\b(align|snap|fit|join|match|stitch|connect|line up)\b/i
+ const gates=/단위|센티미터|밀리미터|\b(?:cm|mm|units?|centimet(?:er|re)s?|met(?:er|re)s?)\b|입구|출구|통로|기준점|원점|좌표|축척|배율|\b(doors?|doorways?|gates?|entrances?|origins?|coordinates?|scales?|anchors?)\b/i
+ const fit=/달라|다른|차이|크기|다르|mismatch|different|convert|정렬|맞춰|맞추|맞게|이어|붙여|연결|\b(align|snap|fit|join|match|stitch|connect|line up)\b/i
  return zones.test(q)&&gates.test(q)&&fit.test(q)
 }
 // Require both a game-world context and a physical passage problem.
@@ -167,6 +167,10 @@ export function existingProject(q){
 
 // Classify the requested work before proposing a change. Presence of a file
 // can resolve missing context, but it never grants permission to edit it.
+export const enhanceHint={
+  cli:'farshore enhance',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md#edge-smoothing',
+  scope:'Preview only with the main CLI. Requires an imported Three.js WebGLRenderer with no options. Preserve existing render settings.'
+}
 export function taskFocus(raw,{pair=false,renderer=false}={}){
  const q=normalizeGoal(raw)
  if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
@@ -183,6 +187,8 @@ export function taskFocus(raw,{pair=false,renderer=false}={}){
  if(transition)return 'transition'
  if(align)return 'align'
  if(check)return 'pair'
+ if(/three\.?js|webgl/i.test(q)&&/계단\s*현상|톱니|안티\s*(?:앨리어싱|에일리어싱)|jagged edges|anti\s*aliasing|\bmsaa\b/i.test(q)&&
+    !/끄기|꺼줘|비활성|disable|turn off|without|do not|don.t|keep|preserve|유지|건드리지|하지 마|프레임|렉|\bfps\b/i.test(q))return 'enhance'
  if(physical||/\bglb\b|GLB[가-힣]/i.test(q))return 'unknown'
  const question=renderingQuestion(q)
  if(question?.candidate==='threejs-mobile-performance'&&renderer)return 'inspect-renderer'

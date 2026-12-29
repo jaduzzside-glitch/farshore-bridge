@@ -45,11 +45,15 @@ farshore rollback
 
 For mixed requests, `farshore plan --goal "Build a realistic mobile 3D city where I can drive a car"` separates reusable parts from custom work and lists checks to run. A preview cannot be applied.
 
+For jagged edges preview [farshore enhance](INSTALL.md#edge-smoothing). For previously saved timing cases use [farshore feedback recall frames](INSTALL.md#private-case-archive). Both are local.
+
 For an animated Three.js scene, `farshore optimize` previews available resolution policies without editing. [Test and automatically revert unsuccessful changes](INSTALL.md#automatic-resolution-trial).
 
 Try `farshore plan --goal "frame drops"` to focus on render resolution. A plan can cap an unbounded pixel ratio, tune a generated city or close a small static floor gap. GLB inspection is read-only. Review the candidate before applying.
 
-[Benchmark a fix before keeping it](INSTALL.md#performance-benchmark). For an animated Three.js scene, add a trusted local preview URL to a frame-drop plan and repeat it on apply and verify. Farshore restores the original if the measured improvement is inconclusive or performance regresses.
+[Benchmark a fix before keeping it](INSTALL.md#performance-benchmark). For jagged edges preview [farshore enhance](INSTALL.md#edge-smoothing). For previously saved timing cases use [farshore feedback recall frames](INSTALL.md#private-case-archive). Both are local.
+
+For an animated Three.js scene, add a trusted local preview URL to a frame-drop plan and repeat it on apply and verify. Farshore restores the original if the measured improvement is inconclusive or performance regresses.
 
 For a short follow-up, start in the project folder with `farshore-start --match --project "Improve my game graphics"`. For an actual check, use `farshore diagnose --goal "stutters between zones"`. A zone transition should trigger boundary diagnostics before changing resolution.
 
@@ -79,7 +83,7 @@ Expect `"ok":true` and 163 / 136 rows. The check covers static floor and headroo
 
 [Task index (JSON)](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [Install one skill](INSTALL.md) · [Choose a starter](#editable-starters)
 
-**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.15.4/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.15.4/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.16.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.16.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.
 
@@ -157,7 +161,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.15.4/farshore-web-bridge-0.15.4.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.16.0/farshore-web-bridge-0.16.0.tgz farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
@@ -168,7 +172,7 @@ This sends initialization and completed tool calls (including previews and diagn
 
 For a large map that stutters as the player moves, check whether the terrain has separately loadable tiles first. Keep overlapping cells, unload distant terrain, cancel stale loads after teleport. The 20-stop synthetic route takes 66 loads vs 180 rebuilding all nine tiles at each stop. Measure your own FPS and memory. For a single model or a first-render stall, profile before choosing streaming.
 
-[Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
+[Align existing Three.js entrances](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html#align-demo) using `alignZones(THREE,a,b)` from bridge.mjs (scripts/docs/bridge.mjs in the skill). Each zone supplies `{root,gate,proxies}`. For different units set unitsPerMeter per unscaled gate (1 for metres, 100 for centimetres). Place a Y-up gate at floor level, +Z into its zone. Use uniform scale, a detached incoming Group and only static box or horizontal plane proxies aligned to each gate. Preview before applying. With authorization pass `{mount:true}` as the fourth argument and retain the successful handle for `undo()`. This aligns scene objects only. Verify actual collision and state separately.
 
 [Connect two Three.js worlds and diagnose frame drops](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) · [Agent task JSON](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.json) · [Offline check with sample maps](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.zip)
 
@@ -239,7 +243,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.15.4/farshore-web-bridge-0.15.4.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.16.0/farshore-web-bridge-0.16.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -255,7 +259,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.15.4/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.16.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.

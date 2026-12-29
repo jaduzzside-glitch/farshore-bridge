@@ -25,7 +25,7 @@ with zipfile.ZipFile('docs/solve/worlds.zip') as z:
  const hash=createHash('sha256').update(zip).digest('hex')
  const tokens=JSON.parse(read('docs/solve/pair-tokens.json')).o200k_base
  const record={task:'Connect two Three.js worlds, check gaps and diagnose transition stutter',guide:url+'html',
-   align:{entry:'bridge.mjs',use:'alignZones(THREE,a,b) then alignZones(THREE,a,b,{mount:true}) after approval. Each zone has root, gate and proxies. Keep b.root detached.',demo:url+'html#align-demo'},
+   align:{entry:'bridge.mjs',use:'alignZones(THREE,a,b) then alignZones(THREE,a,b,{mount:true}) after approval. Each zone has root, gate and proxies. For different units set unitsPerMeter per unscaled gate (1 for metres, 100 for centimetres). Keep b.root detached.',demo:url+'html#align-demo'},
    check:{preview:'node check.mjs --pair a.json b.json',previewScope:'Single full-width floor gap at z=0 up to 0.25. Exit 1 until original passes. Static recheck only.',browser:base+'#pair',zip:url+'zip',bytes:zip.length,sha256:hash,run:command,requires:'Node 22+ from world-check/ or use browser. Two Farshore v1 exports.'},
    connect:{tool:'farshore_connect_3d',demo:base+'pine/index.html',portal:base+'pine/index.html?portal=1',scope:'Y up, common scale, x ±3.6, z=0, floor y=0. Continuous walking only for aligned same-origin static zones. Cross-origin links require a player action.'},
    measure:'Walk W then S. Run window.crossingReport() in demo. Compare frames.boundary to frames.approach. loadMs includes buildMs. No automatic resolution changes.',

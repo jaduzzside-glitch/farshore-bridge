@@ -47,7 +47,28 @@ for(let i=0;i<20;i++){
  assert.equal(b.root.parent,null)
  assert.deepEqual([snapshot(a.root),snapshot(b.root)],before)
 }
+for(const [host,incoming] of [[1,100],[100,1],[1000,100],[1,1]]){
+ const a=zone(host,.46,false),b=zone(incoming,-.68,true)
+ a.gate.scale.setScalar(1);b.gate.scale.setScalar(1)
+ a.unitsPerMeter=host;b.unitsPerMeter=incoming
+ a.root.updateMatrixWorld(true);b.root.updateMatrixWorld(true)
+ const before=[snapshot(a.root),snapshot(b.root)]
+ assert(alignZones(T,a,b).ok)
+ assert.deepEqual([snapshot(a.root),snapshot(b.root)],before)
+ const joined=alignZones(T,a,b,{mount:true})
+ assert(joined.ok)
+ const p=a.gate.localToWorld(new T.Vector3(host*2,0,0))
+ const q=b.gate.localToWorld(new T.Vector3(-incoming*2,0,0))
+ assert(p.distanceTo(q)<1e-7)
+ assert(joined.undo())
+ assert.deepEqual([snapshot(a.root),snapshot(b.root)],before)
+ b.proxies[0].position.z+=incoming*.2
+ assert.equal(alignZones(T,a,b).code,'GAP')
+}
 for(const [code,change] of [
+ ['UNITS',z=>z.unitsPerMeter=0],
+ ['UNITS',z=>z.unitsPerMeter=Infinity],
+ ['UNITS',z=>{z.unitsPerMeter=100;z.gate.scale.setScalar(100)}],
  ['GATE',z=>z.gate.scale.x=2],
  ['GATE',z=>z.gate.rotation.x=.4],
  ['GATE',z=>z.gate=new T.Object3D()],
@@ -75,4 +96,4 @@ const external=new T.Group()
 external.add(b.root)
 assert(!handle.undo())
 assert.equal(b.root.parent,external)
-console.log('PASS Three.js',T.REVISION,'20 placements, 12 invalid inputs, facing, no mutation, undo and ownership')
+console.log('PASS Three.js',T.REVISION,'20 placements, 4 mixed-unit checks, invalid inputs, facing, no mutation, undo and ownership')

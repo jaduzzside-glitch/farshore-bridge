@@ -9,7 +9,7 @@ import {analyze,hash,read,verify} from './library/project.mjs'
 const root=realpathSync(process.cwd())
 const home=join(realpathSync(homedir()),'.farshore-local')
 const state=join(home,hash(root)+'.json')
-const commands=['diagnose','plan','apply','verify','rollback','optimize']
+const commands=['diagnose','plan','apply','verify','rollback','optimize','enhance']
 const next=action=>'farshore '+action
 const out=data=>console.log(JSON.stringify(data))
 function atomic(path,text,mode,guard){
@@ -74,10 +74,10 @@ function restored(error){
  return Object.assign(Error('Check failed. Restored original. '+error.message),{restored:true,report:error.report})
 }
 async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
- if(cmd==='optimize'){
+ if(cmd==='optimize'||cmd==='enhance'){
   const {optimize}=await import('./library/optimize.mjs')
   const history=db.history.slice()
-  return optimize(root,opts,async(phase,plan,check)=>{
+  return optimize(root,{...opts,enhance:cmd==='enhance'},async(phase,plan,check)=>{
    if(phase==='apply')db.plan=plan
    try{return await execute(phase,{url:opts.url},db,check)}
    catch(error){
@@ -129,7 +129,7 @@ async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
     glb:findings.length===1&&findings[0].next?findings[0].next:findings.length?'Review individual metadata reports. Confirm timing in the renderer.':'Supply a local GLB path to inspect_blender_glb.',
     pair:findings.length?'Check the static pair report and test real collision both ways.':'Provide matching v1 boundary exports.'
    }
-   result.next=result.match.question||result.match.scope||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'
+   result.next=result.match.question||result.match.cli||result.match.scope||guidance[intent]||'Review '+result.match.skill+' for this task. No automatic project edit.'
   }
   return result
  }
@@ -182,12 +182,12 @@ async function execute(cmd,opts,db=cmd==='diagnose'?null:load(),guard){
 async function main(){
  if(process.argv[2]==='feedback')return out(await (await import('./library/feedback.mjs')).cli(process.argv.slice(3)))
  const {positionals,values}=parseArgs({allowPositionals:true,options:{evidence:{type:'boolean'},apply:{type:'boolean'},benchmark:{type:'string'},url:{type:'string'},goal:{type:'string'},file:{type:'string'},id:{type:'string'},help:{type:'boolean'}}})
- if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn [frames|stream|gap] or pipe JSON into compare / suggest / draft / validate',usage:'Inside a project: farshore optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
+ if(values.help||!positionals.length)return out({commands,feedback:'farshore feedback learn or recall [frames|stream|gap] or pipe JSON into save / compare / suggest / draft / validate',usage:'Inside a project: farshore enhance [--file path] [--apply --url local-url] | optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence] | diagnose | plan [--url local-url --benchmark idle|walk] [--goal text] [--file relative-path] | apply [--id plan-id] | verify | rollback',scope:'Static by default. Repeat --url http://127.0.0.1:PORT/ on plan, apply and verify for trusted WebGL previews. A lag goal with a URL benchmarks idle by default. A failed benchmark restores the original.'})
  const [cmd]=positionals
  if(!commands.includes(cmd)||positionals.length!==1)throw Error('Expected one of '+commands.join(', '))
- if(cmd==='optimize'){
+ if(cmd==='optimize'||cmd==='enhance'){
   if((values.apply&&!values.url))throw Error('Use --apply only with a trusted --url http://127.0.0.1:PORT/path')
-  if((values.evidence&&!values.apply)||values.goal!==undefined||values.id!==undefined||(!values.apply&&(values.url!==undefined||values.benchmark!==undefined)))throw Error('Use optimize [--file path] [--apply --url local-url --benchmark idle|walk --evidence]')
+  if((values.evidence&&(!values.apply||cmd==='enhance'))||values.goal!==undefined||values.id!==undefined||(!values.apply&&(values.url!==undefined||values.benchmark!==undefined)))throw Error('Use '+cmd+' [--file path] [--apply --url local-url --benchmark idle|walk]')
  }else if(values.evidence||values.apply||Object.keys(values).some(k=>k==='benchmark'?cmd!=='plan':k==='url'?!['plan','apply','verify'].includes(cmd):k==='id'?cmd!=='apply':!['plan','diagnose'].includes(cmd)))throw Error('Unexpected option')
  if(values.goal?.length>512||(values.goal!==undefined&&!values.goal.trim())||values.file==='')throw Error('Invalid selection')
  if(values.benchmark!==undefined&&(!values.url||!['idle','walk'].includes(values.benchmark)))throw Error('Use --benchmark idle or walk with --url on plan')

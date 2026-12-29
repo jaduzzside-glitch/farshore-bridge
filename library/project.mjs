@@ -65,7 +65,7 @@ function source(file,raw){
  const [{startTag,endTag}]=locations,start=startTag.endOffset,end=endTag.startOffset
  return {text:raw.slice(start,end),replace:s=>raw.slice(0,start)+s+raw.slice(end)}
 }
-function renderer(text,profile){
+function renderer(text,profile,enhance){
  const tree=parseModule(text),all=nodes(tree)
  const names=new Set()
  for(const stmt of tree.body){
@@ -79,6 +79,13 @@ function renderer(text,profile){
  const renderers=tree.body.filter(n=>n.type==='VariableDeclaration'&&n.kind==='const')
   .flatMap(n=>n.declarations).filter(d=>d.id.type==='Identifier'&&d.init?.type==='NewExpression'&&names.has(src(d.init.callee)))
  if(renderers.length!==1)return null
+ if(enhance){
+  const init=renderers[0].init
+  if(init.arguments.length||!src(init).endsWith('()'))return {status:'explicit-or-managed-options'}
+  const after=text.slice(0,init.end-1)+'{antialias:true}'+text.slice(init.end-1)
+  parseModule(after)
+  return {after,details:{to:'antialias',tradeoff:'Multisampling can increase GPU and memory use.'}}
+ }
  const id=renderers[0].id.name
  const objects=new Set(all.filter(n=>n.type==='MemberExpression').map(n=>n.object))
  const calls=all.filter(n=>n.type==='CallExpression'&&n.callee.type==='MemberExpression'&&src(n.callee)===id+'.setPixelRatio')
@@ -98,7 +105,7 @@ function renderer(text,profile){
  parseModule(after)
  return {after,details:{cap,calls:args.length,tradeoff:'Lower sharpness above cap. FPS unmeasured.'}}
 }
-export async function analyze(root,{goal='',file=''}={}){
+export async function analyze(root,{goal='',file='',enhance=false}={}){
  const initial=goal?localFocus(root,goal):'all'
  // Avoid even walking the project for a new starter or a tool-only request.
  if(['skip','ambiguous','other','stream','page'].includes(initial)){
@@ -134,7 +141,7 @@ export async function analyze(root,{goal='',file=''}={}){
   add('close-static-gap',pair[i],original,next,{row:result.rowIndex,from:result.before,to:result.proposed,scope:'Static proxy only. Confirm the gap is unintended.'},pair)
  }
  const settings=(basename(root)==='farshore-world'?'':'farshore-world/')+'farshore-settings.jsonl'
- if(scanRenderer&&seen.has(settings)&&(!file||file===settings)){
+ if(!enhance&&scanRenderer&&seen.has(settings)&&(!file||file===settings)){
   const current=await tune(basename(root)==='farshore-world'?dirname(root):root)
   findings.push({path:settings,quality:current.quality,revision:current.revision,hint:profile?undefined:'farshore plan --goal lag | blurry'})
   if(profile&&profile!==current.quality){
@@ -159,22 +166,26 @@ export async function analyze(root,{goal='',file=''}={}){
   const size=lstatSync(join(root,f)).size
   if(size>1048576||(bytes+=size)>16777216){findings.push({path:f,status:'scan budget exceeded'});continue}
   const text=read(root,f)
-  if(!text.includes('setPixelRatio')||!text.includes('WebGLRenderer'))continue
+  if((!enhance&&!text.includes('setPixelRatio'))||!text.includes('WebGLRenderer'))continue
   let match
   try{
    const script=source(f,text)
-   match=renderer(script.text,profile||'auto')
+   match=renderer(script.text,profile||'auto',enhance)
    if(match?.after)match.after=script.replace(match.after)
   }catch{findings.push({path:f,status:'unsupported syntax'});continue}
   if(!match)continue
   if(!match.after){findings.push({path:f,status:match?.status||'unsupported renderer'});continue}
+  if(enhance){
+   add('antialias',f,text,match.after,match.details)
+   continue
+  }
   findings.push({path:f,status:'uncapped-dpr'})
   if(['all','quality'].includes(intent)&&profile!=='sharp')add('cap-dpr',f,text,match.after,match.details)
  }
  if(models>5)findings.push({skippedGLBs:models-5})
  if(intent==='clarify'&&findings.some(f=>f.quality||['uncapped-dpr','managed-or-ambiguous'].includes(f.status)))intent=taskFocus(goal,{renderer:true})
  const match=goal?chooseSkill(goal,intent):undefined
- return {intent,findings,actions,match,selection:{file,goal:profile?({auto:'lag blurry',sharp:'blurry',smooth:'lag'})[profile]:intent==='pair'?'check map floor gap':''}}
+ return {intent,findings,actions,match,selection:{file,enhance,goal:profile?({auto:'lag blurry',sharp:'blurry',smooth:'lag'})[profile]:intent==='pair'?'check map floor gap':''}}
 }
 export async function verify(root,a){
  const raw=read(root,a.path)
@@ -191,6 +202,11 @@ export async function verify(root,a){
   return {quality:result.quality,revision:result.revision,fps:'unmeasured'}
  }
  const {text}=source(a.path,raw)
+ if(a.kind==='antialias'){
+  parseModule(text)
+  if(!text.includes('({antialias:true})'))throw Error('Missing antialias option')
+  return {syntax:'OK',antialias:'requested'}
+ }
  const {cap,calls}=a.details
  const matches=nodes(parseModule(text)).filter(n=>n.type==='CallExpression'&&text.slice(n.callee.start,n.callee.end).endsWith('.setPixelRatio')&&n.arguments[0]?.type==='CallExpression'&&text.slice(n.arguments[0].start,n.arguments[0].end).startsWith('Math.min(')&&n.arguments[0].arguments[1]?.value===cap)
  if(matches.length<calls)throw Error('DPR cap missing')

@@ -352,12 +352,19 @@ export function alignZones(T,a,b,{mount=false}={}){
     return fail('ROOT_TRANSFORM','Use upright roots with positive uniform scale and automatic world matrices.')
   const turn=new T.Matrix4().makeRotationY(Math.PI)
   const frames=[],inputs=[]
-  for(const [i,{root,gate,proxies}] of [a,b].entries()){
+  for(const [i,{root,gate,proxies,unitsPerMeter}] of [a,b].entries()){
     const input=i+1
     const frame=relative(gate,root)
     if(!upright(frame))return fail('GATE','Place a Y-up marker under the zone root. Use uniform scale and point +Z inward.',{input})
     if(!Array.isArray(proxies)||!proxies.length||proxies.length>256)
       return fail('COUNT','Select 1 to 256 static box or floor plane proxies.',{input})
+    // Express the seam in metres. A scaled marker already encodes units.
+    if(unitsPerMeter!==undefined){
+      if(!Number.isFinite(unitsPerMeter)||unitsPerMeter<=0||Math.abs(new T.Vector3().setFromMatrixColumn(frame,1).length()-1)>1e-6)
+        return fail('UNITS','Use positive unitsPerMeter with an unscaled gate frame. Do not convert twice.',{input})
+      frame.multiply(new T.Matrix4().makeScale(unitsPerMeter,unitsPerMeter,unitsPerMeter))
+      if(!upright(frame)||!Number.isFinite(frame.determinant()))return fail('UNITS','Check unit range.',{input})
+    }
     frames.push(frame)
     const toSeam=frame.clone().invert()
     if(i)toSeam.premultiply(turn)

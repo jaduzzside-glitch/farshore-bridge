@@ -96,8 +96,22 @@ try{
  assert(!lost.evidence)
  assert(lost.restored&&!lost.trials[0].first.visual.pass)
  same()
- fixed=false
  blank=false
+ const jagged=animated.replace('window.devicePixelRatio','1').replace('renderer.render(scene,camera)','scene.rotation.z=.48;renderer.render(scene,camera)')
+ writeFileSync(path,jagged)
+ delay='0'
+ assert.equal((await run('enhance')).status,'preview')
+ const enhanced=await run('enhance','--apply','--url',url)
+ console.log('ENHANCE',JSON.stringify(enhanced))
+ const aa=enhanced.trials[0].first
+ assert(aa.visual.pass&&aa.visual.contrastRatio<1)
+ if(enhanced.status==='enhanced'){
+  assert.equal(enhanced.trials[0].repeat.decision,'antialias-active')
+  await run('rollback')
+ }else assert(enhanced.restored)
+ assert.equal(readFileSync(path,'utf8'),jagged)
+ writeFileSync(path,animated)
+ fixed=false
  const fails=async(cmd,expected)=>{
   await assert.rejects(run(cmd,'--url',url),e=>{
    const result=JSON.parse(e.stdout)

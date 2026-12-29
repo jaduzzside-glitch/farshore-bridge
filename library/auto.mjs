@@ -53,6 +53,7 @@ export async function route(root,args,entries){
   return selected('check',{pair:true},'check')
  }
  const pick=await entry('library').run({action:'pick',query:goal})
+ if(focus==='enhance')return {status:'preview',kind:'quality',tool:'farshore_library',result:pick}
  if(focus==='transition'||focus==='align')return {status:'preview',kind:focus,tool:'farshore_library',result:pick}
  if(pick.mode==='cross'&&inputs.url)return selected('connect',{url:inputs.url,install:false},'connect')
  if(pick.id==='quality'&&root&&entry('tune')&&!pageTask(goal)&&preference(goal)){

@@ -22,15 +22,16 @@ export async function snapshot(page){
 export function visualDelta(a,b){
  if(JSON.stringify(a.clip)!==JSON.stringify(b.clip)||a.pixels.length!==b.pixels.length)throw Error('Visible canvas moved')
  const stride=a.clip.width*4
- let error=0,changed=0,oldEdges=0,newEdges=0
+ let error=0,changed=0,oldEdges=0,newEdges=0,oldEnergy=0,newEnergy=0
  for(let i=0;i<a.pixels.length;i+=4){
   let delta=0
   for(let c=i;c<i+3;c++){
    delta+=Math.abs(a.pixels[c]-b.pixels[c])
    for(const offset of [4,stride]){
     if(offset===4?i%stride===0:i<stride)continue
-    oldEdges+=Math.abs(a.pixels[c]-a.pixels[c-offset])
-    newEdges+=Math.abs(b.pixels[c]-b.pixels[c-offset])
+    const x=Math.abs(a.pixels[c]-a.pixels[c-offset]),y=Math.abs(b.pixels[c]-b.pixels[c-offset])
+    oldEdges+=x;newEdges+=y
+    oldEnergy+=x*x;newEnergy+=y*y
    }
   }
   error+=delta/3
@@ -39,5 +40,5 @@ export function visualDelta(a,b){
  const count=a.pixels.length/4
  const mae=error/count,ratio=oldEdges?newEdges/oldEdges:0
  const pass=oldEdges/count>=1&&mae<=6&&changed/count<=.04&&ratio>=.85&&ratio<=1.2
- return {pass,meanRgbError:+mae.toFixed(2),changedPct:+(100*changed/count).toFixed(2),edgeRatio:+ratio.toFixed(3)}
+ return {pass,contrastRatio:oldEnergy?+(newEnergy/oldEnergy).toFixed(3):null,meanRgbError:+mae.toFixed(2),changedPct:+(100*changed/count).toFixed(2),edgeRatio:+ratio.toFixed(3)}
 }

@@ -76,8 +76,8 @@ export function streamingTask(q){
 export function alignTask(q){
  if(unrelated.test(q)||unsupported(q)||crossingLag(q)||/유니티|언리얼|지도 앱|로드맵|\b(unity|unreal|godot|2d|sitemap|network|gis|uv|texture|css|login|parking)\b/i.test(q))return false
  const zones=/월드|맵|구역|장면|three\.?js|\b(maps?|worlds?|scenes?|zones?|districts?)\b/i
- const gates=/입구|출구|통로|기준점|원점|좌표|축척|배율|\b(doors?|doorways?|gates?|entrances?|origins?|coordinates?|scales?|anchors?)\b/i
- const fit=/정렬|맞춰|맞추|맞게|이어|붙여|연결|\b(align|snap|fit|join|match|stitch|connect|line up)\b/i
+ const gates=/단위|센티미터|밀리미터|\b(?:cm|mm|units?|centimet(?:er|re)s?|met(?:er|re)s?)\b|입구|출구|통로|기준점|원점|좌표|축척|배율|\b(doors?|doorways?|gates?|entrances?|origins?|coordinates?|scales?|anchors?)\b/i
+ const fit=/달라|다른|차이|크기|다르|mismatch|different|convert|정렬|맞춰|맞추|맞게|이어|붙여|연결|\b(align|snap|fit|join|match|stitch|connect|line up)\b/i
  return zones.test(q)&&gates.test(q)&&fit.test(q)
 }
 // Require both a game-world context and a physical passage problem.
@@ -179,6 +179,10 @@ export function existingProject(q){
 
 // Classify the requested work before proposing a change. Presence of a file
 // can resolve missing context, but it never grants permission to edit it.
+export const enhanceHint={
+  cli:'farshore enhance',guide:'https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/INSTALL.md#edge-smoothing',
+  scope:'Preview only with the main CLI. Requires an imported Three.js WebGLRenderer with no options. Preserve existing render settings.'
+}
 export function taskFocus(raw,{pair=false,renderer=false}={}){
  const q=normalizeGoal(raw)
  if(!q||unsupported(q)||intent(q)==='unrelated'||/유니티|언리얼|고도엔진|플러그인 없이 직접|\b(?:unity|unreal|godot|roblox|2d|minecraft)\b/i.test(q))return 'skip'
@@ -195,6 +199,8 @@ export function taskFocus(raw,{pair=false,renderer=false}={}){
  if(transition)return 'transition'
  if(align)return 'align'
  if(check)return 'pair'
+ if(/three\.?js|webgl/i.test(q)&&/계단\s*현상|톱니|안티\s*(?:앨리어싱|에일리어싱)|jagged edges|anti\s*aliasing|\bmsaa\b/i.test(q)&&
+    !/끄기|꺼줘|비활성|disable|turn off|without|do not|don.t|keep|preserve|유지|건드리지|하지 마|프레임|렉|\bfps\b/i.test(q))return 'enhance'
  if(physical||/\bglb\b|GLB[가-힣]/i.test(q))return 'unknown'
  const question=renderingQuestion(q)
  if(question?.candidate==='threejs-mobile-performance'&&renderer)return 'inspect-renderer'
@@ -259,6 +265,7 @@ export function matchSkill(catalog,raw,focus=undefined){
  const q=normalizeGoal(raw)
  const task=focus??taskFocus(q)
  if(['skip','ambiguous'].includes(task))return null
+ if(task==='enhance')return {skill:'threejs-mobile-performance',...enhanceHint}
  if(task==='asset')return assetQuestion(q)
  if(task==='clarify')return renderingQuestion(q)
  const result=(skill,guide,mode)=>({skill,...(mode?{mode}:{}),guide:base+'solve/'+guide+'.json'})
@@ -277,13 +284,14 @@ export function matchSkill(catalog,raw,focus=undefined){
 }
 
 const catalog={"coalesce":{"tags":"dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기","en":"Share identical in-flight requests","ko":"중복 요청 한 번만 실행"},"pool":{"tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리","en":"Limit concurrent jobs in input order","ko":"동시 작업 수 제한"},"latest":{"tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","en":"Ignore stale search responses","ko":"마지막 검색 결과만 표시"},"lru":{"tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","en":"Evict least recently used entries","ko":"오래 안 쓴 캐시 항목 정리"},"chunks":{"tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","en":"Diff nearby world chunks","ko":"이동한 구역만 불러오고 해제"},"terrain":{"tags":"terrain island mountain ground 지형 산 섬 높이","en":"Seeded island with height queries","ko":"재현 가능한 섬과 지형 높이"},"camera":{"tags":"camera follow orbit zoom 카메라 회전 추적 줌","en":"Frame-rate independent orbit zoom","ko":"프레임 속도에 맞춘 궤도 카메라"},"path":{"tags":"pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색","en":"Find a shortest path around walls","ko":"장애물을 피하는 최단 경로 찾기"},"stream":{"tags":"unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소","en":"Cancel pending loads and release stale assets","ko":"비동기 구역 로딩 취소와 자원 해제"},"ttl":{"tags":"ttl expiry expiration time cache 만료 시간 유효기간 캐시","en":"Expire cached values after a timeout","ko":"유효 시간이 지난 캐시 만료"},"debounce":{"tags":"typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창","en":"Debounce bursts of search input","ko":"연속 입력이 멈춘 뒤 한 번 실행"},"city":{"tags":"blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape","en":"Blender to Three.js walkable open world city starter","ko":"블렌더 도시 생성과 3D 오픈월드 걷기"},"quality":{"tags":"scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질","en":"Diagnose scroll jank, low FPS or blurry 3D","ko":"스크롤 끊김과 3D 렉 진단·화질 조절"}}
-const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:d10b5615a1768102eb0b60723c29bf7034c7b9a718206b053445775cd25902ae","bytes":709495},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:f0d4143ac7f697ac1b35a670e986389819007cceea8486474321cd463e64ea3a","bytes":8789},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:32c8d481466e697d1c43a3b1d0fcb0328d9190f504adf2f318bcb9ac691e2230","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:b7a749b4c7bc39c87cdd4514101372a33506007104cd7d1d19f6238f36e82e2a","bytes":4704}}
+const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:832897775a1a1bdbbd3909d8714b5744bb25162ff70edcfd3052d5ccba6b6185","bytes":710749},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:f3c96cfe4e944c7aadcabf5d455cfab6767d7084477d3024649d262f20114f52","bytes":8789},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:cd0de667e739abc530e26eea0aa94b48372e1c1a21d0c4fd104d3bfc63183991","bytes":5913},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:fb67b5c885197775a7de7b19e305e7d5c3720a851834085414194b432f025454","bytes":4704}}
 export const searchModules=goal=>find(catalog,goal)
 export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}
  const match=matchSkill(catalog,goal)
  if(!match)return {status:'skip'}
  if(match.status==='clarify')return match
+ if(match.cli)return {status:'match',...match}
  const {skill,mode}=match
  let check
  switch(skill){

@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Build Three.js worlds, diagnose lag, check GLBs, stream terrain and replay community fixes locally.",
-  "version": "0.15.4",
+  "version": "0.16.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.15.4/farshore.mcpb",
-      "fileSha256": "735e6807916e13e2f4f8b799b6ce418c8ca79797ebd6eca36bef27f128d21ad4",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.16.0/farshore.mcpb",
+      "fileSha256": "258af9320c5d0d0a80552303d658f50fbc93c32e9025456509f931a0aedf42a9",
       "transport": {
         "type": "stdio"
       }

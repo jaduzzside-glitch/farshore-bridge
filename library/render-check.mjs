@@ -44,7 +44,7 @@ export async function measure(raw,route,cityProfile,capture){
      const x=Math.max(0,Math.ceil(r.left)),y=Math.max(0,Math.ceil(r.top))
      return {clip:{x:x+scrollX,y:y+scrollY,width:Math.floor(Math.min(innerWidth,r.right))-x,height:Math.floor(Math.min(innerHeight,r.bottom))-y}}
     }
-    return {draws:counts.get(canvas),css:[canvas.clientWidth,canvas.clientHeight],buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight]}
+    return {antialias:gl.getContextAttributes()?.antialias,draws:counts.get(canvas),css:[canvas.clientWidth,canvas.clientHeight],buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight]}
    }
   })
   const response=await page.goto(url,{waitUntil:'domcontentloaded'})
@@ -92,7 +92,7 @@ export async function measure(raw,route,cityProfile,capture){
      requestAnimationFrame(frame)
     })
     if(cityProfile&&route==='walk'&&(!initial||initial===position()))throw Error('No city movement detected')
-    return {css,buffer,windows,...(cityProfile?{cityProfile,lastBuffer,resizes}:{})}
+    return {css,buffer,windows,antialias:first.antialias,...(cityProfile?{cityProfile,lastBuffer,resizes}:{})}
    },{route,cityProfile})
    if(route==='walk')await page.keyboard.up('w')
    if(errors||page.url()!==url)throw Error('Page exception or redirect')
@@ -122,6 +122,12 @@ export async function compare(action,baseline,url,guard){
   if(visual){
    report.visual=visual
    if(!visual.pass)throw Object.assign(Error('Visual comparison failed'),{report})
+  }
+  if(action.kind==='antialias'){
+   const active=before.antialias===false&&after.antialias===true&&after.buffer.every((x,i)=>x===before.buffer[i])
+   const smoother=!guard||(visual?.contrastRatio>0&&visual.contrastRatio<=.98)
+   if(!active||!smoother||verdict.decision==='regressed')throw Object.assign(Error('No safe antialias gain'),{report})
+   return {...report,decision:'antialias-active'}
   }
   if(verdict.decision!=='improved')throw Object.assign(Error('Performance '+verdict.decision),{report})
   return report
