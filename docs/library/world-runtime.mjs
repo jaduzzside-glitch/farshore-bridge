@@ -80,23 +80,36 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
 
 // Compare two isolated, deterministic replays. Only expose the first differing
 // field name or event index. Keep event IDs local to each tick.
-export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],requireEvents=false}={}){
+export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],requireEvents=false,requireReplay=false}={}){
  requireValue(tick(ticks)&&ticks>0&&typeof reference==='function'&&typeof candidate==='function'&&reference!==candidate,'Expected two separate runs')
  const validIds=ids=>Array.isArray(ids)&&Array.from(ids).every(id=>typeof id==='string'&&id.trim().length>0)
- requireValue(validIds(requiredFacts)&&typeof requireEvents==='boolean','Invalid replay requirements')
+ requireValue(validIds(requiredFacts)&&typeof requireEvents==='boolean'&&typeof requireReplay==='boolean','Invalid replay requirements')
+ // Both streams must agree on the same seed and tick-specific input ID.
+ const replayId=v=>Number.isSafeInteger(v)||(typeof v==='string'&&v.trim().length>0)
+ let replay=requireReplay?true:undefined,initialSeed
  let trace=requireEvents?true:undefined
  function sample(step,t){
-  const {calls,facts,events}=step(t)
+  const row=step(t)
+  const {calls,facts,events,input,seed}=row
+  const tagged=Object.hasOwn(row,'input')||Object.hasOwn(row,'seed')
+  replay??=tagged
+  requireValue(replay===tagged,'Inconsistent replay metadata at tick '+t)
+  if(replay){
+   requireValue(Object.hasOwn(row,'seed')&&Object.hasOwn(row,'input')&&replayId(input)&&replayId(seed),'Expected input ID and seed at tick '+t)
+   initialSeed??=seed
+   requireValue(initialSeed===seed,'Replay seed differs at tick '+t)
+  }
   requireValue(tick(calls)&&facts&&[Object.prototype,null].includes(Object.getPrototypeOf(facts))
    &&Object.keys(facts).length>0&&Object.values(facts).every(v=>v===null||finite(v)||typeof v==='boolean'||typeof v==='string'),'Expected calls and named scalar facts')
   requireValue(requiredFacts.every(key=>Object.prototype.propertyIsEnumerable.call(facts,key)),'Missing required fact at tick '+t)
   trace??=events!==undefined
   requireValue(trace?validIds(events):events===undefined,'Expected consistent event arrays from tick zero at tick '+t)
-  return {calls,facts:{...facts},events:trace?[...events]:[]}
+  return {calls,input,facts:{...facts},events:trace?[...events]:[]}
  }
  let before=0,after=0,firstMismatch=null
  for(let t=0;t<ticks;t++){
   const a=sample(reference,t),b=sample(candidate,t)
+  requireValue(!replay||a.input===b.input,'Replay input differs at tick '+t)
   before+=a.calls
   after+=b.calls
   requireValue(tick(before)&&tick(after),'Call count overflow')

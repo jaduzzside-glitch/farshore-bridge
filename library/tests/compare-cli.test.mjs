@@ -10,8 +10,8 @@ test('local replay files distinguish fewer calls, mismatches and incomplete evid
  const cwd=mkdtempSync(join(tmpdir(),'farshore-compare-'))
  t.after(()=>rmSync(cwd,{recursive:true,force:true}))
  const put=(name,value)=>writeFileSync(join(cwd,name),JSON.stringify(value))
- const run=(status,path='b.json')=>{
-  const r=spawnSync(process.execPath,[cli,'compare','a.json',path],{cwd,encoding:'utf8'})
+ const run=(status,path='b.json',strict=false)=>{
+  const r=spawnSync(process.execPath,[cli,'compare',...(strict?['--strict']:[]),'a.json',path],{cwd,encoding:'utf8'})
   assert.equal(r.status,status,r.stdout+r.stderr)
   assert(!r.stdout.includes('secret'))
   return JSON.parse(r.stdout)
@@ -20,7 +20,20 @@ test('local replay files distinguish fewer calls, mismatches and incomplete evid
  put('a.json',a)
  const b=a.map(row=>({...row,calls:1}))
  put('b.json',b)
- assert.deepEqual(run(0),{ticks:2,before:6,after:2,firstMismatch:null,verdict:'fewer-calls'})
+ assert.deepEqual(run(0),{ticks:2,replayChecked:false,before:6,after:2,firstMismatch:null,verdict:'fewer-calls'})
+ run(1,'b.json',true)
+ const tagged=rows=>rows.map(row=>({...row,input:row.t?'secret-right':'secret-left',seed:0}))
+ put('a.json',tagged(a))
+ run(1)
+ put('b.json',tagged(b))
+ assert.equal(run(0,'b.json',true).replayChecked,true)
+ for(const change of [{input:'secret-left'},{seed:1},{input:null},{input:undefined},{input:''},{seed:{}},{seed:undefined},{seed:'0'}]){
+  const other=tagged(b)
+  Object.assign(other[1],change)
+  put('b.json',other)
+  assert.match(run(1).error,/tick 1/)
+ }
+ put('a.json',a)
  put('b.json',[b[0],{...b[1],events:['secret','secret']}])
  assert.deepEqual(run(2).firstMismatch,{t:1,eventIndex:1})
  put('b.json',[b[0],{...b[1],facts:{quest:false}}])

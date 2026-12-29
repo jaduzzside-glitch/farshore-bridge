@@ -2,7 +2,7 @@
 name: farshore
 description: Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.
 metadata:
-  version: "0.21.0"
+  version: "0.22.0"
 ---
 
 ## Start with one request
@@ -18,6 +18,8 @@ For an authorized existing project run from its root with --try --project before
 - **skip or no match** — use a simpler local solution. **clarify** — resolve the missing detail first.
 - **api** — read skipIf first. The checked fixture covers only the sample. Adapt code and run verify in the real game. Keep collision and quests exact. Wake urgent zones explicitly. Preserve existing saves and stable IDs.
 - **mode** — preview the selected starter with --mode MODE. Create only with permission using --create --mode MODE. Preserve existing files on EXISTS. Serve the generated folder on loopback, customize its entry and test controls and the requested interaction. Never replace an existing project with a starter.
+
+For saved runs with the project CLI use `farshore compare --strict before.json after.json`. Include t, calls, facts, events, input and seed on every tick. Use stable scalar input IDs and one fixed seed. Reject incomplete or divergent runs. Matching labels cannot prove identical execution.
 
 ## Only if relevant
 

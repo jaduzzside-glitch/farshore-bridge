@@ -38,3 +38,11 @@ test('incomplete observations cannot silently pass as equivalent',()=>{
  for(const events of [null,'id',[''],['   '],[42],Array(1)])
   assert.throws(()=>compareSchedules(1,traced,()=>({...reduced(),events})))
 })
+test('different inputs invalidate the run even after a gameplay mismatch',()=>{
+ const run=(calls,input,seed)=>t=>({calls,input:t?input:'wait',seed,facts:{ok:calls===3}})
+ const full=run(3,'left',1)
+ assert.throws(()=>compareSchedules(2,full,run(1,'right',1)),/input differs at tick 1/)
+ assert.throws(()=>compareSchedules(2,full,run(1,'left',2)),/seed differs at tick 0/)
+ assert.throws(()=>compareSchedules(2,t=>({...full(t),seed:t}),t=>({...full(t),seed:t})),/seed differs at tick 1/)
+ assert.equal(compareSchedules(2,full,run(1,'left',1),{requireReplay:true}).verdict,'mismatch')
+})

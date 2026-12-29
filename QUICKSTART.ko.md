@@ -32,13 +32,13 @@ node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 
 ### 저장한 두 실행 기록 비교하기
 
-프로젝트 루트에서 `farshore compare before.json after.json`을 실행하세요. 같은 입력과 난수 시드로 기록한 UTF-8 JSON 파일 두 개가 필요합니다. 파일당 최대 1 MiB이며 아래와 같은 배열을 사용합니다.
+프로젝트 루트에서 `farshore compare --strict before.json after.json`을 실행하세요. 같은 입력과 난수 시드로 기록한 UTF-8 JSON 파일 두 개가 필요합니다. 파일당 최대 1 MiB이며 아래와 같은 배열을 사용합니다.
 
 ```json
-[{"t":0,"calls":3,"facts":{"quest":false},"events":[]},{"t":1,"calls":3,"facts":{"quest":true},"events":["reward"]}]
+[{"t":0,"input":"wait","seed":7,"calls":3,"facts":{"quest":false},"events":[]},{"t":1,"input":"visit","seed":7,"calls":3,"facts":{"quest":true},"events":["reward"]}]
 ```
 
-두 파일에 예제를 복사한 뒤 두 번째 파일에서 두 calls 값을 1로 바꾸면 6회에서 2회로 줄어듭니다. 두 번째 파일에서 reward를 한 번 더 넣으면 1틱의 사건 인덱스 1에서 불일치가 나옵니다. 종료 코드는 관측값 일치 0, 불일치 2, 입력 오류 1입니다. 호출 감소 여부는 verdict로 확인하세요. 틱은 0부터 연속이어야 하며 상태 항목 이름과 사건 순서를 보존하세요. 기록하지 않은 사건이나 난수 시드 일치 여부는 확인할 수 없습니다.
+두 파일에 예제를 복사한 뒤 두 번째 파일에서 두 calls 값을 1로 바꾸면 6회에서 2회로 줄어듭니다. 두 번째 파일에서 reward를 한 번 더 넣으면 1틱의 사건 인덱스 1에서 불일치가 나옵니다. 종료 코드는 관측값 일치 0, 불일치 2, 입력 오류 1입니다. 호출 감소 여부는 verdict로 확인하세요. 틱은 0부터 연속이어야 하며 상태 항목 이름과 사건 순서를 보존하세요. 엄격 모드에서는 매 틱 입력 ID와 고정 시드가 필요합니다. 공백이 아닌 문자열 또는 안전한 정수를 쓰세요. 값이 다르거나 누락되면 종료 코드 1로 중단합니다. API는 `requireReplay:true`를 사용합니다. 기본 모드도 입력 정보가 있으면 검사하며, 없는 기존 파일에는 `replayChecked:false`를 표시합니다. 기록한 값이 같아도 실제 실행의 동일성이나 미기록 사건까지 확인할 수는 없습니다.
 
 독립 스킬에서는 같은 인수를 `node scripts/start.mjs`에 전달하세요. MCP에서는 `farshore_library({"goal":"멀리 있는 몹들 틱 낮춰줘","inputs":{"example":true}})`를 호출하세요.
 

@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Reuse checked Three.js code for NPC lag and world state. Try one goal locally before editing.",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.21.0/farshore.mcpb",
-      "fileSha256": "4ce2a15a1b065a14b32ae88448007d8f52bf41f6559214ac307ede2ed222bd0a",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.22.0/farshore.mcpb",
+      "fileSha256": "894638402b46c842683fa839e678675faad89c36df33e95772b1f6740eb7c38c",
       "transport": {
         "type": "stdio"
       }

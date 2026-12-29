@@ -36,10 +36,10 @@ const examples={
       if(mode==='duplicate')events.push('reward')
      }
     },urgent)
-    return {calls,facts:{quest},events}
+    return {calls,facts:{quest},events,input:t===10?'visit':'wait',seed:7}
    }
   }
-  return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true}))
+  return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true,requireReplay:true}))
  },[{before:33,after:14,firstMismatch:{t:6,eventIndex:0},verdict:'mismatch'},
     {before:33,after:15,firstMismatch:{t:6,eventIndex:1},verdict:'mismatch'},
     {before:33,after:15,firstMismatch:null,verdict:'fewer-calls'}]],

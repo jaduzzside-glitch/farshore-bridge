@@ -194,8 +194,10 @@ async function streamRoute(args){
  try{route=JSON.parse(text)}catch{throw Error('Expected a JSON array of [x,z] pairs on stdin')}
  return plan({size,radius,tileMiB,budgetMiB,route})
 }
-const compareUsage='farshore compare before.json after.json'
+const compareUsage='farshore compare [--strict] before.json after.json'
 async function compareLogs(files){
+ const requireReplay=files[0]==='--strict'
+ if(requireReplay)files=files.slice(1)
  if(files.length!==2||files[0]===files[1]||files.some(f=>!f.endsWith('.json')))throw Error(compareUsage)
  const logs=files.map(file=>{
   let rows
@@ -209,9 +211,9 @@ async function compareLogs(files){
  if(!keys.length||logs.some(rows=>rows.some(({facts})=>Object.keys(facts??{}).length!==keys.length)))
   throw Error('Expected a fixed set of named facts')
  const {compareSchedules}=await import('./library/world-runtime.mjs')
- const report=compareSchedules(a.length,t=>a[t],t=>b[t],{requiredFacts:keys,requireEvents:true})
+ const report=compareSchedules(a.length,t=>a[t],t=>b[t],{requiredFacts:keys,requireEvents:true,requireReplay})
  if(report.firstMismatch)process.exitCode=2
- return {ticks:a.length,...report}
+ return {ticks:a.length,replayChecked:Object.hasOwn(a[0],'input'),...report}
 }
 async function main(){
  if(process.argv[2]==='compare')return out(await compareLogs(process.argv.slice(3)))

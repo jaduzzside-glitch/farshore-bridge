@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Skip repeated work in Three.js games. Describe NPC lag or a quest reset. Get one locally checked code example, its limits and a test for your game.",
   "author": {
     "name": "Farshore contributors",

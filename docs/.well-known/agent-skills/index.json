@@ -6,28 +6,28 @@
       "description": "Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.",
       "type": "archive",
       "url": "./threejs-world-streaming.zip",
-      "digest": "sha256:bb40385d9d7fea198f150e91f415cab8a0ba755d3fc53ddd7c56b96327a76c7f"
+      "digest": "sha256:67a883037f1df43d9b792f54596351312bf93042799fe011f16f57885fc546b2"
     },
     {
       "name": "farshore",
       "description": "Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:80c0576319fe0c8ffa9bb0e3a8bfd5a9778b642cc8ca9ce01d44a07298522d2f"
+      "digest": "sha256:8917291724ba282d9887868aa0f6aa8f9a2e591a6a14c20eb90a239b8e4d0cdf"
     },
     {
       "name": "blender-threejs-glb",
       "description": "Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.",
       "type": "archive",
       "url": "./blender-threejs-glb.zip",
-      "digest": "sha256:fe1ae0c17a10f6ad045500f0fde69a1e47d22d0e1e7f4f2e76fff026f7ca1331"
+      "digest": "sha256:5421c3ab360914c6307ae4610a4a3adb0bbf6e5d5d8bd3f1bc4f27e3839ffcdd"
     },
     {
       "name": "threejs-mobile-performance",
       "description": "Diagnose an existing Three.js or WebGL game with frame drops, lag, blurry graphics, jagged edges or mobile FPS problems. Compare render resolution or Playwright scroll stutter before and after edits. 게임 렉, 그래픽 뭉개짐, 화질 개선, 프레임 드랍. Skip new games and network latency.",
       "type": "archive",
       "url": "./threejs-mobile-performance.zip",
-      "digest": "sha256:81642ebd87eb128183bda3bf8cc1b272eacfbfaa8c2ec116f81861f7ce963ff6"
+      "digest": "sha256:5d81b9a7da660196909073907615a81edbc1fbcb14ad5c5e5731f3e0ae407656"
     }
   ]
 }
