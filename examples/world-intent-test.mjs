@@ -16,6 +16,8 @@ const original=[
  ['Preserve quest state across Three.js zones','worldMemory']
 ]
 const variants=[
+ ['NPC 퀘스트 보상 이벤트를 매 틱 기록해줘','replayRecorder'],
+ ['Record NPC inputs and events every tick','replayRecorder'],
  ['틱 줄인 뒤 퀘스트 보상 중복 지급 검증해줘','compareSchedules'],
  ['Check for duplicate quest rewards after tick throttling','compareSchedules'],
  ['멀리 있는 NPC 연산 줄여도 퀘스트가 안 깨지는지 검증해줘','compareSchedules'],
@@ -99,7 +101,7 @@ for(const goal of ['옆 구역 NPC 한 명 좌표만 필요해','Show the positi
 assert.equal(cli('start.mjs','--try','NPC 최적화').status,'clarify')
 assert.equal(cli('start.mjs','--try','웹 3D 게임 만들어줘').mode,'walk')
 const cases=new Map([...original,...variants].map(([q,api])=>[api,q]))
-assert.equal(cases.size,11)
+assert.equal(cases.size,12)
 for(const [api,query] of cases){
  const match=recommend(query)
  assert.equal(match.afterReviewInSkillFolder,'node scripts/start.mjs --example '+api)

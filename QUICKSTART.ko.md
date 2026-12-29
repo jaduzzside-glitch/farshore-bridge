@@ -30,6 +30,10 @@ node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 
 보상을 두 번 주는 경우도 15회 호출하고 완료 상태까지 같지만 6틱의 두 번째 사건에서 불일치합니다. 네 번째 인수로 `{requiredFacts:['quest'],requireEvents:true}`를 주고 양쪽에서 매 틱 `events`에 사건 ID를 순서대로 담아 반환하세요. 사건이 없으면 `[]`를 씁니다. 필수 관측값이 없으면 검사를 중단합니다. 실제로 보상을 지급하지 말고 지급 요청만 기록하세요. 기준 실행 자체의 오류까지 검증하지는 않습니다.
 
+### 짧은 실행 기록 만들기
+
+`farshore-start --try "NPC 퀘스트 보상 이벤트를 매 틱 기록해줘"`로 예제를 확인하세요. `farshore-web-bridge/world-runtime`에서 `replayRecorder`를 가져와 실행마다 `const log = replayRecorder(seed)`를 만듭니다. 매 틱이 끝나고 버퍼를 비우기 전에 `log.record(t,{input,calls,facts,events})`를 호출하세요. `log.json(expectedTicks)`가 반환하는 문자열을 로컬에 저장하세요. 0부터 연속된 틱, 고정된 상태 항목 이름, 1 MiB 제한을 확인합니다. 게임 연결과 파일 저장은 직접 해야 합니다. 기록에도 비용이 들므로 프레임 시간은 따로 측정하세요.
+
 ### 저장한 두 실행 기록 비교하기
 
 프로젝트 루트에서 `farshore compare --strict before.json after.json`을 실행하세요. 같은 입력과 난수 시드로 기록한 UTF-8 JSON 파일 두 개가 필요합니다. 파일당 최대 1 MiB이며 아래와 같은 배열을 사용합니다.

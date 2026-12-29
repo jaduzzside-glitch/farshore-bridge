@@ -5,6 +5,7 @@ import {deepStrictEqual} from 'node:assert'
 
 // Explain what the checked values mean and when the extra machinery loses.
 const criteria={
+ replayRecorder:['Reuse one event buffer across three ticks and retain the reward at tick 1.','Use an existing immutable trace if available. Limit each run to 1 MiB.'],
  compareSchedules:['Quest event at tick 6, visit at 10. Compare distance alone, duplicate rewards and correct wake.','Only supplied facts and ordered events are checked. Replay isolated worlds with identical inputs and seeds.'],
  npcSimulation:['Adjacent X at ticks 0,5 and authoritative X at entry 6','Read a few known actors directly. Sparse updates can be smaller.'],
  ambientCrowd:['Remaining walkers and same position after promotion','Use individual actors for unique histories or obstacle avoidance.'],
@@ -18,6 +19,15 @@ const criteria={
  movementHost:['Accept wrong owner, valid owner and duplicate respectively','Requires trusted ticks, authentication and swept collision.']
 }
 const examples={
+ replayRecorder:[['replayRecorder'],({replayRecorder})=>{
+  const log=replayRecorder(7),facts={quest:false},events=[]
+  for(let t=0;t<3;t++){
+   events.length=0
+   if(t===1){facts.quest=true;events.push('reward')}
+   log.record(t,{input:'idle',calls:3,facts,events})
+  }
+  return JSON.parse(log.json(3)).map(r=>[r.facts.quest,r.events.length])
+ },[[false,0],[true,1],[true,0]]],
  compareSchedules:[['compareSchedules','worldGrid','simulation'],({compareSchedules,worldGrid,simulation})=>{
   function run(mode){
    const grid=worldGrid('demo',{size:10})

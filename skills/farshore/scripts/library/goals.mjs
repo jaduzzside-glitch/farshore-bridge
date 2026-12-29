@@ -185,6 +185,9 @@ function worldTask(q){
  if(/\bgpu\b/i.test(q)&&!/gpu.{0,16}(?:널널|여유|idle|fine|underused)|cpu bound/i.test(q))return
  if(/이동|movement|move proposals?/i.test(q)&&/서버|플레이어|server|player/i.test(q)&&/검증|승인|validate|authori[sz]e|reject|verify/i.test(q))return 'movementHost'
  if(!(actor||zone||thing||quest))return
+ if((actor||quest||zone)&&/기록|저장|수집|record|capture|log\b/i.test(q)
+    &&/매\s*틱|틱별|틱마다|per tick|every tick|each tick/i.test(q)
+    &&/이벤트|사건|보상|입력|events?|rewards?|inputs?/i.test(q))return 'replayRecorder'
  if((actor||thing||state)&&/과거|되감|리플레이|(?:틱|초|분|프레임)\s*전|\b(?:replay|rewind|historical|(?:ticks?|frames?|seconds?) ago)\b/i.test(q))return 'timeline'
  if((zone||actor||thing)&&/(?:패킷|packet|동기화|재전송|전송|\b(?:re)?sync|\bsend\b|replicat)/i.test(q)){
   if(actor&&/미세|흔들|jitter|noise|tolerance/i.test(q))return 'visualSample'
@@ -213,6 +216,7 @@ function worldTask(q){
 }
 
 const worldHints={
+ replayRecorder:['Capture facts and ordered events before clearing tick buffers. Export json(expectedTicks) locally.','Run farshore compare --strict before.json after.json on two runs with identical inputs and seed.'],
  compareSchedules:['Use farshore compare --strict before.json after.json with t, calls, facts, events, input ID and fixed seed per tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
  npcSimulation:['Keep full updates in detail and read adjacent XYZ via view.at(id,t). Pass urgent cells explicitly.','Compare positions at return and test an offscreen collision.'],
  ambientCrowd:['Use one lane per interchangeable crowd. Promote an interacting slot before assigning a quest.','Check the promoted ID and remaining population after reload.'],

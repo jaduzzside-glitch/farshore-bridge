@@ -29,7 +29,7 @@ console.log(plan.ok ? plan.matrix.elements : plan)
 <p>Use the kit below with your own Three.js. A gate is an Object3D at floor level, +Y up, +Z inward. One gate unit represents one shared unit. Use uniform scale. The destination must be a detached Group. Select unmodified axis-aligned BoxGeometry proxies and horizontal PlaneGeometry floors in gate coordinates. Only listed proxies are checked. Keep real collision, streaming, lighting and state in your app.</p>
 <h2>01 · Check the floor and headroom</h2>
 <p>Use two v1 farshore.json exports. The checker tests flat box floors on opposite sides of z=0, a path from x −3.6 to +3.6, two units into each zone and two units of headroom. It uses conservative bounding boxes. Test slopes, collisions and moving objects in your game.</p>
-<nav><a href="worlds.zip" download>Offline test kit · 21629 bytes ↓</a><a href="worlds.json">JSON + SHA-256</a></nav>
+<nav><a href="worlds.zip" download>Offline test kit · 21952 bytes ↓</a><a href="worlds.json">JSON + SHA-256</a></nav>
 <pre>cd world-check
 node check.mjs --pair a.json b.json</pre>
 <p>Node 22+ · No package install. Try the included maps first. A failed check identifies the input (1 or 2), with a zero-based row or a gap location when available.</p>

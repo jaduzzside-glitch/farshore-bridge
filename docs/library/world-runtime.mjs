@@ -78,18 +78,14 @@ export function simulation(grid,{radius=2,interval=10,start=0}={}){
  }
 }
 
-// Compare two isolated, deterministic replays. Only expose the first differing
-// field name or event index. Keep event IDs local to each tick.
-export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],requireEvents=false,requireReplay=false}={}){
- requireValue(tick(ticks)&&ticks>0&&typeof reference==='function'&&typeof candidate==='function'&&reference!==candidate,'Expected two separate runs')
+function replaySampler(requiredFacts,requireEvents,requireReplay){
  const validIds=ids=>Array.isArray(ids)&&Array.from(ids).every(id=>typeof id==='string'&&id.trim().length>0)
  requireValue(validIds(requiredFacts)&&typeof requireEvents==='boolean'&&typeof requireReplay==='boolean','Invalid replay requirements')
  // Both streams must agree on the same seed and tick-specific input ID.
  const replayId=v=>Number.isSafeInteger(v)||(typeof v==='string'&&v.trim().length>0)
  let replay=requireReplay?true:undefined,initialSeed
  let trace=requireEvents?true:undefined
- function sample(step,t){
-  const row=step(t)
+ return function sample(row,t){
   const {calls,facts,events,input,seed}=row
   const tagged=Object.hasOwn(row,'input')||Object.hasOwn(row,'seed')
   replay??=tagged
@@ -104,12 +100,43 @@ export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],req
   requireValue(requiredFacts.every(key=>Object.prototype.propertyIsEnumerable.call(facts,key)),'Missing required fact at tick '+t)
   trace??=events!==undefined
   requireValue(trace?validIds(events):events===undefined,'Expected consistent event arrays from tick zero at tick '+t)
-  return {calls,input,facts:{...facts},events:trace?[...events]:[]}
+  return {calls,input,seed,facts:{...facts},events:trace?[...events]:[]}
  }
+}
+
+// Capture reused tick buffers immediately. No file or network access.
+export function replayRecorder(seed){
+ const sample=replaySampler([],true,true)
+ const rows=[],encoder=new TextEncoder()
+ let keys,bytes=2
+ function record(t,{input,calls,facts,events}){
+  requireValue(t===rows.length,'Expected next tick '+rows.length)
+  const snapshot=sample({input,seed,calls,facts,events},t)
+  const names=Object.keys(snapshot.facts)
+  requireValue(!keys||(keys.length===names.length&&keys.every(k=>Object.hasOwn(snapshot.facts,k))),'Changed facts at tick '+t)
+  const row=JSON.stringify({t,...snapshot})
+  const total=bytes+(t?1:0)+encoder.encode(row).length
+  requireValue(total<=1048576,'Replay exceeds 1 MiB')
+  keys??=names
+  rows.push(row)
+  bytes=total
+ }
+ function json(expectedTicks){
+  requireValue(rows.length>0&&expectedTicks===rows.length,'Incomplete replay')
+  return '['+rows.join(',')+']'
+ }
+ return {record,json}
+}
+
+// Compare two isolated, deterministic replays. Only expose the first differing
+// field name or event index. Keep event IDs local to each tick.
+export function compareSchedules(ticks,reference,candidate,{requiredFacts=[],requireEvents=false,requireReplay=false}={}){
+ requireValue(tick(ticks)&&ticks>0&&typeof reference==='function'&&typeof candidate==='function'&&reference!==candidate,'Expected two separate runs')
+ const sample=replaySampler(requiredFacts,requireEvents,requireReplay)
  let before=0,after=0,firstMismatch=null
  for(let t=0;t<ticks;t++){
-  const a=sample(reference,t),b=sample(candidate,t)
-  requireValue(!replay||a.input===b.input,'Replay input differs at tick '+t)
+  const a=sample(reference(t),t),b=sample(candidate(t),t)
+  requireValue(a.input===b.input,'Replay input differs at tick '+t)
   before+=a.calls
   after+=b.calls
   requireValue(tick(before)&&tick(after),'Call count overflow')

@@ -1,6 +1,7 @@
 import {simulation,worldGrid} from './library/world-runtime.mjs'
 
 const hints={
+ replayRecorder:'매 틱 버퍼를 비우기 전에 상태와 사건 순서를 기록하고 예상 틱 수를 확인해 JSON을 저장하세요.',
  compareSchedules:'같은 입력으로 원본과 최적화 버전을 실행하세요. 매 틱 퀘스트 상태가 같은지 확인한 뒤 갱신 횟수를 비교하세요.',
  npcSimulation:'옆 구역은 이동 정보로 좌표를 추정합니다. 다시 접근할 때 위치를 비교하고, 충돌 같은 사건은 즉시 처리하세요.',
  ambientCrowd:'익명 행인은 경로별로 묶고 상호작용한 인물은 독립 NPC로 바꾸세요.',
