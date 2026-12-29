@@ -158,3 +158,46 @@ test('two independent assignments can commit in one cell in either order',()=>{
  const jobs=['a','b'].map(id=>runtime.proposeMove(host.issue(id,id,0,1),[1,0,0]))
  for(const p of jobs.reverse())assert(host.accept(p.id,p,1))
 })
+
+test('stale observations invalidate assignments even when prediction skipped the write',()=>{
+ const w=worldMemory('late')
+ w.npc('a',0,'walk',[0,0,0],[1,0,0])
+ const h=runtime.movementHost(w,{speed:1,canTraverse:()=>true})
+ const j=h.issue('a','a',0,1)
+ assert.equal(w.npc('a',2,'walk',[2,0,0],[1,0,0]),false)
+ assert.equal(h.accept('a',runtime.proposeMove(j,[1,0,0]),1),false)
+ assert.throws(()=>h.issue('a','a',1,2))
+ assert.equal(w.at('a',2).x,2)
+})
+test('rounded endpoints, old host packets and cancelled assignments cannot move an actor',()=>{
+ const w=worldMemory('large')
+ w.npc('a',0,'idle',[1e16,0,0])
+ const create=()=>runtime.movementHost(w,{speed:1.1,canTraverse:()=>true})
+ const stale=create().issue('a','a',0,1)
+ const h=create(),fresh=h.issue('a','a',0,1)
+ assert.equal(h.accept('a',runtime.proposeMove(stale,[0,0,1]),1),false)
+ assert.equal(h.accept('a',runtime.proposeMove(fresh,[1,0,0]),1),false)
+ h.cancel('a')
+ assert.equal(h.accept('a',runtime.proposeMove(fresh,[0,0,1]),1),false)
+ assert.equal(w.cursor.rev,1)
+})
+
+test('evicted segments replay mixed actions, deletion, recreation and log overflow',()=>{
+ const w=worldMemory('recorded',{history:2}),older=[]
+ const line=runtime.timeline(w,{keep:2,stride:8,onEvict:s=>older.push(s)})
+ const expected=[]
+ for(let t=0;t<1000;t++){
+  if(t%13===0)w.remove('object','flag')
+  else if(t%7===0)w.object('flag',{value:t})
+  if(t%29===0)w.remove('npc','g')
+  else if(t%5===0)w.npc('g',t,'run',[t,1,0],[1,0,0])
+  if(t%31===0)for(let j=0;j<4;j++)w.object('switch',{index:j})
+  line.record(t)
+  expected.push([w.read('object','flag'),w.at('g',t),w.read('object','switch')])
+ }
+ const log=JSON.parse(JSON.stringify([...older,...line.save()]))
+ for(const [t,state] of expected.entries()){
+  const past=runtime.replay(log,t)
+  assert.deepEqual([past.read('object','flag'),past.npc('g'),past.read('object','switch')],state)
+ }
+})

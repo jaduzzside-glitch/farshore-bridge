@@ -209,11 +209,12 @@ export function proposeMove(job,direction){
  const length=Math.max(1,Math.hypot(...direction))
  const delta=direction.map(n=>n/length*job.range)
  requireValue(xyz(delta),'Invalid displacement')
- return {scope:job.scope,seq:job.seq,id:job.id,delta}
+ return {scope:job.scope,epoch:job.epoch,seq:job.seq,id:job.id,delta}
 }
 export function movementHost(memory,{speed,canTraverse}){
  requireValue(finite(speed)&&speed>0&&typeof canTraverse==='function','Expected speed and sweep test')
- const pending=new Map(),completed=new Map()
+ const pending=new Map()
+ const epoch=crypto.getRandomValues(new Uint32Array(4)).join('-')
  let seq=0,knownRev=memory.cursor.rev
  // External writes invalidate pending jobs. Our own commits can coexist
  // because each segment is swept against the current world at acceptance.
@@ -224,10 +225,10 @@ export function movementHost(memory,{speed,canTraverse}){
  }
  function issue(owner,id,from,to){
   requireValue(typeof owner==='string'&&owner.length>0&&tick(from)&&tick(to)&&to>from,'Invalid assignment')
-  requireValue(from>=(completed.get(id)??0),'Overlapping ticks')
+  requireValue(from>=memory.observedAt(id),'Overlapping ticks')
   const state=memory.at(id,from)
   requireValue(state&&finite((to-from)*speed)&&tick(seq+1),'Invalid movement range')
-  const job={scope:memory.cursor.scope,seq:++seq,id,from,to,range:(to-from)*speed,origin:[state.x,state.y,state.z]}
+  const job={scope:memory.cursor.scope,epoch,seq:++seq,id,from,to,range:(to-from)*speed,origin:[state.x,state.y,state.z]}
   reconcile()
   pending.set(id,{job,owner})
   return structuredClone(job)
@@ -238,15 +239,17 @@ export function movementHost(memory,{speed,canTraverse}){
   if(!task||task.owner!==owner)return false
   const {job}=task,rev=knownRev
   const {scope,seq,delta}=proposal
-  if(seq!==job.seq||scope!==job.scope||now!==job.to||!xyz(delta))return false
+  if(proposal.epoch!==epoch||seq!==job.seq||scope!==job.scope||now!==job.to||!xyz(delta))return false
+  if(memory.observedAt(job.id)>job.from)return false
   if(Math.hypot(...delta)>job.range*(1+Number.EPSILON*4))return false
   const end=job.origin.map((x,i)=>x+delta[i])
-  if(!xyz(end)||canTraverse(job.id,[...job.origin],[...end],job.from,now)!==true)return false
-  if(memory.cursor.rev!==rev||pending.get(job.id)!==task)return false
+  // At large coordinates a rounded endpoint may exceed the permitted range.
+  if(!xyz(end)||Math.hypot(...end.map((x,i)=>x-job.origin[i]))>job.range*(1+1e-9))return false
+  if(canTraverse(job.id,[...job.origin],[...end],job.from,now)!==true)return false
+  if(memory.cursor.rev!==rev||pending.get(job.id)!==task||memory.observedAt(job.id)>job.from)return false
   memory.npc(job.id,now,'idle',end)
   knownRev=memory.cursor.rev
   pending.delete(job.id)
-  completed.set(job.id,now)
   return true
  }
  return {issue,accept,cancel:id=>pending.delete(id)}

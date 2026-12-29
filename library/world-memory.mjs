@@ -103,6 +103,10 @@ export function worldMemory(scope,{history=256,checkpoint}={}){
  }
  return {
   snapshot,changes,
+  observedAt(id){
+   const state=records.get(entity('npc',id))
+   return seen.get(id)??state?.at
+  },
   get cursor(){return {scope,rev:revision}},
   ...access(records),
   object(id,patch){fields(patch);return commit('object',id,patch)},

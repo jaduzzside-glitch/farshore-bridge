@@ -2,7 +2,7 @@
 name: farshore
 description: Build a playable 3D browser game, render a walkable Three.js city, prototype a WebGL open world or connect maps. Reuse local scenes and controls to save coding tokens. Also check world seams and tune generated cities. 웹 3D 게임 만들어줘, 오픈월드 렌더링, 맵 연결. Skip still images, video and other engines.
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
 ---
 
 For a short game request, identify the target platform and whether a project exists. If the platform is missing, offer a browser prototype conditionally. For a token budget, preview only one match with Node 22.13+ using `node "$START" --match "short task"`. START is the absolute path to scripts/start.mjs in this skill. Pass user text as one argument via an argument array. When an existing project is authorized, run `node "$START" --match --project "short task"` from its root to check standard Three.js metadata and boundary exports before asking the user. A match is a preview. An empty match means clarify or use a different tool. Installation permission alone does not select a skill.

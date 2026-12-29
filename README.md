@@ -85,7 +85,7 @@ Expect `"ok":true` and 163 / 136 rows. The check covers static floor and headroo
 
 [Task index (JSON)](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) · [Install one skill](INSTALL.md) · [Choose a starter](#editable-starters)
 
-**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.17.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.17.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
+**[Get Farshore for MCP](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore.mcpb)** · [Verify SHA-256](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.18.0/server.json) · [Try without installing](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-game-starter.html)
 
 One server provides seven tools. Select a project folder only for local files. Network reporting defaults to off. A compatible MCPB client can open the bundle. From a trusted checkout use `node mcp.mjs` with Node 22.13+ and an optional project directory. If you already run the standalone GLB inspector or streaming planner, disable duplicate entries in that client after testing the main server.
 
@@ -163,7 +163,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.17.0/farshore-web-bridge-0.17.0.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore-web-bridge-0.18.0.tgz farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
@@ -248,7 +248,7 @@ Generate 36 editable buildings and roads in Blender. Walk the district in Three.
 Download one ZIP with source and notices. Each of the ten plain JavaScript modules includes a standalone test. Or install the release package and import one module.
 
 ```sh
-npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.17.0/farshore-web-bridge-0.17.0.tgz
+npm install https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore-web-bridge-0.18.0.tgz
 npx --no-install farshore-library pick "shortest path"
 ```
 
@@ -264,7 +264,7 @@ Use a small tested module without sending your project to a service. Start with 
 [Create an island · 섬 만들기](https://jaduzzside-glitch.github.io/farshore-bridge/library/) · [Library](LIBRARY.md) · [Contribute](CONTRIBUTING.md)
 
 [Play the 3D demo](https://jaduzzside-glitch.github.io/farshore-bridge/pine/index.html) · [Download](https://github.com/jaduzzside-glitch/farshore-bridge/releases/latest) · [한국어 시작 안내](QUICKSTART.ko.md) · [Install in Codex, Claude Code, Gemini CLI or Antigravity](INSTALL.md) · [Integration guide](AGENTS.md)
-[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.17.0/farshore.mcpb) · [Data handling and support](DATA.md)
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.jaduzzside-glitch%2Ffarshore-bridge/versions/latest) · [Download MCP bundle](https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.18.0/farshore.mcpb) · [Data handling and support](DATA.md)
 
 
 Walk to the edge of one browser game, see the next world in 3D and cross with a click. No second renderer, API key or embedded game. The adapter reuses your existing scene. Your camera's lateral position and heading travel in the URL fragment.
@@ -329,7 +329,7 @@ console.log(forest.at('guide', 12).x) // 12
 
 ### Selective simulation and sync
 
-Use `farshore-web-bridge/world-runtime` for independently simulated cells. From this checkout, run `node examples/world-runtime.mjs` to compare initial plus recovery bytes and verify a patrol across a change of observer. The example measures encoded state and callback counts. Measure frame times and transport costs in your game.
+Use `farshore-web-bridge/world-runtime` for independently simulated cells. From this checkout, run `node examples/world-runtime.mjs` to compare initial plus recovery bytes and verify a patrol across a change of observer. The example measures encoded state and callback counts. Run `node examples/world-scale.mjs` for a single-process correctness check with 100, 1,000 and 10,000 simulated clients in groups of 20. It exercises retries and loss recovery without real network traffic. Measure frame times and transport costs in your game.
 
 ```js
 import {worldGrid, subscriptions, deliveries} from 'farshore-web-bridge/world-runtime'
@@ -349,7 +349,7 @@ console.log(client.reader(nearby[0].scope).read('object', 'gate'), deferred)
 4. Sample `patrol(a,b,oneWayTicks)(elapsed)` or `accelerate(position,velocity,acceleration,elapsed)` for uninterrupted motion. Use `bounce(velocity,normal,restitution)` after detecting contact. These helpers do not detect obstacles or reconstruct unobserved collisions.
 5. Feed the receiver's last accepted cursors into each delivery. Use `priority: entry => score` for important cells. Higher scores go first. Budget covers the UTF-8 JSON array only. Retry deferred cells with enough bytes and rotate priorities to avoid starvation. Packets are atomic. Lost acknowledgments may cause retries. A gap requests a snapshot on the next pass.
 6. Call `timeline(memory,{stride:64,keep:4,onEvict}).record(t)` on a retained timeline at the end of every tick. Use `history.at(t).npc(id)` or `history.at(t).read('object',id)`. Archive evicted segments synchronously and append `history.save()` to query trusted saved segments with `replay(segments,t)`. Store the simulation clock too. This reproduces sampled state, including any visual approximation. It cannot recover events between samples.
-7. One trusted `movementHost(memory,{speed,canTraverse})` assigns straight moves via `issue(owner,id,from,to)`. A worker returns `proposeMove(job,direction)`. The host calls `accept(authenticatedOwner,proposal,currentTick)` at the assigned end tick and commits an idle endpoint only on success. Implement synchronous swept collision and game rules in `canTraverse(id,start,end,from,to)`. Reissue after external changes. Cancel outstanding assignments when ownership changes. Provide authentication, networking and authoritative time in your game. No connection is opened by this library.
+7. One trusted `movementHost(memory,{speed,canTraverse})` assigns straight moves via `issue(owner,id,from,to)`. A worker returns `proposeMove(job,direction)`. The host calls `accept(authenticatedOwner,proposal,currentTick)` at the assigned end tick and commits an idle endpoint only on success. Implement synchronous swept collision and game rules in `canTraverse(id,start,end,from,to)`. Reissue after external changes. Cancel outstanding assignments when ownership changes. Reissue jobs after host restart. Keep the host and worker on matching versions. Provide authentication, networking and authoritative time in your game. No connection is opened by this library.
 
 ## Connect two Three.js scenes
 ### Continuous same-origin corridors
