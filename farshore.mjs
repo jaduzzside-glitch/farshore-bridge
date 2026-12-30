@@ -194,26 +194,44 @@ async function streamRoute(args){
  try{route=JSON.parse(text)}catch{throw Error('Expected a JSON array of [x,z] pairs on stdin')}
  return plan({size,radius,tileMiB,budgetMiB,route})
 }
-const compareUsage='farshore compare [--strict] before.json after.json'
+const compareUsage='farshore compare [--strict] before.json after.json | farshore compare --select before.json candidate.json [...]'
 async function compareLogs(files){
- const requireReplay=files[0]==='--strict'
+ const select=files[0]==='--select'
+ const requireReplay=select||files[0]==='--strict'
  if(requireReplay)files=files.slice(1)
- if(files.length!==2||files[0]===files[1]||files.some(f=>!f.endsWith('.json')))throw Error(compareUsage)
- const logs=files.map(file=>{
+ if(files.length<2||files.length>(select?17:2)||new Set(files).size!==files.length||files.some(f=>!f.endsWith('.json')))throw Error(compareUsage)
+ function load(file){
   let rows
   try{rows=JSON.parse(read(root,file))}catch{throw Error('Expected local UTF-8 JSON files up to 1 MiB')}
   if(!Array.isArray(rows)||!rows.length||rows.some((row,t)=>row?.t!==t))throw Error('Expected ticks 0 through N in order')
   return rows
- })
- const [a,b]=logs
- if(a.length!==b.length)throw Error('Unequal replay lengths')
- const keys=Object.keys(a[0].facts??{})
- if(!keys.length||logs.some(rows=>rows.some(({facts})=>Object.keys(facts??{}).length!==keys.length)))
-  throw Error('Expected a fixed set of named facts')
+ }
+ const a=load(files[0]),keys=Object.keys(a[0].facts??{})
  const {compareSchedules}=await import('./library/world-runtime.mjs')
- const report=compareSchedules(a.length,t=>a[t],t=>b[t],{requiredFacts:keys,requireEvents:true,requireReplay})
- if(report.firstMismatch)process.exitCode=2
- return {ticks:a.length,replayChecked:Object.hasOwn(a[0],'input'),...report}
+ function compare(file){
+  const b=load(file)
+  if(a.length!==b.length)throw Error('Unequal replay lengths')
+  if(!keys.length||[a,b].some(rows=>rows.some(({facts})=>Object.keys(facts??{}).length!==keys.length)))
+   throw Error('Expected a fixed set of named facts')
+  return compareSchedules(a.length,t=>a[t],t=>b[t],{requiredFacts:keys,requireEvents:true,requireReplay})
+ }
+ if(!select){
+  const report=compare(files[1])
+  if(report.firstMismatch)process.exitCode=2
+  return {ticks:a.length,replayChecked:Object.hasOwn(a[0],'input'),...report}
+ }
+ // Rank only comparable replays. A malformed candidate invalidates the batch.
+ let before,selected=null,best=Infinity
+ const candidates=files.slice(1).map((file,i)=>{
+  let report
+  try{report=compare(file)}catch(e){throw Error('Candidate '+(i+1)+': '+e.message)}
+  const {after,verdict,firstMismatch}=report
+  before=report.before
+  if(verdict==='fewer-calls'&&after<best){selected=i+1;best=after}
+  return {after,verdict,...(firstMismatch?{firstMismatch}:{})}
+ })
+ if(selected===null)process.exitCode=2
+ return {ticks:a.length,replayChecked:true,before,selected,candidates}
 }
 async function main(){
  if(process.argv[2]==='compare')return out(await compareLogs(process.argv.slice(3)))

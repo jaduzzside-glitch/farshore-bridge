@@ -9,7 +9,7 @@
 <body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="tag">THREE.JS &nbsp; / &nbsp; worldMemory</p>
 <h1>Why does an open door reset when I return to a map?</h1><p class="lead">Two maps use the same gate ID. A shared save key can overwrite the state of a door in another zone.</p>
-<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The forest gate is open and the town gate is closed after both checkpoints reload. Both gates use the ID gate.</p></div>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.26.0</small><p>The forest gate is open and the town gate is closed after both checkpoints reload. Both gates use the ID gate.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
 <article><h2>Doors share the same save key</h2><p>Keep identical door IDs separate across maps.</p>
@@ -33,6 +33,6 @@ const demo=({worldMemory})=>{
   })
  }
 console.log(JSON.stringify(demo({worldMemory})))</code></pre></details>
-<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/library/world-examples.mjs">Source</a></nav></article>
 <footer><a href="./">All Three.js troubleshooting guides →</a><br><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./game-state-reset-between-maps.mjs"></script></body></html>

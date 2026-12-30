@@ -2,7 +2,7 @@
 name: threejs-world-streaming
 description: Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.
 metadata:
-  version: "0.25.0"
+  version: "0.26.0"
 ---
 
 Inspect the existing loader, world coordinates and ownership of geometry, textures and materials. If the world is one GLB or has a single first-render stall, profile it before recommending streaming. A large map alone does not establish the bottleneck.

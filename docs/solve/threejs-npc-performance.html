@@ -9,7 +9,7 @@
 <body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="tag">THREE.JS &nbsp; / &nbsp; simulation</p>
 <h1>How to reduce distant NPC updates in Three.js</h1><p class="lead">My Three.js game slows down when hundreds of NPCs update. Replaying the same camera route with NPC logic paused can separate simulation cost from rendering.</p>
-<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>Over 11 ticks the three zones receive 11, 3 and 0 callbacks. Updating all three every tick would take 33. This measures callbacks, not FPS.</p></div>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.26.0</small><p>Over 11 ticks the three zones receive 11, 3 and 0 callbacks. Updating all three every tick would take 33. This measures callbacks, not FPS.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
 <article><h2>Distant NPCs cause frame spikes</h2><p>If pausing NPC logic helps, test zone scheduling. The example cuts calls from 33 to 14.</p>
@@ -33,6 +33,6 @@ const demo=({worldGrid,simulation})=>{
   return calls
  }
 console.log(JSON.stringify(demo({worldGrid,simulation})))</code></pre></details>
-<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/library/world-examples.mjs">Source</a></nav></article>
 <footer><a href="./">All Three.js troubleshooting guides →</a><br><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./threejs-npc-performance.mjs"></script></body></html>

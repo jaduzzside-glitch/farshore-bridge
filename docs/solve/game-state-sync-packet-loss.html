@@ -9,7 +9,7 @@
 <body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="tag">THREE.JS &nbsp; / &nbsp; deliveries</p>
 <h1>Recover missing game state after packet loss</h1><p class="lead">A client misses an update. Applying only the newest patch can leave a gate in the wrong state.</p>
-<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The example skips the gate opening and expires its delta. The next delivery uses a full snapshot and the client sees the gate open.</p></div>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.26.0</small><p>The example skips the gate opening and expires its delta. The next delivery uses a full snapshot and the client sees the gate open.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
 <article><h2>Client stuck on stale state after packet loss</h2><p>Recover from an expired delta with a snapshot.</p>
@@ -36,6 +36,6 @@ const demo=({deliveries,subscriptions,worldGrid})=>{
   return [recovery.base===null,view.read('object','gate').open]
  }
 console.log(JSON.stringify(demo({deliveries,subscriptions,worldGrid})))</code></pre></details>
-<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/library/world-examples.mjs">Source</a></nav></article>
 <footer><a href="./">All Three.js troubleshooting guides →</a><br><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./game-state-sync-packet-loss.mjs"></script></body></html>

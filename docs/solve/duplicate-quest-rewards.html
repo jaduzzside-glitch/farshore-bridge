@@ -9,7 +9,7 @@
 <body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="tag">THREE.JS &nbsp; / &nbsp; compareSchedules</p>
 <h1>Detect duplicate quest rewards after NPC optimization</h1><p class="lead">A quest can finish once and still pay twice. A final completion flag alone will miss the duplicate.</p>
-<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The 14-call run misses the reward. Two runs make 15 calls each, but only one matches the 33-call baseline. The duplicate appears at tick 6, event index 1.</p></div>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.26.0</small><p>The 14-call run misses the reward. Two runs make 15 calls each, but only one matches the 33-call baseline. The duplicate appears at tick 6, event index 1.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
 <article><h2>Quest complete but reward missing</h2><p>Replay tick 6. At 14 calls the reward is missed. At 15 calls one run pays twice and one passes.</p>
@@ -69,6 +69,6 @@ const demo=({compareSchedules,worldGrid,simulation})=>{
   return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true,requireReplay:true}))
  }
 console.log(JSON.stringify(demo({compareSchedules,worldGrid,simulation})))</code></pre></details>
-<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/library/world-examples.mjs">Source</a></nav></article>
 <footer><a href="./">All Three.js troubleshooting guides →</a><br><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./duplicate-quest-rewards.mjs"></script></body></html>

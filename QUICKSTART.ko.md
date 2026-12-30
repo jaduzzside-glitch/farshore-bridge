@@ -46,6 +46,10 @@ node start.mjs --try "멀리 있는 몹들 틱 낮춰줘"
 
 ### 저장한 두 실행 기록 비교하기
 
+후보 1~16개는 `farshore compare --select before.json fast.json safe.json`으로 한 번에 비교합니다. 입력과 시드를 반드시 검사합니다. 기록한 상태와 이벤트 순서가 일치하고 기준보다 호출이 적은 후보 중 호출 수가 가장 적은 순번이 `selected`입니다. 기준 파일을 제외하고 1부터 세며 동률이면 앞선 후보를 선택합니다. 통과 후보가 없으면 null과 종료 코드 2, 기록 오류는 전체 중단과 종료 코드 1입니다. 프로젝트를 수정하지 않습니다. 프레임 시간은 별도로 측정하세요.
+
+[비교 재현](https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/examples/compare-cost.py) · 11틱 합성 기록과 후보 3개에서 일괄 선별은 95토큰·68.8ms, 개별 비교 세 번은 133토큰·206.1ms, 이 예제에 맞춘 직접 구현은 174토큰·51.5ms였습니다. 명령·새 코드·표준 출력만 o200k_base로 셌습니다. 시간은 예열 후 로컬 6회 중앙값입니다. 설치·기록 수집·모델 추론은 제외했습니다.
+
 프로젝트 루트에서 `farshore compare --strict before.json after.json`을 실행하세요. 같은 입력과 난수 시드로 기록한 UTF-8 JSON 파일 두 개가 필요합니다. 파일당 최대 1 MiB이며 아래와 같은 배열을 사용합니다.
 
 ```json

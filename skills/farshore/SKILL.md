@@ -2,7 +2,7 @@
 name: farshore
 description: Three.js game bug? Check duplicate quest rewards, doors resetting on return, distant NPC lag or map seams with a local example. Build playable WebGL worlds. 퀘스트 보상 중복, 문 상태 초기화, NPC 렉, 웹 3D 게임, 오픈월드 연결. Skip stills, videos and other engines.
 metadata:
-  version: "0.25.0"
+  version: "0.26.0"
 ---
 
 ## Start with one request
@@ -22,6 +22,8 @@ For an authorized existing project run from its root with --try --project before
 - **mode** — preview the selected starter with --mode MODE. Create only with permission using --create --mode MODE. Preserve existing files on EXISTS. Serve the generated folder on loopback, customize its entry and test controls and the requested interaction. Never replace an existing project with a starter.
 
 If the game reuses buffers, try "Record NPC inputs and events every tick". Create replayRecorder(seed) once per run. Call record(t,{input,calls,facts,events}) before clearing arrays. Save json(expectedTicks) locally with permission. Limit each trace to 1 MiB.
+
+Run `farshore compare --select before.json fast.json safe.json` for 1–16 candidates. Strict replay checks always apply. `selected` is the 1-based candidate number with the fewest calls below baseline and matching recorded facts and ordered events. First wins ties. No winner returns null and exit 2. Invalid evidence aborts with exit 1. No project edits. Measure frame time separately.
 
 For saved runs with the project CLI use `farshore compare --strict before.json after.json`. Include t, calls, facts, events, input and seed on every tick. Use stable scalar input IDs and one fixed seed. Preserve large integer facts such as 64-bit IDs as strings before numeric conversion. Re-export rounded IDs from the original source. Reject incomplete or divergent runs. Matching labels cannot prove identical execution.
 

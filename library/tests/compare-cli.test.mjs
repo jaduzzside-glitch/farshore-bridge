@@ -68,3 +68,29 @@ test('strict CLI rejects aliased JSON numbers and distinguishes original string 
   else assert.match(result.error,/tick 0.*string/)
  }
 })
+
+test('select ranks only strict reductions with equivalent facts and ordered events',t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'farshore-select-'))
+ t.after(()=>rmSync(cwd,{recursive:true,force:true}))
+ const put=(name,calls,extra={})=>writeFileSync(join(cwd,name+'.json'),JSON.stringify([
+  {t:0,calls,facts:{open:true},input:'secret',seed:3,events:['secret'],...extra}
+ ]))
+ const run=(status,...names)=>{
+  const r=spawnSync(process.execPath,[cli,'compare','--select','base.json',...names.map(n=>n+'.json')],{cwd,encoding:'utf8'})
+  assert.equal(r.status,status,r.stdout+r.stderr)
+  assert(!r.stdout.includes('secret'))
+  return JSON.parse(r.stdout)
+ }
+ put('base',8);put('miss',1,{events:[]});put('duplicate',2,{events:['secret','secret']})
+ put('lost',1,{facts:{open:false}});put('equal',8);put('ok',4);put('tie',4);put('slow',6)
+ const r=run(0,'miss','duplicate','lost','slow','ok','tie')
+ assert.equal(r.selected,5)
+ assert.deepEqual(r.candidates.slice(0,3).map(x=>x.firstMismatch),[{t:0,eventIndex:0},{t:0,eventIndex:1},{t:0,key:'open'}])
+ assert.equal(run(2,'equal','miss').selected,null)
+ for(const extra of [{seed:4},{input:undefined},{input:'other'},{events:null}]){
+  put('bad',1,extra)
+  assert.match(run(1,'ok','bad').error,/Candidate 2/)
+ }
+ run(1,'ok','ok')
+ run(1,...Array.from({length:17},(_,i)=>String(i)))
+})

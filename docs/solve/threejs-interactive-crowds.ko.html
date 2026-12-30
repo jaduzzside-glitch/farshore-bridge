@@ -9,7 +9,7 @@
 <body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html" lang="en">English</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
 <main><p class="tag">THREE.JS &nbsp; / &nbsp; ambientCrowd</p>
 <h1>배경 행인 한 명을 상호작용 가능한 NPC로 바꾸기</h1><p class="lead">군중 속 행인 한 명에게 말을 걸었을 때 원래 위치를 유지하고 배경에 같은 인물이 다시 생기지 않게 합니다.</p>
-<div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>논리적 행인 1만 명 중 9,999명이 그룹에 남고 선택된 NPC는 같은 X 좌표를 유지합니다. 화면에 1만 명을 그리는 실험은 아닙니다.</p></div>
+<div class="proof"><div><small>로컬 실행 예제 · v0.26.0</small><p>논리적 행인 1만 명 중 9,999명이 그룹에 남고 선택된 NPC는 같은 X 좌표를 유지합니다. 화면에 1만 명을 그리는 실험은 아닙니다.</p></div>
 <button type="button" id="run" hidden>예제 실행 →</button>
 <output id="status" aria-live="polite"></output></div>
 <article><h2>대화 후 행인이 두 명으로 복제됨</h2><p>행인 한 명을 독립 NPC로 바꾸며 배경 자리를 비웁니다.</p>
@@ -31,6 +31,6 @@ const demo=({ambientCrowd,worldGrid})=>{
   return [crowd.remaining,cell.at('guide',100).x===first.position[0]]
  }
 console.log(JSON.stringify(demo({ambientCrowd,worldGrid})))</code></pre></details>
-<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.json">AI용 JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">설치</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">소스</a></nav></article>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.json">AI용 JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/INSTALL.md">설치</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.26.0/library/world-examples.mjs">소스</a></nav></article>
 <footer><a href="./">Three.js 문제 해결 가이드 전체 보기 →</a><br><small>관련 문제</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html">NPC 프레임 드롭</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html">인접 구역 좌표</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html">문 상태 초기화</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">퀘스트 보상 중복</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html">동기화 유실</a><a href="worlds.html">구역 전환</a><a href="threejs-world-streaming.html">지형 로딩</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./threejs-interactive-crowds.mjs"></script></body></html>

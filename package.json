@@ -1,7 +1,7 @@
 {
   "name": "farshore-web-bridge",
   "type": "module",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "bin": {
     "farshore": "farshore.mjs",
     "farshore-mcp": "mcp.mjs",
@@ -50,6 +50,7 @@
     "skills",
     "llms.txt",
     "README.md",
+    "QUICKSTART.ko.md",
     "LICENSE.txt",
     "library",
     "LIBRARY.md",

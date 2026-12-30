@@ -3,7 +3,7 @@
   "name": "io.github.jaduzzside-glitch/farshore-bridge",
   "title": "Farshore",
   "description": "Check Three.js NPC lag, duplicate quest rewards or door resets with one local example.",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "repository": {
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.25.0/farshore.mcpb",
-      "fileSha256": "c0bbce8de8b7d847638ada8588d0ee3aeb1acd870ba377a5526ce2266d9a5018",
+      "identifier": "https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.26.0/farshore.mcpb",
+      "fileSha256": "e0445b17317387e060bb155f7fba43874580774bcacb676a66c03bde0930d557",
       "transport": {
         "type": "stdio"
       }

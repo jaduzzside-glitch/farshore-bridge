@@ -6,28 +6,28 @@
       "description": "Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.",
       "type": "archive",
       "url": "./threejs-world-streaming.zip",
-      "digest": "sha256:e341f914ae1a62c91408806ce1f700afbda0901bb328985939b89564caf34ab2"
+      "digest": "sha256:5b95db150b3cd98e44567783035b736d5f316a8a0996b637df2a6e19fe59444e"
     },
     {
       "name": "farshore",
       "description": "Three.js game bug? Check duplicate quest rewards, doors resetting on return, distant NPC lag or map seams with a local example. Build playable WebGL worlds. 퀘스트 보상 중복, 문 상태 초기화, NPC 렉, 웹 3D 게임, 오픈월드 연결. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:e059e08ee5ea880fdf5bcdc84b3ed87a93341d8886093f9379af71b33d3b5139"
+      "digest": "sha256:e1a291df81c88f06b116484030da31691c5e475bf9a0b5dcb4ace6e7425798b9"
     },
     {
       "name": "blender-threejs-glb",
       "description": "Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.",
       "type": "archive",
       "url": "./blender-threejs-glb.zip",
-      "digest": "sha256:8a9633dca7c71fe43a4955e1c5a75e3a10d3b5354d9a2fec134cd47369437fc7"
+      "digest": "sha256:f683d3ac1bf66cde3f98d2eda7ae891e378694b1fb780f5a7a2386de23180067"
     },
     {
       "name": "threejs-mobile-performance",
       "description": "Diagnose an existing Three.js or WebGL game with frame drops, lag, blurry graphics, jagged edges or mobile FPS problems. Compare render resolution or Playwright scroll stutter before and after edits. 게임 렉, 그래픽 뭉개짐, 화질 개선, 프레임 드랍. Skip new games and network latency.",
       "type": "archive",
       "url": "./threejs-mobile-performance.zip",
-      "digest": "sha256:137be29e19b733ed1f47f52b27d49b37a0b413d1c55f4d8a004ebb9ee1a88eae"
+      "digest": "sha256:cb1eae48a9ca8e76739838fdecfb3de26de6ce4cb335ec3abd410ed67520d1bc"
     }
   ]
 }

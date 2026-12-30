@@ -1,6 +1,6 @@
 {
   "name": "farshore",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "Three.js NPC lag, doors resetting or duplicate quest rewards? Get one checked local example, its limits and a test for your game.",
   "author": {
     "name": "Farshore contributors",
