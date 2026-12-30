@@ -49,3 +49,22 @@ test('local replay files distinguish fewer calls, mismatches and incomplete evid
  symlinkSync('a.json',join(cwd,'linked.json'))
  for(const path of ['linked.json','../a.json','a.json'])run(1,path)
 })
+
+test('strict CLI rejects aliased JSON numbers and distinguishes original string IDs',t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'farshore-ids-'))
+ t.after(()=>rmSync(cwd,{recursive:true,force:true}))
+ for(const quoted of [false,true]){
+  for(const i of [0,1]){
+   const id=String(9007199254740992n+BigInt(i))
+   const row={t:0,seed:7,input:'idle',calls:i?1:3,facts:{owner:id},events:['reward']}
+   const text=JSON.stringify([row])
+   writeFileSync(join(cwd,i+'.json'),quoted?text:text.replace(JSON.stringify(id),id))
+  }
+  const r=spawnSync(process.execPath,[cli,'compare','--strict','0.json','1.json'],{cwd,encoding:'utf8'})
+  assert.equal(r.status,quoted?2:1)
+  assert.doesNotMatch(r.stdout+r.stderr,/900719925/)
+  const result=JSON.parse(r.stdout)
+  if(quoted)assert.deepEqual(result.firstMismatch,{t:0,key:'owner'})
+  else assert.match(result.error,/tick 0.*string/)
+ }
+})

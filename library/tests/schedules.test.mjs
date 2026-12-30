@@ -76,3 +76,17 @@ test('recorder rejects gaps, changing keys, invalid metadata, partial and oversi
  log.record(1,row)
  assert.equal(JSON.parse(log.json(2)).length,2)
 })
+
+test('large integer IDs cannot silently merge across recorded or live runs',()=>{
+ const row=id=>({calls:1,seed:7,input:0,events:[],facts:{owner:id}})
+ for(const id of [2**53,-(2**53),9007199254740993n]){
+  const log=replayRecorder(7)
+  assert.throws(()=>log.record(0,row(id)),/tick 0.*string/)
+  assert.throws(()=>compareSchedules(2,()=>row(1),t=>row(t?id:1)),/tick 1.*string/)
+ }
+ for(const id of [Number.MAX_SAFE_INTEGER,Number.MIN_SAFE_INTEGER,3.25,'9007199254740993']){
+  const log=replayRecorder(7)
+  log.record(0,row(id))
+  assert.deepEqual(JSON.parse(log.json(1))[0].facts,{owner:id})
+ }
+})

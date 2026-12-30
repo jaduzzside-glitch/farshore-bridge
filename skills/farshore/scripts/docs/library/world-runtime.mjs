@@ -95,12 +95,18 @@ function replaySampler(requiredFacts,requireEvents,requireReplay){
    initialSeed??=seed
    requireValue(initialSeed===seed,'Replay seed differs at tick '+t)
   }
-  requireValue(tick(calls)&&facts&&[Object.prototype,null].includes(Object.getPrototypeOf(facts))
-   &&Object.keys(facts).length>0&&Object.values(facts).every(v=>v===null||finite(v)||typeof v==='boolean'||typeof v==='string'),'Expected calls and named scalar facts')
-  requireValue(requiredFacts.every(key=>Object.prototype.propertyIsEnumerable.call(facts,key)),'Missing required fact at tick '+t)
+  requireValue(tick(calls)&&facts&&[Object.prototype,null].includes(Object.getPrototypeOf(facts))&&Object.keys(facts).length>0,'Expected calls and named scalar facts')
+  // Validate the snapshot itself so getters cannot change values after the check.
+  const snapshot={...facts}
+  for(const value of Object.values(snapshot)){
+   requireValue(typeof value!=='bigint'&&(!Number.isInteger(value)||Number.isSafeInteger(value)),
+    'Unsafe integer fact at tick '+t+'. Supply the original ID as a string before numeric conversion.')
+   requireValue(value===null||finite(value)||typeof value==='boolean'||typeof value==='string','Expected calls and named scalar facts')
+  }
+  requireValue(requiredFacts.every(key=>Object.hasOwn(snapshot,key)),'Missing required fact at tick '+t)
   trace??=events!==undefined
   requireValue(trace?validIds(events):events===undefined,'Expected consistent event arrays from tick zero at tick '+t)
-  return {calls,input,seed,facts:{...facts},events:trace?[...events]:[]}
+  return {calls,input,seed,facts:snapshot,events:trace?[...events]:[]}
  }
 }
 
