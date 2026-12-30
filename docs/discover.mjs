@@ -43,9 +43,9 @@ if(search){
    example.textContent=match?.example||''
    const focus=taskFocus(query)
    const runtime=focus.startsWith('world:')&&match?.api
-   copy.dataset.runtime=runtime?match.use+'\n'+match.next+' '+match.verify+' ':''
+   copy.dataset.runtime=runtime?match.fixture+' '+match.skipIf+' '+match.use+'\n'+match.next+' '+match.verify+' ':''
    const hint=runtime&&localHint(runtime)
-   if(runtime)panel.querySelector('span').textContent=match.api+' · '+(hint||match.next)
+   if(runtime)panel.querySelector('span').textContent=match.api+' · '+(hint||match.fixture+' '+match.skipIf)
    guide=runtime?'memory':({glb:'glb',stream:'streaming',align:'align',pair:true,transition:true})[focus]
    hits=guide||(query&&focus==='skip')||focus==='ambiguous'||match?.question||(!query&&search.value.trim())?[]:searchModules(query)
    mode=guide||(!match&&search.value)?null:starterFor(query,hits[0])

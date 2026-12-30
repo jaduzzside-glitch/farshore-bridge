@@ -30,6 +30,12 @@ try{
   assert.equal(await page.locator('[data-start]:visible').count(),0)
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  }
+ await page.fill('#search','퀘스트 보상이 두 번 들어와')
+ assert.match(await page.textContent('#skill-match span'),/6틱/)
+ assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await page.click('#language')
+ assert.match(await page.textContent('#skill-match span'),/15 calls/)
+ await page.click('#language')
  await page.fill('#search','블렌더로 만든 건물이 너무 무거워')
  assert(await page.isVisible('#skill-match[data-clarify]'))
  assert(!await page.isVisible('#skill-zip'))

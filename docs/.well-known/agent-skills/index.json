@@ -6,28 +6,28 @@
       "description": "Stream open world chunks around a moving player in Three.js. Use for huge maps, load nearby tiles, unload distant cells, stale async terrain after teleport, 맵이 커지니 버벅여 or 주변만 불러줘. Requires separately loadable XZ cells. Skip for a single mesh, shaders or network latency alone.",
       "type": "archive",
       "url": "./threejs-world-streaming.zip",
-      "digest": "sha256:0ca4eeaae4e59ef87fbe9c3b33c48ae6b30713c224204b7757e03f41ec66503a"
+      "digest": "sha256:cd6b261a8ce4414eca7c5518aeb69600c133649197a5d8ffb34cbdafd48b990b"
     },
     {
       "name": "farshore",
-      "description": "Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.",
+      "description": "Three.js game bug? Check duplicate quest rewards, doors resetting on return, distant NPC lag or map seams with a local example. Build playable WebGL worlds. 퀘스트 보상 중복, 문 상태 초기화, NPC 렉, 웹 3D 게임, 오픈월드 연결. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:04eb8d6cea388092eb2bdeb3082abab1ee163e7d056e2163cd3267472dbcca37"
+      "digest": "sha256:b4d0cacf356b042426b547dd85721f00e86a331dd1ba0e9406574da66631ab10"
     },
     {
       "name": "blender-threejs-glb",
       "description": "Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.",
       "type": "archive",
       "url": "./blender-threejs-glb.zip",
-      "digest": "sha256:ded5a352920a0cfab5e96847e76825eed0029c8b443114cf90363a2a90f60da5"
+      "digest": "sha256:e0c9a1010b85ebde5a7292c91ad8f1de1175ded1ab8a70b8de118abf479fd240"
     },
     {
       "name": "threejs-mobile-performance",
       "description": "Diagnose an existing Three.js or WebGL game with frame drops, lag, blurry graphics, jagged edges or mobile FPS problems. Compare render resolution or Playwright scroll stutter before and after edits. 게임 렉, 그래픽 뭉개짐, 화질 개선, 프레임 드랍. Skip new games and network latency.",
       "type": "archive",
       "url": "./threejs-mobile-performance.zip",
-      "digest": "sha256:25189805030e0756182593b7ea44c308b3aaf294ec3b0c3d1dfd88999060f99e"
+      "digest": "sha256:0b57871f54103499a27c6ed629994d7b4efca8dbd38645788cf92864c69e0cba"
     }
   ]
 }

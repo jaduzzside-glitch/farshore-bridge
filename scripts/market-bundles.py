@@ -28,7 +28,7 @@ for target in ['Claude','Antigravity','OpenAI','Gemini']:
  else:
   (root/'assets').mkdir()
   shutil.copy2('.claude-plugin/icon.png',root/'assets/logo.png')
-  prompts=['Check a local GLB for loading issues.','Align two Three.js zones at their entrances.','Show a checked example for updating distant NPCs less often.']
+  prompts=['I got the quest reward twice. Show a checked example.','Align two Three.js zones at their entrances.','Show a checked example for updating distant NPCs less often.']
   if target=='Antigravity':
    write(root,'plugin.json',dict(name='farshore',displayName='Farshore',version=version,author=base['author'],description=base['description'],logo='assets/logo.png',suggestedPrompts=prompts))
    write(root,'mcp_config.json',{'mcpServers':{'farshore':{'command':'node','args':['${PLUGIN_ROOT}/mcp.mjs']}}})

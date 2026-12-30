@@ -184,10 +184,22 @@ function worldTask(q){
  if(/길\s*찾기|최단\s*경로|대화|채팅|동영상|영상 편집|애니메이션|저장하지|기억하지|(?:do not|don.t) (?:save|remember|track|record)|animation|\b(?:pathfinding|shortest path|dialogue|chat|conversation|video|texture|shader|glb|gltf|draw calls?)\b/i.test(q))return
  if(/\bgpu\b/i.test(q)&&!/gpu.{0,16}(?:널널|여유|idle|fine|underused)|cpu bound/i.test(q))return
  if(/이동|movement|move proposals?/i.test(q)&&/서버|플레이어|server|player/i.test(q)&&/검증|승인|validate|authori[sz]e|reject|verify/i.test(q))return 'movementHost'
+ // Symptom reports often omit technical terms. Avoid inventing a CPU or GPU cause.
+ if(/게임|오픈월드|게임내|\b(?:game|gameplay|three\.?js|webgl)\b/i.test(q)
+    &&/사람\s*(?:많|몰|모)|인파|\bcrowd(?:ed|s)?\b/i.test(q)
+    &&/끊|버벅|렉|랙|프레임|stutter|lag|fps|frame drop/i.test(q)
+    &&!/gpu|cpu|렌더|그리기|연산|틱|시뮬|simulate|render|tick|\bnpcs?\b/i.test(q))return 'ask'
  if(!(actor||zone||thing||quest))return
  if((actor||quest||zone)&&/기록|저장|수집|record|capture|log\b/i.test(q)
     &&/매\s*틱|틱별|틱마다|per tick|every tick|each tick/i.test(q)
     &&/이벤트|사건|보상|입력|events?|rewards?|inputs?/i.test(q))return 'replayRecorder'
+ if(/퀘스트|\bquests?\b/i.test(q)&&/보상|\b(?:rewards?|paid|pays?)\b/i.test(q)
+    &&/두\s*번|중복|이중|두\s*개|twice|duplicate|double|paid again/i.test(q)
+    &&!/이벤트로|이벤트\s*기간|두\s*배|double (?:quest )?rewards? (?:week|event)|bonus event|프로모션/i.test(q))return 'compareSchedules'
+ if(thing&&/(?:다녀|돌아|다시\s*오|재방문|came back|come back|return|revisit|reenter)/i.test(q)
+    &&/잠겨|잠겼|닫혀|닫혔|닫힘|리셋|reset|\b(?:locked|locks|closed|closes|shut)\b/i.test(q)
+    &&/동네|마을|맵|구역|월드|게임|열어|열었|열린|\b(?:town|village|map|zone|level|game|opened|again)\b/i.test(q)
+    &&!/현관|도어락|차고|스마트홈|garage|front door|smart lock/i.test(q))return 'worldMemory'
  if((actor||thing||state)&&/과거|되감|리플레이|(?:틱|초|분|프레임)\s*전|\b(?:replay|rewind|historical|(?:ticks?|frames?|seconds?) ago)\b/i.test(q))return 'timeline'
  if((zone||actor||thing)&&/(?:패킷|packet|동기화|재전송|전송|\b(?:re)?sync|\bsend\b|replicat)/i.test(q)){
   if(actor&&/미세|흔들|jitter|noise|tolerance/i.test(q))return 'visualSample'
@@ -215,6 +227,25 @@ function worldTask(q){
  if(actor&&/최적화|버벅|끊겨|렉|랙|optimi[zs]e|stutter|laggy/i.test(q)&&!/렌더|해상도|픽셀|그래픽|resolution|graphics|render/i.test(q))return 'ask'
 }
 
+// Explain what the checked values mean and when the extra machinery loses.
+const criteria={
+ replayRecorder:['Reuse one event buffer across three ticks and retain the reward at tick 1.','Use an existing immutable trace if available. Limit each run to 1 MiB.'],
+ compareSchedules:['Two runs made 15 calls each. Only one paid twice. The trace flagged tick 6, event index 1.','Requires two comparable traces. With one run, record a baseline first. This detects differences, not the root cause.'],
+ npcSimulation:['Adjacent X moved from 12 to 17, then matched X=18 at entry on tick 6.','Read a few known actors directly. Sparse updates can be smaller.'],
+ ambientCrowd:['One of 10,000 walkers became an NPC at the same position. 9,999 stayed grouped.','Use individual actors for unique histories or obstacle avoidance.'],
+ worldMemory:['After reload, the same gate ID stays open in one zone and closed in the other.','Keep existing saves if IDs are already scoped.'],
+ simulation:['11 ticks, three zones. 33 calls fell to 14 (11, 3, 0). No frame rate claim.','Profile rendering first if GPU-bound. Keep urgent cells active.'],
+ timeline:['Reconstructed X before and at a stop','Use current state for live queries. Unrecorded history is unavailable.'],
+ deliveries:['Full recovery after history overflow and gate open flag','Use existing replication if it already repairs gaps.'],
+ worldGrid:['Nearby cell indices including negative X','Prefer a direct lookup in a small fixed scene.'],
+ visualSample:['Emit initial sample, suppress jitter, send correction','Never approximate collision or authoritative state.'],
+ patrol:['X at start, turnaround and return','Use pathfinding for obstacles.'],
+ movementHost:['Accept wrong owner, valid owner and duplicate respectively','Requires trusted ticks, authentication and swept collision.']
+}
+export function worldEvidence(api){
+ const [fixture,skipIf]=criteria[api]
+ return {fixture,skipIf}
+}
 const worldHints={
  replayRecorder:['Capture facts and ordered events before clearing tick buffers. Export json(expectedTicks) locally.','Run farshore compare --strict before.json after.json on two runs with identical inputs and seed.'],
  compareSchedules:['Use farshore compare --strict before.json after.json with t, calls, facts, events, input ID and fixed seed per tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
@@ -233,12 +264,12 @@ export function worldPreview(focus,query){
  if(!focus?.startsWith('world:'))return
  const api=focus.slice(6)
  if(api==='direct')return {status:'skip',next:'Read the known actor directly in its own coordinate space. If already using worldMemory, use memory.at(id,t).'}
- if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'NPC 이동·행동 계산이 느린가요, 화면에 그리는 과정이 느린가요?':'Is the bottleneck NPC simulation or drawing the characters?'}
+ if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'같은 장면에서 NPC 행동 계산만 멈추면 끊김이 줄어드나요? 줄면 계산 빈도를, 그대로면 렌더링 비용을 확인하세요.':'Does pausing only NPC logic help on the same route? If so, check update frequency. Otherwise profile rendering.'}
  if(!Object.hasOwn(worldHints,api))return
  const id=api==='worldMemory'?'world-memory':'world-runtime'
  const [next,verify]=worldHints[api]
  const imports={npcSimulation:'worldGrid,npcSimulation',simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
- return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
+ return {id,api,skill:'farshore',...worldEvidence(api),use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
 }
 
 export function taskFocus(raw,{pair=false,renderer=false}={}){

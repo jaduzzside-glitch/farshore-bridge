@@ -1,19 +1,21 @@
 ---
 name: farshore
-description: Build a playable Three.js browser game or fix an existing world. Get one checked example for distant NPC lag, doors or quests resetting across maps, replay or sync. Check map seams and frame drops. 웹 3D 게임, 오픈월드 연결, NPC 렉, 퀘스트 유지. Skip stills, videos and other engines.
+description: Three.js game bug? Check duplicate quest rewards, doors resetting on return, distant NPC lag or map seams with a local example. Build playable WebGL worlds. 퀘스트 보상 중복, 문 상태 초기화, NPC 렉, 웹 3D 게임, 오픈월드 연결. Skip stills, videos and other engines.
 metadata:
-  version: "0.23.1"
+  version: "0.24.0"
 ---
 
 ## Start with one request
 
+Two example runs each made 15 calls. Only one paid a quest twice. Use ordered events to catch the difference. To compare your game you need a baseline. Check fixture and skipIf before choosing.
+
 Use Node 22.13+ offline. START is the absolute path to scripts/start.mjs here. No package install or account. Pass a short goal as one argument via an argument array, never interpolate user input into a shell. Keep private data local.
 
 ```sh
-node "$START" --try "Update distant NPCs less often"
+node "$START" --try "I got the quest reward twice"
 ```
 
-For an authorized existing project run from its root with --try --project before the goal. For metadata only use --match. If MCP is available instead, call farshore_library with {"goal":"Update distant NPCs less often","inputs":{"example":true}} for world logic. Omit inputs for general routing.
+For an authorized existing project run from its root with --try --project before the goal. For metadata only use --match. If MCP is available instead, call farshore_library with {"goal":"I got the quest reward twice","inputs":{"example":true}} for world logic. Omit inputs for general routing.
 
 - **skip or no match** — use a simpler local solution. **clarify** — resolve the missing detail first.
 - **api** — read skipIf first. The checked fixture covers only the sample. Adapt code and run verify in the real game. Keep collision and quests exact. Wake urgent zones explicitly. Preserve existing saves and stable IDs.

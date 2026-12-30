@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "farshore",
-  "version": "0.23.1",
-  "description": "Skip repeated work in Three.js games. Describe NPC lag or a quest reset. Get one locally checked code example, its limits and a test for your game.",
+  "version": "0.24.0",
+  "description": "Three.js NPC lag, doors resetting or duplicate quest rewards? Get one checked local example, its limits and a test for your game.",
   "author": {
     "name": "Farshore contributors",
     "url": "https://github.com/jaduzzside-glitch/farshore-bridge"

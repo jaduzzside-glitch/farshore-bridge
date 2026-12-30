@@ -196,10 +196,22 @@ function worldTask(q){
  if(/길\s*찾기|최단\s*경로|대화|채팅|동영상|영상 편집|애니메이션|저장하지|기억하지|(?:do not|don.t) (?:save|remember|track|record)|animation|\b(?:pathfinding|shortest path|dialogue|chat|conversation|video|texture|shader|glb|gltf|draw calls?)\b/i.test(q))return
  if(/\bgpu\b/i.test(q)&&!/gpu.{0,16}(?:널널|여유|idle|fine|underused)|cpu bound/i.test(q))return
  if(/이동|movement|move proposals?/i.test(q)&&/서버|플레이어|server|player/i.test(q)&&/검증|승인|validate|authori[sz]e|reject|verify/i.test(q))return 'movementHost'
+ // Symptom reports often omit technical terms. Avoid inventing a CPU or GPU cause.
+ if(/게임|오픈월드|게임내|\b(?:game|gameplay|three\.?js|webgl)\b/i.test(q)
+    &&/사람\s*(?:많|몰|모)|인파|\bcrowd(?:ed|s)?\b/i.test(q)
+    &&/끊|버벅|렉|랙|프레임|stutter|lag|fps|frame drop/i.test(q)
+    &&!/gpu|cpu|렌더|그리기|연산|틱|시뮬|simulate|render|tick|\bnpcs?\b/i.test(q))return 'ask'
  if(!(actor||zone||thing||quest))return
  if((actor||quest||zone)&&/기록|저장|수집|record|capture|log\b/i.test(q)
     &&/매\s*틱|틱별|틱마다|per tick|every tick|each tick/i.test(q)
     &&/이벤트|사건|보상|입력|events?|rewards?|inputs?/i.test(q))return 'replayRecorder'
+ if(/퀘스트|\bquests?\b/i.test(q)&&/보상|\b(?:rewards?|paid|pays?)\b/i.test(q)
+    &&/두\s*번|중복|이중|두\s*개|twice|duplicate|double|paid again/i.test(q)
+    &&!/이벤트로|이벤트\s*기간|두\s*배|double (?:quest )?rewards? (?:week|event)|bonus event|프로모션/i.test(q))return 'compareSchedules'
+ if(thing&&/(?:다녀|돌아|다시\s*오|재방문|came back|come back|return|revisit|reenter)/i.test(q)
+    &&/잠겨|잠겼|닫혀|닫혔|닫힘|리셋|reset|\b(?:locked|locks|closed|closes|shut)\b/i.test(q)
+    &&/동네|마을|맵|구역|월드|게임|열어|열었|열린|\b(?:town|village|map|zone|level|game|opened|again)\b/i.test(q)
+    &&!/현관|도어락|차고|스마트홈|garage|front door|smart lock/i.test(q))return 'worldMemory'
  if((actor||thing||state)&&/과거|되감|리플레이|(?:틱|초|분|프레임)\s*전|\b(?:replay|rewind|historical|(?:ticks?|frames?|seconds?) ago)\b/i.test(q))return 'timeline'
  if((zone||actor||thing)&&/(?:패킷|packet|동기화|재전송|전송|\b(?:re)?sync|\bsend\b|replicat)/i.test(q)){
   if(actor&&/미세|흔들|jitter|noise|tolerance/i.test(q))return 'visualSample'
@@ -227,6 +239,25 @@ function worldTask(q){
  if(actor&&/최적화|버벅|끊겨|렉|랙|optimi[zs]e|stutter|laggy/i.test(q)&&!/렌더|해상도|픽셀|그래픽|resolution|graphics|render/i.test(q))return 'ask'
 }
 
+// Explain what the checked values mean and when the extra machinery loses.
+const criteria={
+ replayRecorder:['Reuse one event buffer across three ticks and retain the reward at tick 1.','Use an existing immutable trace if available. Limit each run to 1 MiB.'],
+ compareSchedules:['Two runs made 15 calls each. Only one paid twice. The trace flagged tick 6, event index 1.','Requires two comparable traces. With one run, record a baseline first. This detects differences, not the root cause.'],
+ npcSimulation:['Adjacent X moved from 12 to 17, then matched X=18 at entry on tick 6.','Read a few known actors directly. Sparse updates can be smaller.'],
+ ambientCrowd:['One of 10,000 walkers became an NPC at the same position. 9,999 stayed grouped.','Use individual actors for unique histories or obstacle avoidance.'],
+ worldMemory:['After reload, the same gate ID stays open in one zone and closed in the other.','Keep existing saves if IDs are already scoped.'],
+ simulation:['11 ticks, three zones. 33 calls fell to 14 (11, 3, 0). No frame rate claim.','Profile rendering first if GPU-bound. Keep urgent cells active.'],
+ timeline:['Reconstructed X before and at a stop','Use current state for live queries. Unrecorded history is unavailable.'],
+ deliveries:['Full recovery after history overflow and gate open flag','Use existing replication if it already repairs gaps.'],
+ worldGrid:['Nearby cell indices including negative X','Prefer a direct lookup in a small fixed scene.'],
+ visualSample:['Emit initial sample, suppress jitter, send correction','Never approximate collision or authoritative state.'],
+ patrol:['X at start, turnaround and return','Use pathfinding for obstacles.'],
+ movementHost:['Accept wrong owner, valid owner and duplicate respectively','Requires trusted ticks, authentication and swept collision.']
+}
+export function worldEvidence(api){
+ const [fixture,skipIf]=criteria[api]
+ return {fixture,skipIf}
+}
 const worldHints={
  replayRecorder:['Capture facts and ordered events before clearing tick buffers. Export json(expectedTicks) locally.','Run farshore compare --strict before.json after.json on two runs with identical inputs and seed.'],
  compareSchedules:['Use farshore compare --strict before.json after.json with t, calls, facts, events, input ID and fixed seed per tick.','Reject a mismatch even if calls fell. Measure actual frame times separately.'],
@@ -245,12 +276,12 @@ export function worldPreview(focus,query){
  if(!focus?.startsWith('world:'))return
  const api=focus.slice(6)
  if(api==='direct')return {status:'skip',next:'Read the known actor directly in its own coordinate space. If already using worldMemory, use memory.at(id,t).'}
- if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'NPC 이동·행동 계산이 느린가요, 화면에 그리는 과정이 느린가요?':'Is the bottleneck NPC simulation or drawing the characters?'}
+ if(api==='ask')return {status:'clarify',candidate:'farshore',question:/[가-힣]/.test(query)?'같은 장면에서 NPC 행동 계산만 멈추면 끊김이 줄어드나요? 줄면 계산 빈도를, 그대로면 렌더링 비용을 확인하세요.':'Does pausing only NPC logic help on the same route? If so, check update frequency. Otherwise profile rendering.'}
  if(!Object.hasOwn(worldHints,api))return
  const id=api==='worldMemory'?'world-memory':'world-runtime'
  const [next,verify]=worldHints[api]
  const imports={npcSimulation:'worldGrid,npcSimulation',simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
- return {id,api,skill:'farshore',use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
+ return {id,api,skill:'farshore',...worldEvidence(api),use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
 }
 
 export function taskFocus(raw,{pair=false,renderer=false}={}){
@@ -359,7 +390,7 @@ export function matchSkill(catalog,raw,focus=undefined){
 }
 
 const catalog={"coalesce":{"tags":"dedupe duplicate request fetch promise api 같은 중복 요청 동시 호출 합치기","en":"Share identical in-flight requests","ko":"중복 요청 한 번만 실행"},"pool":{"tags":"batch concurrent parallel queue limit 동시 병렬 작업 대기열 일괄 제한 최대 처리","en":"Limit concurrent jobs in input order","ko":"동시 작업 수 제한"},"latest":{"tags":"race search input stale abort cancel 검색 취소 순서 최신 응답","en":"Ignore stale search responses","ko":"마지막 검색 결과만 표시"},"lru":{"tags":"cache memory eviction dispose texture 메모리 캐시 정리 텍스처","en":"Evict least recently used entries","ko":"오래 안 쓴 캐시 항목 정리"},"chunks":{"tags":"streaming grid tile terrain open world 청크 타일 월드 구역 이동 로딩","en":"Diff nearby world chunks","ko":"이동한 구역만 불러오고 해제"},"terrain":{"tags":"terrain island mountain ground 지형 산 섬 높이","en":"Seeded island with height queries","ko":"재현 가능한 섬과 지형 높이"},"camera":{"tags":"camera follow orbit zoom 카메라 회전 추적 줌","en":"Frame-rate independent orbit zoom","ko":"프레임 속도에 맞춘 궤도 카메라"},"path":{"tags":"pathfinding grid navigation bfs shortest route maze npc 길찾기 장애물 미로 경로 탐색","en":"Find a shortest path around walls","ko":"장애물을 피하는 최단 경로 찾기"},"stream":{"tags":"unload cleanup async asset loader streaming 로드 해제 리소스 비동기 취소","en":"Cancel pending loads and release stale assets","ko":"비동기 구역 로딩 취소와 자원 해제"},"ttl":{"tags":"ttl expiry expiration time cache 만료 시간 유효기간 캐시","en":"Expire cached values after a timeout","ko":"유효 시간이 지난 캐시 만료"},"debounce":{"tags":"typing keystroke resize delay 디바운스 타이핑 입력 지연 검색창","en":"Debounce bursts of search input","ko":"연속 입력이 멈춘 뒤 한 번 실행"},"city":{"tags":"blender glb district environment 블렌더 경성 한양 근대 골목 거리 동네 도시 마을 시내 산책 걷기 돌아다니는 역사 마을 gyeongseong seoul streets town village district explore playable cityscape","en":"Blender to Three.js walkable open world city starter","ko":"블렌더 도시 생성과 3D 오픈월드 걷기"},"quality":{"tags":"scroll jank 스크롤 fps graphics rendering stutter blurry pixel ratio 해상도 프레임 렉 랙 버벅 선명 고화질","en":"Diagnose scroll jank, low FPS or blurry 3D","ko":"스크롤 끊김과 3D 렉 진단·화질 조절"}}
-const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:04eb8d6cea388092eb2bdeb3082abab1ee163e7d056e2163cd3267472dbcca37","bytes":729197},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:25189805030e0756182593b7ea44c308b3aaf294ec3b0c3d1dfd88999060f99e","bytes":8789},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:0ca4eeaae4e59ef87fbe9c3b33c48ae6b30713c224204b7757e03f41ec66503a","bytes":5912},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:ded5a352920a0cfab5e96847e76825eed0029c8b443114cf90363a2a90f60da5","bytes":4703}}
+const archives={"farshore":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/farshore.zip","digest":"sha256:b4d0cacf356b042426b547dd85721f00e86a331dd1ba0e9406574da66631ab10","bytes":729901},"threejs-mobile-performance":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-mobile-performance.zip","digest":"sha256:0b57871f54103499a27c6ed629994d7b4efca8dbd38645788cf92864c69e0cba","bytes":8788},"threejs-world-streaming":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/threejs-world-streaming.zip","digest":"sha256:cd6b261a8ce4414eca7c5518aeb69600c133649197a5d8ffb34cbdafd48b990b","bytes":5912},"blender-threejs-glb":{"zip":"https://jaduzzside-glitch.github.io/farshore-bridge/.well-known/agent-skills/blender-threejs-glb.zip","digest":"sha256:e0c9a1010b85ebde5a7292c91ad8f1de1175ded1ab8a70b8de118abf479fd240","bytes":4703}}
 export const searchModules=goal=>find(catalog,goal)
 export function recommend(goal){
  if(typeof goal!=='string'||!goal.trim()||goal.length>512)return {status:'invalid',limit:512}

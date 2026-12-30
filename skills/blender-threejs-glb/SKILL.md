@@ -2,7 +2,7 @@
 name: blender-threejs-glb
 description: Inspect an existing Blender GLB before loading it in Three.js. Use for slow mobile 3D scenes, missing decoder or texture errors, unexpectedly large exports, or GLB 최적화 and 블렌더 렉. Reads metadata only. Not for generating a new game or editing the asset.
 metadata:
-  version: "0.23.1"
+  version: "0.24.0"
 ---
 
 Use the user's chosen GLB. If unclear which file matters, check the app's loader path first. Keep models local.

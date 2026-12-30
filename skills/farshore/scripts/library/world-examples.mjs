@@ -3,21 +3,8 @@ import * as memory from '../docs/library/world-memory.mjs'
 import * as runtime from '../docs/library/world-runtime.mjs'
 import {deepStrictEqual} from 'node:assert'
 
-// Explain what the checked values mean and when the extra machinery loses.
-const criteria={
- replayRecorder:['Reuse one event buffer across three ticks and retain the reward at tick 1.','Use an existing immutable trace if available. Limit each run to 1 MiB.'],
- compareSchedules:['Quest event at tick 6, visit at 10. Compare distance alone, duplicate rewards and correct wake.','Only supplied facts and ordered events are checked. Replay isolated worlds with identical inputs and seeds.'],
- npcSimulation:['Adjacent X at ticks 0,5 and authoritative X at entry 6','Read a few known actors directly. Sparse updates can be smaller.'],
- ambientCrowd:['Remaining walkers and same position after promotion','Use individual actors for unique histories or obstacle avoidance.'],
- worldMemory:['Same gate ID keeps independent open flags in two zones','Keep existing saves if IDs are already scoped.'],
- simulation:['Near, adjacent and sleeping calls over 11 ticks vs 11 each','Profile rendering first if GPU-bound. Keep urgent cells active.'],
- timeline:['Reconstructed X before and at a stop','Use current state for live queries. Unrecorded history is unavailable.'],
- deliveries:['Full recovery after history overflow and gate open flag','Use existing replication if it already repairs gaps.'],
- worldGrid:['Nearby cell indices including negative X','Prefer a direct lookup in a small fixed scene.'],
- visualSample:['Emit initial sample, suppress jitter, send correction','Never approximate collision or authoritative state.'],
- patrol:['X at start, turnaround and return','Use pathfinding for obstacles.'],
- movementHost:['Accept wrong owner, valid owner and duplicate respectively','Requires trusted ticks, authentication and swept collision.']
-}
+import {worldEvidence} from './goals.mjs'
+
 const examples={
  replayRecorder:[['replayRecorder'],({replayRecorder})=>{
   const log=replayRecorder(7),facts={quest:false},events=[]
@@ -77,7 +64,10 @@ const examples={
   const forest=worldMemory('demo/forest'),town=worldMemory('demo/town')
   forest.object('gate',{open:true})
   town.object('gate',{open:false})
-  return [forest,town].map(zone=>zone.read('object','gate').open)
+  return [forest,town].map(zone=>{
+   const checkpoint=zone.snapshot()
+   return worldMemory(checkpoint.scope,{checkpoint}).read('object','gate').open
+  })
  },[true,false]],
  simulation:[['worldGrid','simulation'],({worldGrid,simulation})=>{
   const grid=worldGrid('demo',{size:10})
@@ -140,6 +130,6 @@ export function worldExample(api){
  const path=api==='worldMemory'?'world-memory':'world-runtime'
  const specifier='./scripts/docs/library/'+path+'.mjs'
  const code="import {"+names.join(',')+"} from '"+specifier+"'\nconst demo="+run.toString()+"\nconsole.log(JSON.stringify(demo({"+names.join(',')+"})))"
- const [fixture,skipIf]=criteria[api]
+ const {fixture,skipIf}=worldEvidence(api)
  return {api,fixture,verified:true,result,skipIf,code}
 }

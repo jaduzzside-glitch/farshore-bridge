@@ -27,9 +27,9 @@ export function publishMatcher({base,rows,skillMap,emit}){
  const bytes=Buffer.byteLength(source)
  skillMap.offline={url,sha256,bytes,usage:'Node 22.13+ in a fresh folder. Check the hash and review before running node match.mjs "short task". No install or project access.'}
  const lines=['# Farshore · Reuse tested Three.js code',
-  'Describe one problem. Return one suitable API, its limits and a check. Preserve existing projects.',
-  'MCP: farshore_library({"goal":"Update distant NPCs less often","inputs":{"example":true}}). Check fixture and skipIf before reuse.',
-  'CLI: farshore-start --match "<goal>". Run the returned example locally. Ask before installing or editing.',
+  'Quest paid twice? Two example runs made 15 calls each. Only one paid twice. Compare ordered events before accepting a speedup.',
+  'MCP: farshore_library({"goal":"I got the quest reward twice","inputs":{"example":true}}). Check fixture and skipIf before reuse.',
+  'CLI: farshore-start --try "<goal>" for checked world code. Use --match to preview fixture and skipIf without running code samples. Ask before installing or editing.',
   'No tool installed? [Choose one skill and verify its hash]('+base+'skill-map.json).',
   '[Setup]('+base+'start.json) · [World state and crossings]('+base+'solve/worlds.json) · [Reusable modules]('+base+'solve/index.json) · [Contribute]('+base+'solve/tasks.json)','']
  emit('llms.txt',lines.join('\n'))
