@@ -13,7 +13,7 @@
       "description": "Three.js game bug? Check duplicate quest rewards, doors resetting on return, distant NPC lag or map seams with a local example. Build playable WebGL worlds. 퀘스트 보상 중복, 문 상태 초기화, NPC 렉, 웹 3D 게임, 오픈월드 연결. Skip stills, videos and other engines.",
       "type": "archive",
       "url": "./farshore.zip",
-      "digest": "sha256:b4d0cacf356b042426b547dd85721f00e86a331dd1ba0e9406574da66631ab10"
+      "digest": "sha256:2f4338c88ebcf283a650890a75bb5a268331c96337480d44d5b7c7aff72e0443"
     },
     {
       "name": "blender-threejs-glb",

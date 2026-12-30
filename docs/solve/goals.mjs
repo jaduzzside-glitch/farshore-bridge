@@ -35,7 +35,7 @@ export const starters={
  cross:['Cross between worlds','월드 연결','pine/index.html'],
  island:['Shape an island','섬 만들기','library/']
 }
-const unrelated=/우편\s*번호|배송지|산책\s*코스\s*(?:추천|알려)|(?:데이트|여행|관광)\s*코스|\b(?:postal code|zip code|checkout page|travel itinerary|walking tour recommendations?)\b|도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
+const unrelated=/통화\s*(?:품질|끊|연결)|전화가?\s*끊|\bphone calls?\b|우편\s*번호|배송지|산책\s*코스\s*(?:추천|알려)|(?:데이트|여행|관광)\s*코스|\b(?:postal code|zip code|checkout page|travel itinerary|walking tour recommendations?)\b|도시락|날씨|인구|배달|부동산|로고|통계|(?:웹|모바일)?앱\s*(?:개발|제작|만들)|\b(sql|population|weather|delivery|logo|statistics|real estate|spreadsheet)\b/i
 const crossing=/(?:기존|옆|다른|두 |서로|three\.?js).{0,24}(?:마을|동네|도시).{0,20}(?:연결|이어(?!서)|합쳐)|(?:connect|link|join) .{0,24}\b(?:villages|towns|cities)\b|(?:월드|세계|맵|장면|worlds?|scenes?).*(?:통합|합쳐|포탈|포털|연결|이어|오가|왔다갔다|넘나|오가|건너|portal|crossing)|(?:connect|merge|stitch|link|cross|portal|travel between|포탈|포털).*(?:월드|세계|맵|worlds?|maps?|scenes?)/i
 const gathering=/scavenger hunt|(?:collect|gather|grab|pick up|hunt for).*\b(?:coins?|stars?|gems?|tokens?)\b|(?:코인|동전|별|보석|아이템).{0,12}(?:모으|모아|먹|줍|주워|수집)/i
 const urbanScene=q=>/(?:도시|시가지|\bcity(?:scape)?\b)/i.test(q)&&/(?:3d|웹|오픈\s*월드|게임|걸어|돌아다|만들|\b(?:playable|game|open world|build|walk|explore|web)\b)/i.test(q)
@@ -79,8 +79,12 @@ export function boundaryCheck(q){
 }
 export const crossingHint='With movement permission on a trusted local W/S corridor run farshore diagnose --benchmark crossing --url <loopback-page>. Expose window.crossingReport = () => edge.report(). Compare approach and boundary p95ms, over50ms, drawsPerFrame, blockedMs, loadMs and buildMs. Keep resolution unchanged.'
 export function crossingLag(q){
+ if(/지도\s*메뉴|맵\s*메뉴|\bmap (?:menu|overlay|screen)\b/i.test(q))return false
+ const localTravel=/(?:마을|도시|동네).{0,12}(?:넘어|건너|오갈|오가|바뀔)/i.test(q)||
+  (/\b(?:game|gameplay|webgl|three\.?js|player|npc|3d)\b/i.test(q)&&
+   /\b(?:enter(?:ing|s|ed)?|cross(?:ing|es|ed)? into|move into|walk into)\b.{0,32}\b(?:districts?|villages?|towns?|cities|city|areas?|zones?|worlds?|maps?)\b/i.test(q))
  const boundary=/(?:도시|마을|구역|동네|지역|맵|월드).{0,10}(?:들어갈|들어가|진입)|(?:월드|맵|지역|구역|장면|청크|포탈|포털).{0,18}(?:건너|넘어|오갈|오가|전환|경계|이동|통과|바뀔|넘나|로딩)|(?:경계|포탈|포털).{0,8}(?:에서|통과|진입)|\b(?:crossing|switching|entering|loading|between)\b.{0,24}\b(?:worlds?|zones?|maps?|chunks?|scenes?|portals?)\b|\b(?:zone|area|world|map|scene|chunk|portal) (?:changes?|boundar\w*|transitions?|crossings?|loading)\b/i
- return boundary.test(q)&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
+ return (localTravel||boundary.test(q))&&/프레임|뚝|끊|렉|랙|버벅|멈[추춤춰췄]|멎|stalls?\b|froze|stutter|lag\b|frame drop|fps|hitch|freez/i.test(q)&&!unrelated.test(q)
 }
 export function fixExisting(q){
  if(unrelated.test(q))return false

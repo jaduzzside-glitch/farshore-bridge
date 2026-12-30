@@ -44,3 +44,13 @@ const results=worldExample('compareSchedules').result
 assert.deepEqual(results.slice(1).map(r=>[r.after,r.firstMismatch?.t??null]),[[15,6],[15,null]])
 times.sort((a,b)=>a-b)
 console.log({localColdCli:times.length,controls:controls.length,medianMs:Math.round(times[Math.floor(times.length/2)]),maxMs:Math.ceil(times.at(-1))})
+
+for(const goal of ['마을 넘어갈 때만 뚝 끊겨','Three.js game freezes when I enter the next district','Three.js game freezes when I enter the next zone','Entering a nearby village in my game causes a hitch']){
+ const decision=recommend(goal)
+ assert(!decision.mode&&decision.scope?.includes('p95ms'),goal)
+ assert.equal((await mcp.run({goal})).kind,'transition',goal)
+}
+for(const goal of ['마을 넘어갈 때마다 통화 끊겨','My game freezes when I open the map menu','Unity game freezes when I enter the next zone','My phone call stutters when I enter a village']){
+ const decision=recommend(goal)
+ assert(!decision.mode&&!decision.scope?.includes('p95ms'),goal)
+}
