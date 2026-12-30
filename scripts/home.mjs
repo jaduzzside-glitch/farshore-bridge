@@ -1,5 +1,5 @@
 // One first action for people. The machine entry point stays at start.json.
-export function home({base,repo,mcp,starters,kits,cards,skillMap}){
+export function home({base,repo,mcp,starters,kits,cards,skillMap,problems}){
  const tr=(ko,en)=>`<span lang="ko">${ko}</span><span lang="en">${en}</span>`
  const link=(url,ko,en)=>`<a href="${url}">${tr(ko,en)}</a>`
  return `<!doctype html><html lang="en" class="home"><head>
@@ -32,6 +32,8 @@ export function home({base,repo,mcp,starters,kits,cards,skillMap}){
 <button data-copy="start.json">${tr('AI에게 보낼 요청 복사','Copy prompt for AI')}</button>
 </div>
 </div>
+<details id="problems"><summary>${tr('문제별 원인과 검증 예제','Troubleshoot by symptom')}</summary>
+<nav>${problems.map(p=>'<span data-problem="'+p.api+'"><span lang="en"><a href="'+p.page+'">'+p.en+'</a></span><span lang="ko"><a href="'+p.korean+'">'+p.ko+'</a></span></span>').join('')}</nav></details>
 <details id="catalog"><summary>${tr('예제와 코드 전체 보기','Browse examples and modules')}</summary>
 <nav class="starts">${Object.entries(starters).map(([key,[en,ko,path]])=>`<div class="starter"><a data-start="${key}" href="${path}">${tr(ko,en)} ↗</a><a data-zip="${key}" href="${kits[key].zip}" download aria-label="${ko} ZIP">ZIP ↓</a></div>`).join('')}</nav>
 <section>${cards}</section></details>

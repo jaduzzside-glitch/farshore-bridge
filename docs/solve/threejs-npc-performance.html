@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to reduce distant NPC updates in Three.js · Farshore</title>
+<meta name="description" content="My Three.js game slows down when hundreds of NPCs update. Replaying the same camera route with NPC logic paused can separate simulation cost from rendering.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; simulation</p>
+<h1>How to reduce distant NPC updates in Three.js</h1><p class="lead">My Three.js game slows down when hundreds of NPCs update. Replaying the same camera route with NPC logic paused can separate simulation cost from rendering.</p>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>Over 11 ticks the three zones receive 11, 3 and 0 callbacks. Updating all three every tick would take 33. This measures callbacks, not FPS.</p></div>
+<button type="button" id="run" hidden>Run example →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>How to test it</h2><p>Group actors by zone. Update the player zone every tick and its neighbor every five ticks. Explicitly wake a sleeping zone for a quest or collision.</p>
+<h2>Limits</h2><p>If pausing NPC logic barely changes frame time, inspect draw calls and GPU work. Compare p95 frame time on the same route before shipping.</p>
+<h2>Reproduce from the repository</h2>
+<pre><code>node start.mjs --example simulation</code></pre>
+<p>Node 22.13+ · Fixed example only. No project data required.</p>
+<details><summary>Expected JSON</summary><pre id="expected">[
+  11,
+  3,
+  0
+]</pre></details>
+<details><summary>Example code for the installed package</summary><pre><code>import {worldGrid,simulation} from 'farshore-web-bridge/world-runtime'
+const demo=({worldGrid,simulation})=>{
+  const grid=worldGrid('demo',{size:10})
+  for(const x of [0,10,20])grid.cell(x,0)
+  const advance=simulation(grid,{radius:1,interval:5})
+  const calls=[0,0,0]
+  for(let t=0;t&lt;=10;t++)advance(t,[[0,0]],cell=>calls[cell.x]++)
+  return calls
+ }
+console.log(JSON.stringify(demo({worldGrid,simulation})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<footer><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./threejs-npc-performance.mjs"></script></body></html>

@@ -55,14 +55,16 @@ emit('solve/threejs-game-starter.html',page('solve/threejs-game-starter.html','T
 import {publishMatcher} from './matcher.mjs'
 import {buildSkillMap} from './skill-map.mjs'
 const skillMap=buildSkillMap(base,JSON.parse(read('docs/.well-known/agent-skills/index.json')).skills)
-publishMatcher({base,rows,skillMap,emit})
+import {problemGuides} from './problem-guides.mjs'
+const problems=problemGuides({base,repo,emit,escape,version})
+publishMatcher({base,rows,skillMap,emit,problems})
 emit('skill-map.json',JSON.stringify(skillMap)+'\n')
 const {api,fixture,result,skipIf}=worldExample('compareSchedules')
 const first={tool:'farshore_library',input:{goal:'I got the quest reward twice',inputs:{example:true}},api,fixture,skipIf,sampleResult:result,next:'Compare ordered events in matched runs. Ask before editing.'}
-emit('start.json',JSON.stringify({first,base,quick,mcp,offline:skillMap.offline,match:base+'skill-map.json',skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',streaming:base+'solve/threejs-world-streaming.json',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:tar,cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
+emit('start.json',JSON.stringify({first,problems:base+'solve/problems.json',base,quick,mcp,offline:skillMap.offline,match:base+'skill-map.json',skills:base+'.well-known/agent-skills/index.json',standalone:{name:'farshore',entry:'scripts/start.mjs',preview:'node <entry> --mode walk',create:'node <entry> --create --mode walk',requires:'Node 22+',offline:true},tool:'farshore_start_3d',streaming:base+'solve/threejs-world-streaming.json',crossing:{task:base+'solve/worlds.json',browser:base+'#pair',preflight:'node scripts/check.mjs --pair first.json second.json',demo:base+'pine/index.html',mode:'cross',check:'window.crossingReport()',scope:'Same-origin static corridors. Separate sites use deliberate links.'},followUp:{tool:'farshore_tune_3d',goal:'lag or blur',apply:'revision + set',existingRenderer:base+'solve/quality.json'},input:{goal:'short goal',mode:'optional inferred key',create:false},cli:'farshore-start --create --mode <key>',package:tar,cityZip:base+'solve/city.zip',run:'cd farshore-city && python3 -m http.server 8000 --bind 127.0.0.1',modes:starters,limits:'ZIP includes walk, metro, night, collect. Island editor and world crossing are separate demos. No prompts or saved game state in links.'})+'\n')
 const cards=rows.map(([id,r])=>`<a class="card" id="${id}" href="solve/${id}.html"><small>${id}.mjs ↗</small><strong>${escape(r.en)}</strong><span lang="ko">${escape(r.ko)}</span><small>${r.three?'Three.js':'JavaScript'} · ${r.bytes} B</small></a>`).join('\n')
-emit('index.html',home({base,repo,mcp,starters,kits,cards,skillMap}))
-const urls=[base,board({base,repo,escape,page,emit}),base+"solve/threejs-game-starter.html",streamGuide({page,emit,base,repo}),worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
+emit('index.html',home({base,repo,mcp,starters,kits,cards,skillMap,problems}))
+const urls=[base,...problems.flatMap(p=>[p.page,p.korean]),board({base,repo,escape,page,emit}),base+"solve/threejs-game-starter.html",streamGuide({page,emit,base,repo}),worldGuide({base,repo,page,emit}),base+"city/",base+"glb/"]
 for(const [id,r] of rows){
  const file='solve/'+id+'.html'
  urls.push(base+file)

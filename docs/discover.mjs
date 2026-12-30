@@ -45,6 +45,8 @@ if(search){
    const runtime=focus.startsWith('world:')&&match?.api
    copy.dataset.runtime=runtime?match.fixture+' '+match.skipIf+' '+match.use+'\n'+match.next+' '+match.verify+' ':''
    const hint=runtime&&localHint(runtime)
+   const topic=runtime&&document.querySelector('[data-problem="'+runtime+'"] [lang="'+document.documentElement.lang+'"] a')
+   if(topic)panel.querySelector('#skill-guide').href=topic.href
    if(runtime)panel.querySelector('span').textContent=match.api+' · '+(hint||match.fixture+' '+match.skipIf)
    guide=runtime?'memory':({glb:'glb',stream:'streaming',align:'align',pair:true,transition:true})[focus]
    hits=guide||(query&&focus==='skip')||focus==='ambiguous'||match?.question||(!query&&search.value.trim())?[]:searchModules(query)
@@ -54,7 +56,7 @@ if(search){
    copy.hidden=copy.hidden||!match&&!hits.length
    for(const link of document.querySelectorAll('[data-start]'))link.hidden=!!search.value&&link.dataset.start!==mode
    for(const link of document.querySelectorAll("[data-zip]"))link.parentElement.hidden=!!search.value&&link.dataset.zip!==mode
-   copy.dataset.copy=guide==='glb'?'glb/':guide==='streaming'?'solve/threejs-world-streaming.json':guide?'solve/worlds.json':mode?'solve/threejs-game-starter.json':hits[0]&&search.value?'solve/'+hits[0]+'.json':search.value?'solve/index.json':'start.json'
+   copy.dataset.copy=topic?match.guide:guide==='glb'?'glb/':guide==='streaming'?'solve/threejs-world-streaming.json':guide?'solve/worlds.json':mode?'solve/threejs-game-starter.json':hits[0]&&search.value?'solve/'+hits[0]+'.json':search.value?'solve/index.json':'start.json'
    for(const card of section.children)card.hidden=!hits.includes(card.id)
    for(const id of hits)section.append(document.getElementById(id))
    document.querySelector('#results').textContent=match?.question||hint?'':runtime?match.verify:guide==='glb'?'▶ GLB 분석 · Inspect a Blender export':guide==='streaming'?'▶ 주변 청크 로딩 · Stream nearby tiles':guide==='align'?'▶ 두 입구 정렬 · Align entrances':guide?'▶ 경계 검사와 끊김 진단 · Check two maps and frame drops':mode?'▶ '+starters[mode][1]+' · '+starters[mode][0]:search.value?(hits.length?hits.length+' results · 검색 결과':'No matches · 검색 결과가 없습니다'):''

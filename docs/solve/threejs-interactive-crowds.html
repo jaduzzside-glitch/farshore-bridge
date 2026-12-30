@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn one background pedestrian into an interactive NPC · Farshore</title>
+<meta name="description" content="A player talks to one pedestrian in a crowd. Keep that person in place and prevent the background system from spawning a duplicate.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; ambientCrowd</p>
+<h1>Turn one background pedestrian into an interactive NPC</h1><p class="lead">A player talks to one pedestrian in a crowd. Keep that person in place and prevent the background system from spawning a duplicate.</p>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>Of 10,000 logical slots, 9,999 remain grouped. The independent NPC keeps the sampled X coordinate. No meshes are rendered in this test.</p></div>
+<button type="button" id="run" hidden>Run example →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>How to test it</h2><p>Use a deterministic lane for interchangeable walkers. Promote the selected slot to a stable NPC ID before attaching a quest. Save both the lane claims and the NPC.</p>
+<h2>Limits</h2><p>Use individual simulation for unique histories, obstacles and collisions. On reload check that the claimed slot stays absent.</p>
+<h2>Reproduce from the repository</h2>
+<pre><code>node start.mjs --example ambientCrowd</code></pre>
+<p>Node 22.13+ · Fixed example only. No project data required.</p>
+<details><summary>Expected JSON</summary><pre id="expected">[
+  9999,
+  true
+]</pre></details>
+<details><summary>Example code for the installed package</summary><pre><code>import {ambientCrowd,worldGrid} from 'farshore-web-bridge/world-runtime'
+const demo=({ambientCrowd,worldGrid})=>{
+  const crowd=ambientCrowd({count:10000,from:[0,0,0],to:[40,0,0],duration:200})
+  const cell=worldGrid('street').cell(0,0)
+  const first=crowd.at(17,100)
+  crowd.promote(17,100,cell,'guide')
+  return [crowd.remaining,cell.at('guide',100).x===first.position[0]]
+ }
+console.log(JSON.stringify(demo({ambientCrowd,worldGrid})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<footer><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./threejs-interactive-crowds.mjs"></script></body></html>

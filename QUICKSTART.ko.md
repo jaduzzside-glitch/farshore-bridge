@@ -12,6 +12,10 @@ node start.mjs --try "퀘스트 보상이 두 번 들어와"
 
 [설치 없이 검증 결과 보기](https://jaduzzside-glitch.github.io/farshore-bridge/start.json) 또는 저장소에서 Node 22.13 이상으로 실행하세요. 프로젝트를 수정하지 않습니다. 실제 게임을 비교하려면 [동일한 조건으로 두 실행을 기록](#짧은-실행-기록-만들기)하세요. 기준 기록이 없으면 이 예제만으로 내 게임의 원인을 파악할 수 없습니다.
 
+**설치 없이 실행할 수 있는 예제**
+
+[NPC 프레임 드롭](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html) · [인접 구역 좌표](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html) · [군중 상호작용](https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html) · [문 상태 초기화](https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html) · [퀘스트 보상 중복](https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html) · [동기화 유실](https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html)
+
 ## “멀리 있는 NPC 때문에 게임이 끊겨요.”
 
 저장소에서 Node 22.13 이상으로 실행하세요. 프로젝트 파일은 바뀌지 않습니다.

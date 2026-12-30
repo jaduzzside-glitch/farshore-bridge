@@ -264,6 +264,14 @@ const worldHints={
  patrol:['Sample patrol(a,b,oneWayTicks) at elapsed ticks on an unobstructed segment.','Check both endpoints and return direction.'],
  movementHost:['Use authenticated owner IDs, host ticks and a swept collision check. Supply your own transport.','Reject stale, duplicate and blocked moves.']
 }
+export const problemPaths=Object.freeze({
+ "simulation": "threejs-npc-performance",
+ "npcSimulation": "threejs-npc-position-prediction",
+ "ambientCrowd": "threejs-interactive-crowds",
+ "worldMemory": "game-state-reset-between-maps",
+ "compareSchedules": "duplicate-quest-rewards",
+ "deliveries": "game-state-sync-packet-loss"
+})
 export function worldPreview(focus,query){
  if(!focus?.startsWith('world:'))return
  const api=focus.slice(6)
@@ -273,7 +281,7 @@ export function worldPreview(focus,query){
  const id=api==='worldMemory'?'world-memory':'world-runtime'
  const [next,verify]=worldHints[api]
  const imports={npcSimulation:'worldGrid,npcSimulation',simulation:'worldGrid,simulation',deliveries:'subscriptions,deliveries'}[api]||api
- return {id,api,skill:'farshore',...worldEvidence(api),use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/worlds.json'}
+ return {id,api,skill:'farshore',...worldEvidence(api),use:"import {"+imports+"} from 'farshore-web-bridge/"+id+"'",skillFile:'scripts/docs/library/'+id+'.mjs',example:'farshore-start --example '+api,next,verify,guide:base+'solve/'+(problemPaths[api]||'worlds')+'.json'}
 }
 
 export function taskFocus(raw,{pair=false,renderer=false}={}){

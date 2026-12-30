@@ -121,6 +121,11 @@ const examples={
   return ['other','owner','owner'].map(id=>host.accept(id,proposal,1))
  },[false,true,false]]
 }
+export function browserExample(api){
+ const [names,run]=examples[api]
+ const path=api==='worldMemory'?'world-memory':'world-runtime'
+ return "import {mount} from '../problem-run.mjs'\nimport {"+names.join(',')+"} from '../library/"+path+".mjs'\nconst demo="+run.toString()+"\nmount(()=>demo({"+names.join(',')+"}))\n"
+}
 export function worldExample(api){
  if(typeof api!=='string'||!Object.hasOwn(examples,api))throw Error('Unknown world example')
  const [names,run,expected]=examples[api]

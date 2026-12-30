@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다른 맵에 다녀오면 열어 둔 문이 다시 닫히는 이유 · Farshore</title>
+<meta name="description" content="두 맵에서 같은 문 ID를 쓰면 한쪽의 저장값이 다른 구역의 상태를 덮어쓸 수 있습니다.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html" lang="en">English</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; worldMemory</p>
+<h1>다른 맵에 다녀오면 열어 둔 문이 다시 닫히는 이유</h1><p class="lead">두 맵에서 같은 문 ID를 쓰면 한쪽의 저장값이 다른 구역의 상태를 덮어쓸 수 있습니다.</p>
+<div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>두 문 모두 gate라는 ID를 사용하지만 다시 불러온 뒤 숲의 문은 열려 있고 마을의 문은 닫혀 있습니다.</p></div>
+<button type="button" id="run" hidden>예제 실행 →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>확인 방법</h2><p>세션과 구역마다 저장 범위를 나누고 문에 고정 ID를 부여하세요. 맵을 내리기 전에 스냅샷을 저장하고 같은 범위에서 복원합니다.</p>
+<h2>적용 한계</h2><p>저장 키가 이미 분리되어 있다면 저장 시점과 장면 초기화가 복원값을 덮어쓰는지 확인하세요. 영구 저장은 게임에서 처리해야 합니다.</p>
+<h2>저장소에서 재현하기</h2>
+<pre><code>node start.mjs --example worldMemory</code></pre>
+<p>Node 22.13 이상 · 고정 예제만 실행합니다. 프로젝트 데이터는 필요 없습니다.</p>
+<details><summary>예상 JSON</summary><pre id="expected">[
+  true,
+  false
+]</pre></details>
+<details><summary>패키지 설치 후 쓸 예제 코드</summary><pre><code>import {worldMemory} from 'farshore-web-bridge/world-memory'
+const demo=({worldMemory})=>{
+  const forest=worldMemory('demo/forest'),town=worldMemory('demo/town')
+  forest.object('gate',{open:true})
+  town.object('gate',{open:false})
+  return [forest,town].map(zone=>{
+   const checkpoint=zone.snapshot()
+   return worldMemory(checkpoint.scope,{checkpoint}).read('object','gate').open
+  })
+ }
+console.log(JSON.stringify(demo({worldMemory})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.json">AI용 JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">설치</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">소스</a></nav></article>
+<footer><small>관련 문제</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html">NPC 프레임 드롭</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html">인접 구역 좌표</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html">군중 상호작용</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">퀘스트 보상 중복</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html">동기화 유실</a><a href="worlds.html">구역 전환</a><a href="threejs-world-streaming.html">지형 로딩</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./game-state-reset-between-maps.mjs"></script></body></html>

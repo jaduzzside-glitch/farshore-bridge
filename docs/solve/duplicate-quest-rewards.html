@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detect duplicate quest rewards after NPC optimization · Farshore</title>
+<meta name="description" content="A quest can finish once and still pay twice. A final completion flag alone will miss the duplicate.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; compareSchedules</p>
+<h1>Detect duplicate quest rewards after NPC optimization</h1><p class="lead">A quest can finish once and still pay twice. A final completion flag alone will miss the duplicate.</p>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The 14-call run misses the reward. Two runs make 15 calls each, but only one matches the 33-call baseline. The duplicate appears at tick 6, event index 1.</p></div>
+<button type="button" id="run" hidden>Run example →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>How to test it</h2><p>Replay the same inputs and seed. Capture ordered payout requests without granting real rewards. Compare the first mismatching event before comparing work.</p>
+<h2>Limits</h2><p>You need two comparable traces. This detects divergence, not the cause of a payment bug. Do not use the sample to authorize real payouts.</p>
+<h2>Reproduce from the repository</h2>
+<pre><code>node start.mjs --example compareSchedules</code></pre>
+<p>Node 22.13+ · Fixed example only. No project data required.</p>
+<details><summary>Expected JSON</summary><pre id="expected">[
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 14,
+    &quot;firstMismatch&quot;: {
+      &quot;t&quot;: 6,
+      &quot;eventIndex&quot;: 0
+    },
+    &quot;verdict&quot;: &quot;mismatch&quot;
+  },
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 15,
+    &quot;firstMismatch&quot;: {
+      &quot;t&quot;: 6,
+      &quot;eventIndex&quot;: 1
+    },
+    &quot;verdict&quot;: &quot;mismatch&quot;
+  },
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 15,
+    &quot;firstMismatch&quot;: null,
+    &quot;verdict&quot;: &quot;fewer-calls&quot;
+  }
+]</pre></details>
+<details><summary>Example code for the installed package</summary><pre><code>import {compareSchedules,worldGrid,simulation} from 'farshore-web-bridge/world-runtime'
+const demo=({compareSchedules,worldGrid,simulation})=>{
+  function run(mode){
+   const grid=worldGrid('demo',{size:10})
+   const zones=[[0,0],[10,0],[20,0]]
+   for(const pos of zones)grid.cell(...pos)
+   const step=simulation(grid,{radius:1,interval:5})
+   let quest=false
+   return t=>{
+    const party=[zones[t===10?2:0]]
+    const events=[]
+    const urgent=mode!=='distance'&amp;&amp;mode!=='full'&amp;&amp;t===6?[zones[2]]:[]
+    const calls=step(t,mode==='full'?zones:party,({x})=>{
+     if(t===6&amp;&amp;x===2){
+      quest=true
+      events.push('reward')
+      if(mode==='duplicate')events.push('reward')
+     }
+    },urgent)
+    return {calls,facts:{quest},events,input:t===10?'visit':'wait',seed:7}
+   }
+  }
+  return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true,requireReplay:true}))
+ }
+console.log(JSON.stringify(demo({compareSchedules,worldGrid,simulation})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<footer><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./duplicate-quest-rewards.mjs"></script></body></html>

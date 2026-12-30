@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 
-export function publishMatcher({base,rows,skillMap,emit}){
+export function publishMatcher({base,rows,skillMap,emit,problems}){
  const read=path=>readFileSync(path,'utf8')
  const goals=read('library/goals.mjs')
  const rules=read('library/find.mjs').replace(/^import \{[^}]+\} from '\.\/goals\.mjs'\n/,'')
@@ -30,6 +30,8 @@ export function publishMatcher({base,rows,skillMap,emit}){
   'Quest paid twice? Two example runs made 15 calls each. Only one paid twice. Compare ordered events before accepting a speedup.',
   'MCP: farshore_library({"goal":"I got the quest reward twice","inputs":{"example":true}}). Check fixture and skipIf before reuse.',
   'CLI: farshore-start --try "<goal>" for checked world code. Use --match to preview fixture and skipIf without running code samples. Ask before installing or editing.',
+  '[Find a problem before installing]('+base+'solve/problems.json)',
+  ...problems.map(p=>'['+p.en+']('+p.page+') · ['+p.ko+']('+p.korean+') · [JSON]('+p.json+')'),
   'No tool installed? [Choose one skill and verify its hash]('+base+'skill-map.json).',
   '[Setup]('+base+'start.json) · [World state and crossings]('+base+'solve/worlds.json) · [Reusable modules]('+base+'solve/index.json) · [Contribute]('+base+'solve/tasks.json)','']
  emit('llms.txt',lines.join('\n'))

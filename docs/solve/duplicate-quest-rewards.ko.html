@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPC 최적화 뒤 퀘스트 보상이 두 번 지급되는 오류 찾기 · Farshore</title>
+<meta name="description" content="퀘스트 완료 상태가 같아도 보상 지급 요청은 두 번 발생할 수 있습니다. 마지막 상태만 비교하면 놓치는 오류입니다.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html" lang="en">English</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; compareSchedules</p>
+<h1>NPC 최적화 뒤 퀘스트 보상이 두 번 지급되는 오류 찾기</h1><p class="lead">퀘스트 완료 상태가 같아도 보상 지급 요청은 두 번 발생할 수 있습니다. 마지막 상태만 비교하면 놓치는 오류입니다.</p>
+<div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>14회 갱신한 실행은 보상을 놓칩니다. 15회씩 갱신한 두 실행 중 하나만 33회 기준과 일치합니다. 중복 지급은 6틱의 두 번째 사건에서 드러납니다.</p></div>
+<button type="button" id="run" hidden>예제 실행 →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>확인 방법</h2><p>같은 입력과 난수 시드로 재생하고 실제 지급 없이 요청 순서만 기록합니다. 연산량을 비교하기 전에 최초로 달라진 사건부터 확인하세요.</p>
+<h2>적용 한계</h2><p>비교할 기록 두 개가 필요합니다. 차이가 발생한 지점만 알려주므로 실제 지급 오류의 원인을 따로 확인하세요.</p>
+<h2>저장소에서 재현하기</h2>
+<pre><code>node start.mjs --example compareSchedules</code></pre>
+<p>Node 22.13 이상 · 고정 예제만 실행합니다. 프로젝트 데이터는 필요 없습니다.</p>
+<details><summary>예상 JSON</summary><pre id="expected">[
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 14,
+    &quot;firstMismatch&quot;: {
+      &quot;t&quot;: 6,
+      &quot;eventIndex&quot;: 0
+    },
+    &quot;verdict&quot;: &quot;mismatch&quot;
+  },
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 15,
+    &quot;firstMismatch&quot;: {
+      &quot;t&quot;: 6,
+      &quot;eventIndex&quot;: 1
+    },
+    &quot;verdict&quot;: &quot;mismatch&quot;
+  },
+  {
+    &quot;before&quot;: 33,
+    &quot;after&quot;: 15,
+    &quot;firstMismatch&quot;: null,
+    &quot;verdict&quot;: &quot;fewer-calls&quot;
+  }
+]</pre></details>
+<details><summary>패키지 설치 후 쓸 예제 코드</summary><pre><code>import {compareSchedules,worldGrid,simulation} from 'farshore-web-bridge/world-runtime'
+const demo=({compareSchedules,worldGrid,simulation})=>{
+  function run(mode){
+   const grid=worldGrid('demo',{size:10})
+   const zones=[[0,0],[10,0],[20,0]]
+   for(const pos of zones)grid.cell(...pos)
+   const step=simulation(grid,{radius:1,interval:5})
+   let quest=false
+   return t=>{
+    const party=[zones[t===10?2:0]]
+    const events=[]
+    const urgent=mode!=='distance'&amp;&amp;mode!=='full'&amp;&amp;t===6?[zones[2]]:[]
+    const calls=step(t,mode==='full'?zones:party,({x})=>{
+     if(t===6&amp;&amp;x===2){
+      quest=true
+      events.push('reward')
+      if(mode==='duplicate')events.push('reward')
+     }
+    },urgent)
+    return {calls,facts:{quest},events,input:t===10?'visit':'wait',seed:7}
+   }
+  }
+  return ['distance','duplicate','wake'].map(mode=>compareSchedules(11,run('full'),run(mode),{requiredFacts:['quest'],requireEvents:true,requireReplay:true}))
+ }
+console.log(JSON.stringify(demo({compareSchedules,worldGrid,simulation})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.json">AI용 JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">설치</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">소스</a></nav></article>
+<footer><small>관련 문제</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html">NPC 프레임 드롭</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html">인접 구역 좌표</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html">군중 상호작용</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html">문 상태 초기화</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html">동기화 유실</a><a href="worlds.html">구역 전환</a><a href="threejs-world-streaming.html">지형 로딩</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./duplicate-quest-rewards.mjs"></script></body></html>

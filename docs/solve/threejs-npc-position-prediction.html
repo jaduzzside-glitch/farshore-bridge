@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predict NPC positions in adjacent Three.js zones · Farshore</title>
+<meta name="description" content="A character across the street needs to keep moving even when the next zone updates less often. Check the handoff when the player crosses.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; npcSimulation</p>
+<h1>Predict NPC positions in adjacent Three.js zones</h1><p class="lead">A character across the street needs to keep moving even when the next zone updates less often. Check the handoff when the player crosses.</p>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The guard starts at X=12, reaches 17 at tick 5 and crosses into full detail at X=18 on tick 6.</p></div>
+<button type="button" id="run" hidden>Run example →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>How to test it</h2><p>Keep position, velocity and time in the adjacent view. Read predicted coordinates between changes. Return to authoritative state on entry.</p>
+<h2>Limits</h2><p>Prediction can miss a turn. Keep collision decisions authoritative. Read a single known actor directly if you do not need a zone scheduler.</p>
+<h2>Reproduce from the repository</h2>
+<pre><code>node start.mjs --example npcSimulation</code></pre>
+<p>Node 22.13+ · Fixed example only. No project data required.</p>
+<details><summary>Expected JSON</summary><pre id="expected">[
+  12,
+  17,
+  18
+]</pre></details>
+<details><summary>Example code for the installed package</summary><pre><code>import {worldGrid,npcSimulation} from 'farshore-web-bridge/world-runtime'
+const demo=({worldGrid,npcSimulation})=>{
+  const grid=worldGrid('lane',{size:10})
+  grid.cell(10,0).npc('guard',0,'walk',[12,0,0],[1,0,0])
+  const positions=[]
+  const step=npcSimulation(grid,{
+   motion:({view,t})=>positions.push(view.at('guard',t)[0]),
+   detail:({memory,t})=>positions.push(memory.at('guard',t).x)
+  })
+  step(0,[[0,0]])
+  step(5,[[0,0]])
+  step(6,[[10,0]])
+  return positions
+ }
+console.log(JSON.stringify(demo({worldGrid,npcSimulation})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<footer><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./threejs-npc-position-prediction.mjs"></script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recover missing game state after packet loss · Farshore</title>
+<meta name="description" content="A client misses an update. Applying only the newest patch can leave a gate in the wrong state.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">
+<link rel="alternate" hreflang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html"><link rel="alternate" hreflang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html">
+<link rel="alternate" type="application/json" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.json">
+<link rel="stylesheet" href="../problems.css"></head>
+<body><header><a class="brand" href="../">◢ Farshore</a><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html" lang="ko">한국어</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge">GitHub ↗</a></nav></header>
+<main><p class="tag">THREE.JS &nbsp; / &nbsp; deliveries</p>
+<h1>Recover missing game state after packet loss</h1><p class="lead">A client misses an update. Applying only the newest patch can leave a gate in the wrong state.</p>
+<div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The example skips the gate opening and expires its delta. The next delivery uses a full snapshot and the client sees the gate open.</p></div>
+<button type="button" id="run" hidden>Run example →</button>
+<output id="status" aria-live="polite"></output></div>
+<article><h2>How to test it</h2><p>Track the last applied revision per authorized zone. When the missing delta is older than retained history, send a full snapshot of that zone.</p>
+<h2>Limits</h2><p>This is a local packet simulation. Your host must provide authentication, authorization, transport and acknowledgements. Keep existing replication if it already repairs gaps.</p>
+<h2>Reproduce from the repository</h2>
+<pre><code>node start.mjs --example deliveries</code></pre>
+<p>Node 22.13+ · Fixed example only. No project data required.</p>
+<details><summary>Expected JSON</summary><pre id="expected">[
+  true,
+  true
+]</pre></details>
+<details><summary>Example code for the installed package</summary><pre><code>import {deliveries,subscriptions,worldGrid} from 'farshore-web-bridge/world-runtime'
+const demo=({deliveries,subscriptions,worldGrid})=>{
+  const grid=worldGrid('demo',{history:1}),cell=grid.cell(0,0)
+  const client=subscriptions(),view=client.reader(cell.cursor.scope)
+  const send=()=>deliveries(grid.nearby(0,0),client.cursors()).packets[0]
+  cell.object('gate',{open:false})
+  client.receive(send())
+  cell.object('gate',{open:true})
+  cell.object('gate',{locked:false})
+  const recovery=send()
+  client.receive(recovery)
+  return [recovery.base===null,view.read('object','gate').open]
+ }
+console.log(JSON.stringify(demo({deliveries,subscriptions,worldGrid})))</code></pre></details>
+<nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.json">Agent JSON</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/INSTALL.md">Install</a><a href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/v0.25.0/library/world-examples.mjs">Source</a></nav></article>
+<footer><small>RELATED PROBLEMS</small><nav><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a href="worlds.html">Zone transitions</a><a href="threejs-world-streaming.html">Stream terrain</a><a href="../glb/">Blender GLB</a></nav></footer>
+</main><script type="module" src="./game-state-sync-packet-loss.mjs"></script></body></html>
