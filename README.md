@@ -1,28 +1,30 @@
 # Farshore
 
+**Farshore is an open-source toolkit for developers and coding agents building Three.js games. Reuse tested code to reduce NPC updates and connect independently built 3D worlds.**
+
 **English** · [한국어](QUICKSTART.ko.md) · [npm](https://www.npmjs.com/package/farshore-web-bridge) · [Agent setup](INSTALL.md)
 
-**Farshore helps developers and coding agents check performance and map connections in Three.js games.** Review proposed changes locally and compare replays to catch missed quests or duplicate rewards after an optimization.
+Bring just the modules you need into an existing game. Compare replays before and after a change to see whether it altered quest progress or reward payouts.
 
-## Is it a fit?
+## Design philosophy
 
-| Problem | What Farshore checks or demonstrates | What you still need to test |
-|---|---|---|
-| Crowds slow the game down | Update counts by zone and missed events | Frame times on the same route and device |
-| A door resets after a map change | An example that saves and restores identical door IDs by zone | Save timing and load order in your game |
-| Players fall between maps | [Floor coverage and headroom at the seam](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) | Collision and travel in both directions |
+**Once someone solves a problem, the next developer or coding agent should be able to reuse that work.** Farshore pairs code with runnable examples and failure cases. Even with a short request, an agent can check when a solution fits and when to skip it before reading a long manual or writing new code.
 
-## Try a browser example
+The same principle applies to worlds. Each game keeps its own scene and rules. A crossing can start with just a position and heading passed between them.
 
-**[Run the quest reward comparison](https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html)** · The baseline updates 33 times and pays once. Three attempts to reduce updates give different results.
+## What work can you save?
 
-| Updates | Observed at tick 6 | Decision |
-|---:|---|---|
-| 14 | Missing reward | Reject |
-| 15 | Double payout | Reject |
-| 15 | Recorded state and event order match | Measure performance next |
+- **NPC optimization** · Reuse distance-based update schedules and compare replays to rule out candidates that miss or duplicate rewards.
+- **World connections** · Use just two boundary exports to [find gaps and low ceilings](https://jaduzzside-glitch.github.io/farshore-bridge/solve/worlds.html) before joining maps. Test character collisions and travel in both directions in the game.
+- **Agent context** · An agent can read the [symptoms, examples and limits](https://jaduzzside-glitch.github.io/farshore-bridge/solve/problems.json) first and run a focused local check. Sending a short report can save the tokens needed to paste a whole project into a conversation.
 
-The last two runs have the same completion flag. Comparing payout requests in order reveals the duplicate. This example uses synthetic data. For your own game, capture both runs with the same inputs and random seed.
+## Both runs took 15 updates. Why did only one pass?
+
+[Run the reward comparison in your browser](https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html)
+
+In the example, two candidates reduce NPC updates from 33 to 15. Both complete the quest, but one requests the reward twice. **Farshore compares the order of events to catch a bug the completion flag misses.**
+
+This example uses synthetic replays. In your game, record both runs with the same inputs and random seed. Measure frame times separately on the same route to check for a performance gain.
 
 ## Start in your project
 
