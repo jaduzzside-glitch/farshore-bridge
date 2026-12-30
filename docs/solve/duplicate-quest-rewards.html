@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The 14-call run misses the reward. Two runs make 15 calls each, but only one matches the 33-call baseline. The duplicate appears at tick 6, event index 1.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Replay the same inputs and seed. Capture ordered payout requests without granting real rewards. Compare the first mismatching event before comparing work.</p>
+<article><h2>Quest complete but reward missing</h2><p>Replay tick 6. At 14 calls the reward is missed. At 15 calls one run pays twice and one passes.</p>
+<h2>How to test it</h2><p>Replay the same inputs and seed. Capture ordered payout requests without granting real rewards. Compare the first mismatching event before comparing work.</p>
 <h2>Limits</h2><p>You need two comparable traces. This detects divergence, not the cause of a payment bug. Do not use the sample to authorize real payouts.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example compareSchedules</code></pre>

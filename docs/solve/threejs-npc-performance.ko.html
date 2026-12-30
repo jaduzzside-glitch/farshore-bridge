@@ -12,7 +12,8 @@
 <div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>11틱 동안 세 구역을 매번 처리하면 33회입니다. 예제에서는 각각 11회, 3회, 0회로 총 14회 호출합니다. FPS 측정값은 아닙니다.</p></div>
 <button type="button" id="run" hidden>예제 실행 →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>확인 방법</h2><p>구역별로 인물을 묶어 현재 구역은 매 틱, 옆 구역은 5틱마다 갱신합니다. 퀘스트나 충돌이 발생한 구역은 직접 깨우세요.</p>
+<article><h2>먼 NPC 때문에 프레임이 튐</h2><p>행동 계산을 끄면 빨라질 때 예제 호출을 33회에서 14회로 줄입니다.</p>
+<h2>확인 방법</h2><p>구역별로 인물을 묶어 현재 구역은 매 틱, 옆 구역은 5틱마다 갱신합니다. 퀘스트나 충돌이 발생한 구역은 직접 깨우세요.</p>
 <h2>적용 한계</h2><p>행동 계산을 꺼도 차이가 작다면 드로 콜과 GPU 부하를 확인하세요. 적용 전후 같은 경로의 프레임 시간 95백분위수를 비교하세요.</p>
 <h2>저장소에서 재현하기</h2>
 <pre><code>node start.mjs --example simulation</code></pre>

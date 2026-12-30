@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The example skips the gate opening and expires its delta. The next delivery uses a full snapshot and the client sees the gate open.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Track the last applied revision per authorized zone. When the missing delta is older than retained history, send a full snapshot of that zone.</p>
+<article><h2>Client stuck on stale state after packet loss</h2><p>Recover from an expired delta with a snapshot.</p>
+<h2>How to test it</h2><p>Track the last applied revision per authorized zone. When the missing delta is older than retained history, send a full snapshot of that zone.</p>
 <h2>Limits</h2><p>This is a local packet simulation. Your host must provide authentication, authorization, transport and acknowledgements. Keep existing replication if it already repairs gaps.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example deliveries</code></pre>

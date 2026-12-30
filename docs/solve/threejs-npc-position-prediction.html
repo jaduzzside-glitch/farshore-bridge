@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The guard starts at X=12, reaches 17 at tick 5 and crosses into full detail at X=18 on tick 6.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Keep position, velocity and time in the adjacent view. Read predicted coordinates between changes. Return to authoritative state on entry.</p>
+<article><h2>NPC teleports at a zone boundary</h2><p>Predict motion between sparse updates.</p>
+<h2>How to test it</h2><p>Keep position, velocity and time in the adjacent view. Read predicted coordinates between changes. Return to authoritative state on entry.</p>
 <h2>Limits</h2><p>Prediction can miss a turn. Keep collision decisions authoritative. Read a single known actor directly if you do not need a zone scheduler.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example npcSimulation</code></pre>

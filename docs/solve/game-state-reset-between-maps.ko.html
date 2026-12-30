@@ -12,7 +12,8 @@
 <div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>두 문 모두 gate라는 ID를 사용하지만 다시 불러온 뒤 숲의 문은 열려 있고 마을의 문은 닫혀 있습니다.</p></div>
 <button type="button" id="run" hidden>예제 실행 →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>확인 방법</h2><p>세션과 구역마다 저장 범위를 나누고 문에 고정 ID를 부여하세요. 맵을 내리기 전에 스냅샷을 저장하고 같은 범위에서 복원합니다.</p>
+<article><h2>다른 맵의 문이 저장값을 덮어씀</h2><p>같은 ID의 문을 맵별로 따로 복원합니다.</p>
+<h2>확인 방법</h2><p>세션과 구역마다 저장 범위를 나누고 문에 고정 ID를 부여하세요. 맵을 내리기 전에 스냅샷을 저장하고 같은 범위에서 복원합니다.</p>
 <h2>적용 한계</h2><p>저장 키가 이미 분리되어 있다면 저장 시점과 장면 초기화가 복원값을 덮어쓰는지 확인하세요. 영구 저장은 게임에서 처리해야 합니다.</p>
 <h2>저장소에서 재현하기</h2>
 <pre><code>node start.mjs --example worldMemory</code></pre>

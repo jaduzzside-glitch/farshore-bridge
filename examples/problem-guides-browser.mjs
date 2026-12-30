@@ -26,6 +26,13 @@ try{
  await page.goto(hub)
  await page.waitForFunction(()=>!!document.querySelector('#q').oninput)
  assert.equal(await page.locator('.guides a:visible').count(),6)
+ for(const e of entries)for(const lang of ['en','ko']){
+  await page.fill('#q',e.decision[lang].failure)
+  const card=page.locator('.guides a:visible')
+  assert.equal(await card.getAttribute('href'),e.page)
+  assert((await card.innerText()).includes(e.decision.en.skip))
+  assert.equal(await card.locator('code').innerText(),e.fromCheckout)
+ }
  await page.fill('#q','I got the quest reward twice')
  assert.equal(await page.locator('.guides a:visible').getAttribute('href'),base+'solve/duplicate-quest-rewards.html')
  await page.click('#language')

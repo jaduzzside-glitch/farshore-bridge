@@ -57,14 +57,39 @@ const topics=[
    '예제는 문이 열린 순간의 변경분을 건너뛰고 이력이 만료되게 합니다. 다음 전달에서 전체 상태로 복구해 클라이언트에서도 문이 열립니다.',
    '로컬 패킷 모의실험입니다. 인증과 권한 검사, 네트워크 전송과 수신 확인은 게임이 맡습니다. 이미 유실 복구가 된다면 기존 방식을 유지하세요.']]
 ]
+// Failure symptoms are search terms, not claims about the user's project.
+const decisions={
+ simulation:[
+  ['Distant NPCs cause frame spikes','If pausing NPC logic helps, test zone scheduling. The example cuts calls from 33 to 14.','GPU bottleneck or urgent events without a wake rule.'],
+  ['먼 NPC 때문에 프레임이 튐','행동 계산을 끄면 빨라질 때 예제 호출을 33회에서 14회로 줄입니다.','GPU 병목이거나 긴급 이벤트 처리 규칙이 없을 때.']],
+ npcSimulation:[
+  ['NPC teleports at a zone boundary','Predict motion between sparse updates.','Collision checks need authoritative positions.'],
+  ['구역 경계에서 NPC 순간이동','갱신 사이에 옆 구역 인물의 위치를 예측합니다.','충돌 판정에 실제 좌표가 필요할 때.']],
+ ambientCrowd:[
+  ['Pedestrian spawns twice after dialogue','Remove the claimed slot when promoting one walker.','Every walker already needs individual history.'],
+  ['대화 후 행인이 두 명으로 복제됨','행인 한 명을 독립 NPC로 바꾸며 배경 자리를 비웁니다.','모든 행인에게 개별 기억이 필요할 때.']],
+ worldMemory:[
+  ['Doors share the same save key','Keep identical door IDs separate across maps.','Keys are already isolated. Check load order first.'],
+  ['다른 맵의 문이 저장값을 덮어씀','같은 ID의 문을 맵별로 따로 복원합니다.','키가 이미 분리됐다면 초기화 순서를 먼저 확인하세요.']],
+ compareSchedules:[
+  ['Quest complete but reward missing','Replay tick 6. At 14 calls the reward is missed. At 15 calls one run pays twice and one passes.','No comparable replay pair for your game.'],
+  ['퀘스트 완료 후 보상 누락','예제 6틱에서 14회 갱신은 보상 누락, 15회 갱신은 두 실행 중 하나만 중복 지급입니다.','실제 게임에서 비교 가능한 기록 두 개가 없을 때.']],
+ deliveries:[
+  ['Client stuck on stale state after packet loss','Recover from an expired delta with a snapshot.','Existing replication already repairs gaps.'],
+  ['패킷 유실 후 이전 상태에 멈춤','변경 기록이 만료되면 전체 스냅샷으로 복구합니다.','기존 동기화가 이미 유실을 복구할 때.']]
+}
+function decision(api){
+ const [en,ko]=decisions[api].map(([failure,use,skip])=>({failure,use,skip}))
+ return {en,ko}
+}
 export function problemGuides({base,repo,emit,escape,version}){
- const entries=topics.map(([api,slug,en,ko])=>({api,en:en[0],ko:ko[0],page:base+'solve/'+slug+'.html',korean:base+'solve/'+slug+'.ko.html',json:base+'solve/'+slug+'.json'}))
+ const entries=topics.map(([api,slug,en,ko])=>({api,decision:decision(api),fromCheckout:"node start.mjs --example "+api,en:en[0],ko:ko[0],page:base+'solve/'+slug+'.html',korean:base+'solve/'+slug+'.ko.html',json:base+'solve/'+slug+'.json'}))
  for(const [i,[api,slug,en,ko]] of topics.entries()){
   const entry=entries[i],sample=worldExample(api)
-  const command='node start.mjs --example '+api
+  const command=entry.fromCheckout
   const keys=['label','title','symptom','approach','evidence','limits']
   const fields=values=>Object.fromEntries(keys.map((k,j)=>[k,values[j]]))
-  emit('solve/'+slug+'.json',JSON.stringify({version,api,en:fields(en),ko:fields(ko),sampleResult:sample.result,source:entry.page,korean:entry.korean,fromCheckout:command,installed:'farshore-start --example '+api,code:sample.code})+'\n')
+  emit('solve/'+slug+'.json',JSON.stringify({version,api,decision:entry.decision,en:fields(en),ko:fields(ko),sampleResult:sample.result,source:entry.page,korean:entry.korean,fromCheckout:command,installed:'farshore-start --example '+api,code:sample.code})+'\n')
   emit('solve/'+slug+'.mjs',browserExample(api))
   for(const lang of ['en','ko']){
    const k=lang==='ko',tr=(a,b)=>k?b:a
@@ -85,7 +110,8 @@ export function problemGuides({base,repo,emit,escape,version}){
 <div class="proof"><div><small>${tr('LOCAL EXAMPLE','로컬 실행 예제')} · v${version}</small><p>${escape(proof)}</p></div>
 <button type="button" id="run" hidden>${tr('Run example','예제 실행')} →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>${tr('How to test it','확인 방법')}</h2><p>${escape(approach)}</p>
+<article><h2>${escape(entry.decision[lang].failure)}</h2><p>${escape(entry.decision[lang].use)}</p>
+<h2>${tr('How to test it','확인 방법')}</h2><p>${escape(approach)}</p>
 <h2>${tr('Limits','적용 한계')}</h2><p>${escape(limits)}</p>
 <h2>${tr('Reproduce from the repository','저장소에서 재현하기')}</h2>
 <pre><code>${command}</code></pre>

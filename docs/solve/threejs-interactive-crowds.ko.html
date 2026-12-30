@@ -12,7 +12,8 @@
 <div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>논리적 행인 1만 명 중 9,999명이 그룹에 남고 선택된 NPC는 같은 X 좌표를 유지합니다. 화면에 1만 명을 그리는 실험은 아닙니다.</p></div>
 <button type="button" id="run" hidden>예제 실행 →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>확인 방법</h2><p>같은 길을 걷는 배경 인물을 묶고, 퀘스트를 부여하기 전에 선택된 행인에게 고유 ID를 할당합니다. 그룹에서 빠진 자리와 개별 NPC를 함께 저장하세요.</p>
+<article><h2>대화 후 행인이 두 명으로 복제됨</h2><p>행인 한 명을 독립 NPC로 바꾸며 배경 자리를 비웁니다.</p>
+<h2>확인 방법</h2><p>같은 길을 걷는 배경 인물을 묶고, 퀘스트를 부여하기 전에 선택된 행인에게 고유 ID를 할당합니다. 그룹에서 빠진 자리와 개별 NPC를 함께 저장하세요.</p>
 <h2>적용 한계</h2><p>각자 고유한 기억이 있거나 장애물 회피가 필요하면 개별 시뮬레이션을 사용하세요. 다시 불러온 뒤 중복 인물이 없는지 확인하세요.</p>
 <h2>저장소에서 재현하기</h2>
 <pre><code>node start.mjs --example ambientCrowd</code></pre>

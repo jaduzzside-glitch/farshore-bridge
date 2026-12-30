@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>The forest gate is open and the town gate is closed after both checkpoints reload. Both gates use the ID gate.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Scope saves by session and zone. Give each door a stable local ID. Save a checkpoint before unloading and reload it in the matching scope.</p>
+<article><h2>Doors share the same save key</h2><p>Keep identical door IDs separate across maps.</p>
+<h2>How to test it</h2><p>Scope saves by session and zone. Give each door a stable local ID. Save a checkpoint before unloading and reload it in the matching scope.</p>
 <h2>Limits</h2><p>If saves already use separate keys, check when the save is written and whether scene initialization overwrites restored data. Persist checkpoints yourself.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example worldMemory</code></pre>

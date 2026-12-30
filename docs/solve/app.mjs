@@ -77,8 +77,11 @@ function render(){
  const match=query?matchSkill(data,query):null
  const guides=document.querySelector('.guides')
  const links=[...guides.querySelectorAll('a')]
- const focused=links.some(a=>a.dataset.guide===match?.api)
- for(const a of links)a.hidden=!!query&&a.dataset.guide!==match?.api
+ const term=query.toLowerCase()
+ const exact=links.find(a=>[a.dataset.guide,a.firstChild.textContent,a.querySelector('b').textContent].some(s=>s.toLowerCase()===term))
+ const guide=exact?.dataset.guide??match?.api
+ const focused=links.some(a=>a.dataset.guide===guide)
+ for(const a of links)a.hidden=!!query&&a.dataset.guide!==guide
  $('related').hidden=!!query
  guides.hidden=!!query&&!focused
  guides.classList.toggle('single',focused)

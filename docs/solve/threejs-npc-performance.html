@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>Over 11 ticks the three zones receive 11, 3 and 0 callbacks. Updating all three every tick would take 33. This measures callbacks, not FPS.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Group actors by zone. Update the player zone every tick and its neighbor every five ticks. Explicitly wake a sleeping zone for a quest or collision.</p>
+<article><h2>Distant NPCs cause frame spikes</h2><p>If pausing NPC logic helps, test zone scheduling. The example cuts calls from 33 to 14.</p>
+<h2>How to test it</h2><p>Group actors by zone. Update the player zone every tick and its neighbor every five ticks. Explicitly wake a sleeping zone for a quest or collision.</p>
 <h2>Limits</h2><p>If pausing NPC logic barely changes frame time, inspect draw calls and GPU work. Compare p95 frame time on the same route before shipping.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example simulation</code></pre>

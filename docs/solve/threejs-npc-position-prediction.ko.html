@@ -12,7 +12,8 @@
 <div class="proof"><div><small>로컬 실행 예제 · v0.25.0</small><p>경비병의 X 좌표가 12에서 출발해 5틱에 17이 되고, 6틱에 원본 상태로 전환하면 18입니다.</p></div>
 <button type="button" id="run" hidden>예제 실행 →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>확인 방법</h2><p>인접 구역은 기준 위치와 속도, 시간을 이용해 좌표를 추정합니다. 구역에 들어갈 때 원본 상태를 다시 사용합니다.</p>
+<article><h2>구역 경계에서 NPC 순간이동</h2><p>갱신 사이에 옆 구역 인물의 위치를 예측합니다.</p>
+<h2>확인 방법</h2><p>인접 구역은 기준 위치와 속도, 시간을 이용해 좌표를 추정합니다. 구역에 들어갈 때 원본 상태를 다시 사용합니다.</p>
 <h2>적용 한계</h2><p>방향이 바뀌면 예측과 실제 위치가 다를 수 있습니다. 충돌은 원본으로 판정하고 한 명의 위치만 필요하면 직접 조회하세요.</p>
 <h2>저장소에서 재현하기</h2>
 <pre><code>node start.mjs --example npcSimulation</code></pre>

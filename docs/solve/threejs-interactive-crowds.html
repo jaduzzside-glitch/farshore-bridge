@@ -12,7 +12,8 @@
 <div class="proof"><div><small>LOCAL EXAMPLE · v0.25.0</small><p>Of 10,000 logical slots, 9,999 remain grouped. The independent NPC keeps the sampled X coordinate. No meshes are rendered in this test.</p></div>
 <button type="button" id="run" hidden>Run example →</button>
 <output id="status" aria-live="polite"></output></div>
-<article><h2>How to test it</h2><p>Use a deterministic lane for interchangeable walkers. Promote the selected slot to a stable NPC ID before attaching a quest. Save both the lane claims and the NPC.</p>
+<article><h2>Pedestrian spawns twice after dialogue</h2><p>Remove the claimed slot when promoting one walker.</p>
+<h2>How to test it</h2><p>Use a deterministic lane for interchangeable walkers. Promote the selected slot to a stable NPC ID before attaching a quest. Save both the lane claims and the NPC.</p>
 <h2>Limits</h2><p>Use individual simulation for unique histories, obstacles and collisions. On reload check that the claimed slot stays absent.</p>
 <h2>Reproduce from the repository</h2>
 <pre><code>node start.mjs --example ambientCrowd</code></pre>
