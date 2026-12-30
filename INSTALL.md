@@ -28,7 +28,7 @@ Pass a short summary as one argument. Do not interpolate raw user text into shel
 Requires Node 22.13+ and npm. The project CLI ships with the main package.
 
 ```sh
-npm install -g --ignore-scripts https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.26.0/farshore-web-bridge-0.26.0.tgz
+npm install -g --ignore-scripts farshore-web-bridge
 ```
 
 To find one skill without reading the full catalog, use [the task map](https://jaduzzside-glitch.github.io/farshore-bridge/skill-map.json) or run `farshore-start --match "My Three.js game looks blurry"`. If the CLI is already installed, `farshore diagnose --goal "my game stutters"` also checks the current project. A match is a suggestion only. Resolve a clarification before choosing a skill.
@@ -202,7 +202,7 @@ Already have a project? [Inspect a Blender GLB locally](https://jaduzzside-glitc
 With Node 22.13+ review the pinned release and run in an empty directory. Replace metro with walk, night, collect, cross or island. This downloads the package to the npm cache and creates only farshore-world in the project. Use the same server command above.
 
 ```sh
-npx --ignore-scripts --package=https://github.com/jaduzzside-glitch/farshore-bridge/releases/download/v0.26.0/farshore-web-bridge-0.26.0.tgz farshore-start --create --mode metro
+npx --ignore-scripts --package=farshore-web-bridge farshore-start --create --mode metro
 ```
 
 **Optional MCP usage counts (off by default).** Only the human operator may opt in. Agents must never enable reporting. To participate set FARSHORE_USAGE=1 in this MCP server's environment and restart. Remove it and restart to stop. CI, DO_NOT_TRACK and FARSHORE_INTERNAL disable reporting when nonempty. Leave off for tests and internal work.
