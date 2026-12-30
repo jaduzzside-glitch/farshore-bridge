@@ -1,4 +1,4 @@
-import {find} from './find.mjs'
+import {find,matchSkill} from './find.mjs'
 const $=id=>document.getElementById(id)
 const data=await (await fetch('catalog.json')).json()
 const tasks=await (await fetch('tasks.json')).json()
@@ -73,12 +73,22 @@ async function demo(id){
 }
 function render(){
  document.documentElement.lang=ko?'ko':'en'
- const hits=find(data,$('q').value)
+ const query=$('q').value.trim()
+ const match=query?matchSkill(data,query):null
+ const guides=document.querySelector('.guides')
+ const links=[...guides.querySelectorAll('a')]
+ const focused=links.some(a=>a.dataset.guide===match?.api)
+ for(const a of links)a.hidden=!!query&&a.dataset.guide!==match?.api
+ $('related').hidden=!!query
+ guides.hidden=!!query&&!focused
+ guides.classList.toggle('single',focused)
+ const hits=focused?[]:find(data,query)
  if(!hits.includes(selected))selected=hits[0]
  const id=selected
  generation++
- $('title').textContent=l('이미 푼 문제, 바로 가져다 쓰세요.','Reuse a solution. Skip the rewrite.')
- $('intro').textContent=l('작은 예제로 먼저 실행하고 필요한 코드만 프로젝트에 추가하세요.','Try a small example, then add just the module you need.')
+ $('title').textContent=l('Three.js 게임 문제 해결','Three.js game troubleshooting')
+ $('intro').textContent=l('증상으로 찾고 예제와 적용 한계를 확인하세요. 게임 파일은 변경하지 않습니다.','Start with a symptom. Run a local example and check its limits before changing your game.')
+ $('language').hidden=false
  $('language').textContent=l('English','한국어')
  $('q').placeholder=l('예: 중복 요청, 동시 실행, 청크','Try duplicate requests, concurrency, chunks')
  $('island').textContent=l('섬 만들기','Island editor')
@@ -97,8 +107,9 @@ function render(){
  }
  $('give').textContent=l('기여하기','Contribute')
  $('suggest').textContent=l('해결할 문제 제안','Suggest a problem')
- $('count').textContent=hits.length+l('개 결과',' results')
+ $('count').textContent=focused?l('관련 예제 1개','1 matching guide'):hits.length+l('개 모듈',' modules')
  $('items').replaceChildren()
+ document.querySelector('main').hidden=focused
  document.querySelector('article').hidden=!id
  if(!id){$('items').textContent=l('일치하는 항목이 없습니다.','No matches.');return}
  for(const key of hits){

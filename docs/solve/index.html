@@ -1,4 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farshore · Solve</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Three.js game troubleshooting and JavaScript examples · Farshore</title>
+<meta name="description" content="Diagnose NPC frame drops, lost world state, duplicate quest rewards and map transitions. Run small Three.js and JavaScript examples locally.">
+<link rel="canonical" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/"><link rel="alternate" type="application/json" href="index.json">
 <style>
 *{box-sizing:border-box}body{background:#101c24;color:#ecf4ef;font:15px/1.55 system-ui;margin:0 auto;padding:0 5vw 54px;max-width:1360px}
 header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
@@ -9,9 +11,26 @@ main{display:grid;grid-template-columns:minmax(240px,34%) 1fr;gap:22px;margin:14
 code,#items span{font:14px ui-monospace,monospace;color:#95e6c7}#items span{display:block;font-size:12px;margin-bottom:3px}
 article{background:#182933;border:1px solid #344650;border-radius:16px;padding:clamp(16px,3vw,34px);min-width:0}h2{font-size:clamp(20px,2.6vw,30px);letter-spacing:-.03em;margin:14px 0}pre{background:#0b161e;padding:18px;border-radius:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:#cdf2e0}#run{background:#ffab80;color:#15222b;border:0;font-weight:650}#output{display:block;color:#ffca9e;margin-top:14px}section{margin:24px 0;padding-top:14px;border-top:1px solid #344650}#sum{overflow-wrap:anywhere;font-size:12px}#tag{color:#bdd1d7}#none{padding:10px}nav{gap:16px}footer{font-size:13px;color:#b4c7ce}#items button:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #ffab80}
 @media(max-width:730px){main{grid-template-columns:1fr;gap:12px}#items{flex-direction:row;overflow-x:auto}#items button{min-width:max-content}nav{font-size:13px}header{padding:14px 0}h1{margin-top:20px}article .row{gap:7px}button,.btn{padding:9px 11px}}
-summary{cursor:pointer;color:#95e6c7;padding:10px 0}details{border-bottom:1px solid #31424b;padding:5px 0}li{color:#b4c7ce}</style>
-<header><strong>FARSHORE</strong><nav><a href="../library/" id="island"></a><a id="give" href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md"></a><button id="language"></button></nav></header>
-<h1 id="title"></h1><p id="intro"></p>
+summary{cursor:pointer;color:#95e6c7;padding:10px 0}details{border-bottom:1px solid #31424b;padding:5px 0}li{color:#b4c7ce}
+[hidden],html[lang=ko] .guides a[lang=en],html[lang=en] .guides a[lang=ko]{display:none!important}
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.guides a{padding:12px 14px;border-radius:10px;background:#182933;border:1px solid #31424b;line-height:1.35;overflow-wrap:anywhere}
+.guides a:hover,.guides a:focus-visible{border-color:#91dac8}
+.guides a::after{content:' ↗';font-size:.8em}
+#related{margin:12px 0 20px;font-size:14px}.guides.single{grid-template-columns:1fr}
+#modules nav{margin-bottom:16px}
+@media(max-width:730px){.guides{grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px}.guides a{padding:11px}}
+</style>
+<header><a href="../"><strong>FARSHORE</strong></a><nav><a href="../library/" id="island">Island editor</a><a id="give" href="https://github.com/jaduzzside-glitch/farshore-bridge/blob/main/CONTRIBUTING.md">Contribute</a><button id="language" hidden>한국어</button></nav></header>
+<h1 id="title">Three.js game troubleshooting</h1><p id="intro">Start with a symptom. Run a local example and check its limits before changing your game.</p>
+<nav class="guides" aria-label="Three.js guides"><a data-guide="simulation" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.html">NPC frame drops</a><a data-guide="simulation" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-performance.ko.html">NPC 프레임 드롭</a>
+<a data-guide="npcSimulation" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.html">Nearby positions</a><a data-guide="npcSimulation" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-npc-position-prediction.ko.html">인접 구역 좌표</a>
+<a data-guide="ambientCrowd" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.html">Interactive crowds</a><a data-guide="ambientCrowd" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/threejs-interactive-crowds.ko.html">군중 상호작용</a>
+<a data-guide="worldMemory" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.html">Doors reset</a><a data-guide="worldMemory" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-reset-between-maps.ko.html">문 상태 초기화</a>
+<a data-guide="compareSchedules" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.html">Duplicate rewards</a><a data-guide="compareSchedules" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/duplicate-quest-rewards.ko.html">퀘스트 보상 중복</a>
+<a data-guide="deliveries" lang="en" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.html">Lost state updates</a><a data-guide="deliveries" lang="ko" href="https://jaduzzside-glitch.github.io/farshore-bridge/solve/game-state-sync-packet-loss.ko.html">동기화 유실</a></nav>
+<nav id="related"><a href="worlds.html">Map transitions · 구역 전환</a><a href="threejs-world-streaming.html">Terrain streaming · 지형 로딩</a><a href="../glb/">Blender GLB</a></nav>
+<noscript><style>#q,main,#count,#open{display:none}html[lang=en] .guides a[lang=ko]{display:block!important}</style><p>Each guide includes an expected result and the code. Enable JavaScript to run examples in the browser.</p></noscript>
 <input type="search" id="q" aria-label="Search / 검색" autocomplete="off">
 <div class="row"><small id="count" aria-live="polite"></small><a href="catalog.json">JSON ↗</a></div>
 <main><div id="items"></div>
@@ -21,5 +40,18 @@ summary{cursor:pointer;color:#95e6c7;padding:10px 0}details{border-bottom:1px so
 <section><b id="install"></b><pre id="cmd"></pre><small id="hint"></small></section>
 <nav><a id="source"></a><a id="license"></a><a id="tests"></a></nav><p id="sum"></p>
 </article></main>
+<details id="modules"><summary>JavaScript modules · 자바스크립트 모듈</summary><nav><a href="coalesce.html">Share identical in-flight requests · 중복 요청 한 번만 실행</a>
+<a href="pool.html">Limit concurrent jobs in input order · 동시 작업 수 제한</a>
+<a href="latest.html">Ignore stale search responses · 마지막 검색 결과만 표시</a>
+<a href="lru.html">Evict least recently used entries · 오래 안 쓴 캐시 항목 정리</a>
+<a href="chunks.html">Diff nearby world chunks · 이동한 구역만 불러오고 해제</a>
+<a href="terrain.html">Seeded island with height queries · 재현 가능한 섬과 지형 높이</a>
+<a href="camera.html">Frame-rate independent orbit zoom · 프레임 속도에 맞춘 궤도 카메라</a>
+<a href="path.html">Find a shortest path around walls · 장애물을 피하는 최단 경로 찾기</a>
+<a href="stream.html">Cancel pending loads and release stale assets · 비동기 구역 로딩 취소와 자원 해제</a>
+<a href="ttl.html">Expire cached values after a timeout · 유효 시간이 지난 캐시 만료</a>
+<a href="debounce.html">Debounce bursts of search input · 연속 입력이 멈춘 뒤 한 번 실행</a>
+<a href="city.html">Blender to Three.js walkable open world city starter · 블렌더 도시 생성과 3D 오픈월드 걷기</a>
+<a href="quality.html">Diagnose scroll jank, low FPS or blurry 3D · 스크롤 끊김과 3D 렉 진단·화질 조절</a></nav></details>
 <section><h2 id="open"></h2><div id="tasks"></div></section><footer><a href="https://github.com/jaduzzside-glitch/farshore-bridge" >GitHub ↗</a>　·　<a href="https://github.com/jaduzzside-glitch/farshore-bridge/issues/new?template=solution.yml" id="suggest"></a>　·　<a href="https://github.com/jaduzzside-glitch/farshore-bridge/actions/workflows/check.yml">CI ↗</a></footer>
 <script type="module" src="./app.mjs"></script></html>

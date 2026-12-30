@@ -93,7 +93,7 @@ export function problemGuides({base,repo,emit,escape,version}){
 <details><summary>${tr('Expected JSON','예상 JSON')}</summary><pre id="expected">${escape(JSON.stringify(sample.result,null,2))}</pre></details>
 <details><summary>${tr('Example code for the installed package','패키지 설치 후 쓸 예제 코드')}</summary><pre><code>${escape(sample.code)}</code></pre></details>
 <nav><a href="${entry.json}">${tr('Agent JSON','AI용 JSON')}</a><a href="${repo}/blob/v${version}/INSTALL.md">${tr('Install','설치')}</a><a href="${repo}/blob/v${version}/library/world-examples.mjs">${tr('Source','소스')}</a></nav></article>
-<footer><small>${tr('RELATED PROBLEMS','관련 문제')}</small><nav>${others}<a href="worlds.html">${tr('Zone transitions','구역 전환')}</a><a href="threejs-world-streaming.html">${tr('Stream terrain','지형 로딩')}</a><a href="../glb/">Blender GLB</a></nav></footer>
+<footer><a href="./">${tr('All Three.js troubleshooting guides','Three.js 문제 해결 가이드 전체 보기')} →</a><br><small>${tr('RELATED PROBLEMS','관련 문제')}</small><nav>${others}<a href="worlds.html">${tr('Zone transitions','구역 전환')}</a><a href="threejs-world-streaming.html">${tr('Stream terrain','지형 로딩')}</a><a href="../glb/">Blender GLB</a></nav></footer>
 </main><script type="module" src="./${slug}.mjs"></script></body></html>\n`)
   }
  }
